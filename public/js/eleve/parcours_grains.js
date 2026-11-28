@@ -94,19 +94,21 @@ function demarrerLecteurParcoursGrains(data) {
 
   document.getElementById('viewEleveDashboard').style.display = 'none';
   document.getElementById('viewEleveFin').style.display = 'none';
-  document.getElementById('viewEleveQuiz').style.display = 'block';
+  document.getElementById('viewEleveQcm').style.display = 'block';
 
   const titreEl = document.getElementById('quizTitleDisplay');
   if (titreEl) titreEl.innerHTML = `🎓 ${data.titre}`;
 
-  const docBox = document.getElementById('docRessourceContainer');
+  const docBox = document.getElementById('btnOuvrirDocBox');
   if (docBox) docBox.style.display = 'none';
+  const btnAnt = document.getElementById('btnRendreCopieAnticipee');
+  if (btnAnt) btnAnt.style.display = 'none';
 
   rendreInterfaceParcoursGrains();
 }
 
 function rendreInterfaceParcoursGrains() {
-  const zoneQuiz = document.getElementById('questionCardContainer') || document.getElementById('viewEleveQuiz');
+  const zoneQuiz = document.getElementById('singleQuestionContainer');
   if (!zoneQuiz || !window.parcoursGrainsActif) return;
 
   // Masquer les boutons standards de QCM linéaire pendant le mode grains
@@ -120,7 +122,11 @@ function rendreInterfaceParcoursGrains() {
   const p = window.parcoursGrainsActif;
   const bilan = calculerNotesParcoursGrains();
 
-  const progEl = document.getElementById('progressDisplay');
+  const progEl = document.getElementById('questionProgressionText');
+  const ptsEl = document.getElementById('questionPointsText');
+  if (ptsEl) ptsEl.innerHTML = '🎓 Séquence en grains';
+  const barFill = document.getElementById('progressBarFill');
+  if (barFill) barFill.style.width = (bilan.grainsActifsCount > 0 ? Math.round((bilan.grainsCompletesCount / bilan.grainsActifsCount) * 100) : 0) + '%';
   if (progEl) {
     progEl.innerHTML = `Séquence : <strong>${bilan.grainsCompletesCount} / ${bilan.grainsActifsCount}</strong> grain(s) ouvert(s) terminé(s) • Note actuelle : <strong>${bilan.noteGlobale20.toFixed(1)} / 20</strong>`;
   }
@@ -736,7 +742,9 @@ async function enregistrerEtTerminerSessionGrains() {
 
 function quitterVersTableauBordGrains() {
   window.parcoursGrainsActif = null;
-  document.getElementById('viewEleveQuiz').style.display = 'none';
+  document.getElementById('viewEleveQcm').style.display = 'none';
+  const btnAnt = document.getElementById('btnRendreCopieAnticipee');
+  if (btnAnt) btnAnt.style.display = 'block';
   if (typeof retournerTableauBordEleve === "function") {
     retournerTableauBordEleve();
   } else {
