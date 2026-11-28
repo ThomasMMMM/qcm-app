@@ -171,16 +171,17 @@ function rendreInterfaceParcoursGrains() {
               boutonAction = `<button type="button" class="btn" style="background:#0284c7; margin:0; padding:7px 12px; font-size:0.82rem;" onclick="consulterCapsuleSeule('${g.id}')">📖 Relire le cours</button>`;
             }
 
+            const infoModeGrain = estOuvert
+              ? (g.refaire_autorise ? ' • 🔄 Entraînement libre (refaire autorisé)' : ' • 📝 1 seule tentative évaluée')
+              : '';
             return `
               <div style="background:#ffffff; border:1.5px solid ${estOuvert ? '#86efac' : '#e2e8f0'}; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; ${estPause ? 'opacity:0.72;' : ''}">
                 <div style="flex:1; min-width:220px;">
-                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-                    <strong style="font-size:0.96rem; color:#0f172a;">${g.titre}</strong>
+                  <div style="font-size:0.96rem; font-weight:700; color:#0f172a; margin-bottom:6px;">${g.titre}</div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.78rem; color:#64748b;">
                     ${badgeStatut}
                     ${noteGrainTxt}
-                  </div>
-                  <div style="font-size:0.78rem; color:#64748b;">
-                    ${g.questions.length} question(s) • ${estOuvert && g.refaire_autorise ? '🔄 Entraînement libre (refaire autorisé)' : (estOuvert ? '📝 1 seule tentative évaluée' : '')}
+                    <span>${g.questions.length} question(s)${infoModeGrain}</span>
                   </div>
                 </div>
                 <div>${boutonAction}</div>
@@ -696,12 +697,13 @@ function validerQuestionDansGrain() {
     ? `<ul style="margin:6px 0 4px 18px; padding:0;">${feedbacksDetails.join('')}</ul>`
     : '';
 
+  const afficherRappelGlobal = corrTexte && (etatRep !== 'juste' || feedbacksDetails.length === 0);
   if (fbBox) {
     fbBox.innerHTML = `
       <div style="background:${etatRep === 'juste' ? '#dcfce7' : (etatRep === 'partiel' ? '#fef9c3' : '#fee2e2')}; border:1px solid ${etatRep === 'juste' ? '#86efac' : (etatRep === 'partiel' ? '#fde047' : '#fca5a5')}; border-radius:8px; padding:10px 12px; color:#0f172a; font-size:0.88rem;">
         <strong>${etatRep === 'juste' ? '✅ Bonne réponse !' : (etatRep === 'partiel' ? '⚠️ Réponse partielle' : '❌ Réponse incorrecte')} (${scoreObtenu.toFixed(2)} / ${ptsMax} pt)</strong>
         ${listeDetailsHtml}
-        ${corrTexte ? `<p style="margin:4px 0 0 0;">${corrTexte}</p>` : ''}
+        ${afficherRappelGlobal ? `<p style="margin:4px 0 0 0;">${corrTexte}</p>` : ''}
       </div>
     `;
   }
