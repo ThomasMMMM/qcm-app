@@ -2277,6 +2277,7 @@
         : '';
 
             const contParcours = document.getElementById('conteneurParcoursAFaire');
+            const contParcours = document.getElementById('conteneurParcoursAFaire');
       const contAFaire = document.getElementById('conteneurQcmAFaire');
       const toutAFaire = sessionEleve.a_faire || [];
       const parcoursAFaire = toutAFaire.filter(q => Number(q.est_parcours_grains) === 1);
@@ -2329,13 +2330,7 @@
 
       if (contParcours) {
         if (parcoursAFaire.length === 0) {
-          contParcours.innerHTML = `
-            <div style="text-align:center; padding:26px 16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
-              <div style="font-size:1.6rem; margin-bottom:6px;">🎓</div>
-              <div style="font-weight:700; color:#334155;">Aucun parcours en cours</div>
-              <div style="font-size:0.84rem; margin-top:2px;">Vos parcours d'apprentissage ouverts par le professeur apparaîtront ici.</div>
-            </div>
-          `;
+          contParcours.innerHTML = `<div style="text-align:center; padding:26px 16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;"><div style="font-size:1.6rem; margin-bottom:6px;">🎓</div><div style="font-weight:700; color:#334155;">Aucun parcours en cours</div><div style="font-size:0.84rem; margin-top:2px;">Vos parcours d'apprentissage ouverts par le professeur apparaîtront ici.</div></div>`;
         } else {
           contParcours.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;">` + parcoursAFaire.map(genererCarteActiviteEleve).join('') + `</div>`;
         }
@@ -2343,19 +2338,12 @@
 
       if (contAFaire) {
         if (qcmAFaire.length === 0) {
-          contAFaire.innerHTML = `
-            <div style="text-align:center; padding:26px 16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
-              <div style="font-size:1.6rem; margin-bottom:6px;">🎉</div>
-              <div style="font-weight:700; color:#334155;">Aucune évaluation QCM en attente</div>
-              <div style="font-size:0.84rem; margin-top:2px;">Vous êtes à jour dans vos évaluations !</div>
-            </div>
-          `;
+          contAFaire.innerHTML = `<div style="text-align:center; padding:26px 16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;"><div style="font-size:1.6rem; margin-bottom:6px;">🎉</div><div style="font-weight:700; color:#334155;">Aucune évaluation QCM en attente</div><div style="font-size:0.84rem; margin-top:2px;">Vous êtes à jour dans vos évaluations !</div></div>`;
         } else {
           contAFaire.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;">` + qcmAFaire.map(genererCarteActiviteEleve).join('') + `</div>`;
         }
       }
 
-      // Bascule intelligente sur l'onglet actif pertinent à la connexion
       if (parcoursAFaire.length === 0 && qcmAFaire.length > 0) {
         ouvrirRubriqueEleve('rubriqueEleveDevoirs');
       } else {
