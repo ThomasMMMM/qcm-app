@@ -2276,59 +2276,90 @@
         ? '<span class="badge" style="background:#fdf4ff; color:#7e22ce; border:1px solid #e9d5ff; font-size:0.75rem;">Aménagement PAP</span>' 
         : '';
 
+            const contParcours = document.getElementById('conteneurParcoursAFaire');
       const contAFaire = document.getElementById('conteneurQcmAFaire');
-      const aFaire = sessionEleve.a_faire || [];
-      const bDevoirs = document.getElementById('navBadgeEleveDevoirs');
-      if (bDevoirs) bDevoirs.innerText = aFaire.length;
+      const toutAFaire = sessionEleve.a_faire || [];
+      const parcoursAFaire = toutAFaire.filter(q => Number(q.est_parcours_grains) === 1);
+      const qcmAFaire = toutAFaire.filter(q => Number(q.est_parcours_grains) !== 1);
 
-      if (aFaire.length === 0) {
-        contAFaire.innerHTML = `
-          <div style="text-align:center; padding:26px 16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
-            <div style="font-size:1.6rem; margin-bottom:6px;">🎉</div>
-            <div style="font-weight:700; color:#334155;">Aucune activité en attente</div>
-            <div style="font-size:0.84rem; margin-top:2px;">Vous êtes à jour dans vos évaluations et parcours !</div>
-          </div>
-        `;
-      } else {
-        contAFaire.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;">` + aFaire.map(q => {
-          const titrePropre = String(q.qcm_titre || "").replace(/^\$course\$\/(?:[^/]+\/)*/i, "").trim() || q.qcm_titre;
-          const estParcours = Number(q.est_parcours_grains) === 1;
-          const enCours = typeof aUneSessionEnCours === "function" && aUneSessionEnCours(q.code_session);
-          let dateFr = "Séance en cours";
-          if (q.date_seance) {
-            const dObj = new Date(q.date_seance + "T12:00:00");
-            const jTxt = !isNaN(dObj.getTime())
-              ? dObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-              : q.date_seance;
-            dateFr = jTxt + (q.horaire_seance ? ` • ${q.horaire_seance}` : '');
-          }
-          return `
-            <div class="eleve-eval-card" style="border-left-color:${estParcours ? '#7c3aed' : 'var(--pronote-blue)'};">
-              <div style="flex:1; min-width:220px;">
-                <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:6px;">
-                  ${estParcours
-                    ? '<span style="background:#ede9fe; color:#6d28d9; padding:2px 9px; border-radius:99px; font-size:0.74rem; font-weight:800;">🎓 Parcours en grains</span>'
-                    : '<span style="background:#e0f2fe; color:#0369a1; padding:2px 9px; border-radius:99px; font-size:0.74rem; font-weight:800;">📝 Évaluation QCM</span>'}
-                  ${q.matiere_nom ? `<span style="background:#f1f5f9; color:#334155; padding:2px 9px; border-radius:99px; font-size:0.74rem; font-weight:700;">${q.matiere_nom}</span>` : ''}
-                  <span class="badge badge-session" style="font-size:0.74rem;">${q.code_session}</span>
-                </div>
-                <div style="font-weight:800; color:#0f172a; font-size:0.98rem; margin-bottom:4px;">${titrePropre}</div>
-                <div style="font-size:0.8rem; color:#64748b; display:flex; align-items:center; gap:6px;">
-                  <i class="fa-regular fa-calendar"></i> <span>${dateFr}</span>
-                </div>
+      const bParcours = document.getElementById('navBadgeEleveParcours');
+      if (bParcours) bParcours.innerText = parcoursAFaire.length;
+      const bDevoirs = document.getElementById('navBadgeEleveDevoirs');
+      if (bDevoirs) bDevoirs.innerText = qcmAFaire.length;
+
+      const genererCarteActiviteEleve = (q) => {
+        const titrePropre = String(q.qcm_titre || "").replace(/^\$course\$\/(?:[^/]+\/)*/i, "").trim() || q.qcm_titre;
+        const estParcours = Number(q.est_parcours_grains) === 1;
+        const enCours = typeof aUneSessionEnCours === "function" && aUneSessionEnCours(q.code_session);
+        let dateFr = "Séance en cours";
+        if (q.date_seance) {
+          const dObj = new Date(q.date_seance + "T12:00:00");
+          const jTxt = !isNaN(dObj.getTime())
+            ? dObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+            : q.date_seance;
+          dateFr = jTxt + (q.horaire_seance ? ` • ${q.horaire_seance}` : '');
+        }
+        return `
+          <div class="eleve-eval-card" style="border-left-color:${estParcours ? '#7c3aed' : 'var(--pronote-blue)'};">
+            <div style="flex:1; min-width:220px;">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:6px;">
+                ${estParcours
+                  ? '<span style="background:#ede9fe; color:#6d28d9; padding:2px 9px; border-radius:99px; font-size:0.74rem; font-weight:800;">🎓 Parcours en grains</span>'
+                  : '<span style="background:#e0f2fe; color:#0369a1; padding:2px 9px; border-radius:99px; font-size:0.74rem; font-weight:800;">📝 Évaluation QCM</span>'}
+                ${q.matiere_nom ? `<span style="background:#f1f5f9; color:#334155; padding:2px 9px; border-radius:99px; font-size:0.74rem; font-weight:700;">${q.matiere_nom}</span>` : ''}
+                <span class="badge badge-session" style="font-size:0.74rem;">${q.code_session}</span>
               </div>
-              <div>
-                ${enCours
-                  ? `<button type="button" class="btn btn-simu" style="background:#d97706; margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
-                       <i class="fa-solid fa-rotate-right"></i> Continuer →
-                     </button>`
-                  : `<button type="button" class="btn btn-success" style="margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
-                       Commencer →
-                     </button>`}
+              <div style="font-weight:800; color:#0f172a; font-size:0.98rem; margin-bottom:4px;">${titrePropre}</div>
+              <div style="font-size:0.8rem; color:#64748b; display:flex; align-items:center; gap:6px;">
+                <i class="fa-regular fa-calendar"></i> <span>${dateFr}</span>
               </div>
             </div>
+            <div>
+              ${enCours
+                ? `<button type="button" class="btn btn-simu" style="background:#d97706; margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
+                     <i class="fa-solid fa-rotate-right"></i> Continuer →
+                   </button>`
+                : `<button type="button" class="btn btn-success" style="margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
+                     Commencer →
+                   </button>`}
+            </div>
+          </div>
+        `;
+      };
+
+      if (contParcours) {
+        if (parcoursAFaire.length === 0) {
+          contParcours.innerHTML = `
+            <div style="text-align:center; padding:26px 16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
+              <div style="font-size:1.6rem; margin-bottom:6px;">🎓</div>
+              <div style="font-weight:700; color:#334155;">Aucun parcours en cours</div>
+              <div style="font-size:0.84rem; margin-top:2px;">Vos parcours d'apprentissage ouverts par le professeur apparaîtront ici.</div>
+            </div>
           `;
-        }).join('') + `</div>`;
+        } else {
+          contParcours.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;">` + parcoursAFaire.map(genererCarteActiviteEleve).join('') + `</div>`;
+        }
+      }
+
+      if (contAFaire) {
+        if (qcmAFaire.length === 0) {
+          contAFaire.innerHTML = `
+            <div style="text-align:center; padding:26px 16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">
+              <div style="font-size:1.6rem; margin-bottom:6px;">🎉</div>
+              <div style="font-weight:700; color:#334155;">Aucune évaluation QCM en attente</div>
+              <div style="font-size:0.84rem; margin-top:2px;">Vous êtes à jour dans vos évaluations !</div>
+            </div>
+          `;
+        } else {
+          contAFaire.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;">` + qcmAFaire.map(genererCarteActiviteEleve).join('') + `</div>`;
+        }
+      }
+
+      // Bascule intelligente sur l'onglet actif pertinent à la connexion
+      if (parcoursAFaire.length === 0 && qcmAFaire.length > 0) {
+        ouvrirRubriqueEleve('rubriqueEleveDevoirs');
+      } else {
+        ouvrirRubriqueEleve('rubriqueEleveParcours');
       }
 
       const contPasses = document.getElementById('conteneurQcmPasses');
