@@ -2375,6 +2375,10 @@
         currentCode = codeSession;
         currentSeanceId = data.seance_id;
         currentQuestions = data.questions;
+        if (data.parcours && typeof demarrerLecteurParcoursGrains === 'function') {
+          demarrerLecteurParcoursGrains(data);
+          return;
+        }
         totalScorePossible = currentQuestions.reduce((acc, q) => acc + (parseFloat(q.points) || 1), 0);
 
         let sessionSauvee = chargerEtatQcm(codeSession);
@@ -4883,5 +4887,6 @@
       });
     })();
   </script>
+  <script src="/js/eleve/parcours_grains.js?v=20261128"></script>
 </body>
 </html>

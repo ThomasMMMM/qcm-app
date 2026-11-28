@@ -84,7 +84,7 @@ async function lancerSimulationBanque(qcmId) {
   try {
     const resDetail = await fetch(`/api/eleve_quiz?simulateur_qcm_id=${qcmId}`);
     const data = await resDetail.json();
-    if (!resDetail.ok || !data.questions) {
+    if (data && data.parcours) { alert("🎓 Ce module est un Parcours en Grains (" + data.parcours.grains.length + " grains). Connectez-vous avec un code élève de test pour parcourir les étapes interactives !"); return; } if (!resDetail.ok || !data.questions) {
       alert("Erreur simulateur : " + (data.error || "Questions introuvables"));
       return;
     }

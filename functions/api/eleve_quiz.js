@@ -57,6 +57,57 @@ function preparerQuestions(questions, estPap = false) {
   });
 }
 
+function preparerParcoursGrains(rawObj, configGrainsJson, estPap = false) {
+  if (!rawObj || Array.isArray(rawObj) || Number(rawObj.version) !== 2 || rawObj.type !== "parcours_grains" || !Array.isArray(rawObj.grains)) {
+    return null;
+  }
+  let cfgLive = {};
+  try { cfgLive = JSON.parse(configGrainsJson || "{}"); } catch (e) {}
+
+  const grainsPrepares = rawObj.grains.map((g, gIdx) => {
+    const gid = String(g.id || `grain_${gIdx + 1}`);
+    const c = cfgLive[gid] || {};
+    const statut = ["ouvert", "pause", "cloture"].includes(c.statut)
+      ? c.statut
+      : (["ouvert", "pause", "cloture"].includes(g.statut_initial) ? g.statut_initial : (gIdx === 0 ? "ouvert" : "pause"));
+    const refaire_autorise = c.refaire_autorise !== undefined
+      ? Boolean(c.refaire_autorise)
+      : (g.refaire_autorise !== false);
+
+    let qsBrutes = Array.isArray(g.questions) ? g.questions : [];
+    if (estPap && qsBrutes.length > 1) {
+      const essentielles = qsBrutes.filter(q => q.est_essentielle !== false);
+      if (essentielles.length > 0) qsBrutes = essentielles;
+    }
+
+    const qsPrep = preparerQuestions(qsBrutes, false).map((qp, qIdx) => ({
+      ...qp,
+      competence_code: qsBrutes[qIdx]?.competence_code || "C1",
+      est_essentielle: qsBrutes[qIdx]?.est_essentielle !== false,
+      indice_etayage: qsBrutes[qIdx]?.indice_etayage || ""
+    }));
+
+    return {
+      id: gid,
+      titre: g.titre || `Grain ${gIdx + 1}`,
+      statut,
+      refaire_autorise,
+      amorce: g.amorce || null,
+      capsule_html: g.capsule_html || "",
+      questions: qsPrep,
+      synthese_flash: g.synthese_flash || ""
+    };
+  });
+
+  return {
+    version: 2,
+    type: "parcours_grains",
+    titre: rawObj.titre || "",
+    parametres: rawObj.parametres || {},
+    grains: grainsPrepares
+  };
+}
+
 async function ensureColsQcmBanque(db) {
   try { await db.prepare("ALTER TABLE qcm_banque ADD COLUMN fiche_id INTEGER DEFAULT NULL").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE qcm_banque ADD COLUMN matiere_id INTEGER DEFAULT NULL").run(); } catch (e) {}
@@ -85,26 +136,44 @@ export async function onRequestGet(context) {
       `).bind(simuQcmId).first();
       if (!qcm) return new Response(JSON.stringify({ error: "QCM introuvable" }), { status: 404 });
       const brute = JSON.parse(qcm.data_json);
+      const parcoursSimu = preparerParcoursGrains(brute, null, false);
+      if (parcoursSimu) {
+        parcoursSimu.grains.forEach(g => { g.statut = "ouvert"; g.refaire_autorise = true; });
+      }
       return new Response(JSON.stringify({
         qcm_id: qcm.id,
         titre: qcm.titre,
         document_html: qcm.document_html || qcm.fiche_html || null,
-        questions: preparerQuestions(brute, false)
+        parcours: parcoursSimu,
+        questions: parcoursSimu ? parcoursSimu.grains.flatMap(g => g.questions) : preparerQuestions(brute, false)
       }), { headers: { "Content-Type": "application/json" } });
     }
 
     // 2. Simulation Séance
     if (simuSeanceId) {
-      const seance = await env.DB.prepare(`
-        SELECT s.id, s.code_session, q.titre, q.data_json, q.document_html, q.fiche_id AS fiche_liee_id,
-               q.matiere_id, q.competence_code, fs.titre AS fiche_liee_titre, fs.contenu_html AS fiche_html
-        FROM seances s
-        INNER JOIN qcm_banque q ON s.qcm_id = q.id
-        LEFT JOIN fiches_synthese fs ON q.fiche_id = fs.id
-        WHERE s.id = ?
-      `).bind(simuSeanceId).first();
+      let seance = null;
+      try {
+        seance = await env.DB.prepare(`
+          SELECT s.id, s.code_session, s.config_grains_json, q.titre, q.data_json, q.document_html, q.fiche_id AS fiche_liee_id,
+                 q.matiere_id, q.competence_code, fs.titre AS fiche_liee_titre, fs.contenu_html AS fiche_html
+          FROM seances s
+          INNER JOIN qcm_banque q ON s.qcm_id = q.id
+          LEFT JOIN fiches_synthese fs ON q.fiche_id = fs.id
+          WHERE s.id = ?
+        `).bind(simuSeanceId).first();
+      } catch (eCol) {
+        seance = await env.DB.prepare(`
+          SELECT s.id, s.code_session, q.titre, q.data_json, q.document_html, q.fiche_id AS fiche_liee_id,
+                 q.matiere_id, q.competence_code, fs.titre AS fiche_liee_titre, fs.contenu_html AS fiche_html
+          FROM seances s
+          INNER JOIN qcm_banque q ON s.qcm_id = q.id
+          LEFT JOIN fiches_synthese fs ON q.fiche_id = fs.id
+          WHERE s.id = ?
+        `).bind(simuSeanceId).first();
+      }
       if (!seance) return new Response(JSON.stringify({ error: "Séance introuvable" }), { status: 404 });
       const brute = JSON.parse(seance.data_json);
+      const parcoursSimuSeance = preparerParcoursGrains(brute, seance.config_grains_json || null, false);
       return new Response(JSON.stringify({
         seance_id: seance.id,
         titre: seance.titre,
@@ -112,7 +181,8 @@ export async function onRequestGet(context) {
         document_html: seance.document_html || seance.fiche_html || null,
         fiche_liee_id: seance.fiche_liee_id || null,
         fiche_liee_titre: seance.fiche_liee_titre || null,
-        questions: preparerQuestions(brute, false)
+        parcours: parcoursSimuSeance,
+        questions: parcoursSimuSeance ? parcoursSimuSeance.grains.flatMap(g => g.questions) : preparerQuestions(brute, false)
       }), { headers: { "Content-Type": "application/json" } });
     }
 
@@ -124,16 +194,30 @@ export async function onRequestGet(context) {
     const cleanCode = code.toUpperCase().trim();
     const cleanCodeEleve = code_eleve.toUpperCase().trim();
 
-    const seance = await env.DB.prepare(`
-      SELECT s.id AS seance_id, s.code_session, s.actif, s.classe_id, q.titre, q.data_json, q.document_html,
-             q.fiche_id AS fiche_liee_id, q.matiere_id, q.competence_code, fs.titre AS fiche_liee_titre,
-             c.nom AS classe_nom
-      FROM seances s
-      INNER JOIN qcm_banque q ON s.qcm_id = q.id
-      INNER JOIN classes c ON s.classe_id = c.id
-      LEFT JOIN fiches_synthese fs ON q.fiche_id = fs.id
-      WHERE s.code_session = ?
-    `).bind(cleanCode).first();
+    let seance = null;
+    try {
+      seance = await env.DB.prepare(`
+        SELECT s.id AS seance_id, s.code_session, s.actif, s.classe_id, s.config_grains_json, q.titre, q.data_json, q.document_html,
+               q.fiche_id AS fiche_liee_id, q.matiere_id, q.competence_code, fs.titre AS fiche_liee_titre,
+               c.nom AS classe_nom
+        FROM seances s
+        INNER JOIN qcm_banque q ON s.qcm_id = q.id
+        INNER JOIN classes c ON s.classe_id = c.id
+        LEFT JOIN fiches_synthese fs ON q.fiche_id = fs.id
+        WHERE s.code_session = ?
+      `).bind(cleanCode).first();
+    } catch (eColS) {
+      seance = await env.DB.prepare(`
+        SELECT s.id AS seance_id, s.code_session, s.actif, s.classe_id, q.titre, q.data_json, q.document_html,
+               q.fiche_id AS fiche_liee_id, q.matiere_id, q.competence_code, fs.titre AS fiche_liee_titre,
+               c.nom AS classe_nom
+        FROM seances s
+        INNER JOIN qcm_banque q ON s.qcm_id = q.id
+        INNER JOIN classes c ON s.classe_id = c.id
+        LEFT JOIN fiches_synthese fs ON q.fiche_id = fs.id
+        WHERE s.code_session = ?
+      `).bind(cleanCode).first();
+    }
 
     if (!seance) return new Response(JSON.stringify({ error: "Séance introuvable. Vérifiez le code." }), { status: 404 });
     if (!seance.actif) return new Response(JSON.stringify({ error: "Cette épreuve est actuellement clôturée par le professeur." }), { status: 403 });
@@ -156,14 +240,15 @@ export async function onRequestGet(context) {
       ).bind(seance.seance_id, cleanCodeEleve).first();
     } catch (eSdCheck) {}
 
-    if (copieDejaRendue || suiviDejaTermine) {
+    const questionsBrutes = JSON.parse(seance.data_json);
+    const estPap = (Number(eleve.est_pap) === 1 || eleve.est_pap === true);
+    const parcoursEleve = preparerParcoursGrains(questionsBrutes, seance.config_grains_json || null, estPap);
+
+    if (!parcoursEleve && (copieDejaRendue || suiviDejaTermine)) {
       return new Response(JSON.stringify({
         error: "Vous avez déjà terminé et rendu votre copie pour cette évaluation."
       }), { status: 403 });
     }
-
-    const questionsBrutes = JSON.parse(seance.data_json);
-    const estPap = (Number(eleve.est_pap) === 1 || eleve.est_pap === true);
 
     return new Response(JSON.stringify({
       seance_id: seance.seance_id,
@@ -177,7 +262,8 @@ export async function onRequestGet(context) {
       fiche_liee_titre: seance.fiche_liee_titre || null,
       matiere_id: seance.matiere_id || null,
       competence_code: seance.competence_code || null,
-      questions: preparerQuestions(questionsBrutes, estPap)
+      parcours: parcoursEleve,
+      questions: parcoursEleve ? parcoursEleve.grains.flatMap(g => g.questions) : preparerQuestions(questionsBrutes, estPap)
     }), { headers: { "Content-Type": "application/json" } });
 
   } catch (err) {

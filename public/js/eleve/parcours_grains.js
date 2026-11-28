@@ -1,0 +1,745 @@
+// ==============================================================================
+// LECTEUR ÉLÈVE INTERACTIF PAR GRAINS D'APPRENTISSAGE (JSON V2)
+// ==============================================================================
+window.parcoursGrainsActif = null;
+window.etatProgressionGrains = {}; // { grain_1: { amorce_ok, note_grain, score_obtenu, score_max, essais_par_q: {}, reponses_q: {}, termine } }
+window.grainCourantId = null;
+window.etapeGrainCourante = "sommaire"; // "sommaire" | "amorce" | "capsule" | "question" | "synthese"
+window.indexQuestionDansGrain = 0;
+window.secondEssaiEnCours = false;
+
+function getCleStorageGrains(codeSession) {
+  const el = (typeof sessionEleve !== "undefined" && sessionEleve && sessionEleve.eleve) ? sessionEleve.eleve : null;
+  const codeEl = el ? (el.code_eleve || el.code_perso || "simu") : "simu";
+  return `qcm_grains_v2_${codeSession || "simu"}_${codeEl}`;
+}
+
+function chargerProgressionGrainsLocale(codeSession) {
+  try {
+    const raw = localStorage.getItem(getCleStorageGrains(codeSession));
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function sauvegarderProgressionGrainsLocale() {
+  if (!window.parcoursGrainsActif) return;
+  try {
+    localStorage.setItem(getCleStorageGrains(currentCode || "simu"), JSON.stringify(window.etatProgressionGrains));
+  } catch (e) {}
+}
+
+function calculerNotesParcoursGrains() {
+  if (!window.parcoursGrainsActif) return { noteGlobale20: 0, grainsActifsCount: 0, grainsCompletesCount: 0, detailsReponses: [], suiviReponses: [] };
+
+  let totalPointsActifs = 0;
+  let totalPointsObtenus = 0;
+  let grainsActifsCount = 0;
+  let grainsCompletesCount = 0;
+  const detailsReponses = [];
+  const suiviReponses = [];
+
+  window.parcoursGrainsActif.grains.forEach((g, gIdx) => {
+    const etatG = window.etatProgressionGrains[g.id] || {};
+    const estActif = (g.statut === "ouvert" || g.statut === "cloture");
+    if (estActif) grainsActifsCount++;
+    if (estActif && etatG.termine) grainsCompletesCount++;
+
+    g.questions.forEach((q, qIdx) => {
+      const ptsMax = Number(q.points) || 1;
+      const repInfo = etatG.reponses_q ? etatG.reponses_q[qIdx] : null;
+      const ptsObt = repInfo ? Number(repInfo.score || 0) : 0;
+
+      if (estActif) {
+        totalPointsActifs += ptsMax;
+        totalPointsObtenus += ptsObt;
+      }
+
+      suiviReponses.push(repInfo ? { etat: repInfo.etat, score: ptsObt, max: ptsMax } : null);
+      detailsReponses.push({
+        numero: detailsReponses.length + 1,
+        grain: g.titre,
+        competence_code: q.competence_code || "C1",
+        type: q.type,
+        enonce: q.enonce,
+        score: ptsObt,
+        points_max: ptsMax,
+        reponse_eleve: repInfo ? repInfo.reponse_eleve : "Non traitée",
+        correction: repInfo ? repInfo.correction : ""
+      });
+    });
+  });
+
+  const noteGlobale20 = totalPointsActifs > 0
+    ? Math.round(((totalPointsObtenus / totalPointsActifs) * 20) * 10) / 10
+    : 0;
+
+  return {
+    noteGlobale20,
+    totalPointsObtenus,
+    totalPointsActifs,
+    grainsActifsCount,
+    grainsCompletesCount,
+    detailsReponses,
+    suiviReponses
+  };
+}
+
+function demarrerLecteurParcoursGrains(data) {
+  window.parcoursGrainsActif = data.parcours;
+  window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || currentCode || "simu");
+  window.grainCourantId = null;
+  window.etapeGrainCourante = "sommaire";
+
+  document.getElementById('viewEleveDashboard').style.display = 'none';
+  document.getElementById('viewEleveFin').style.display = 'none';
+  document.getElementById('viewEleveQuiz').style.display = 'block';
+
+  const titreEl = document.getElementById('quizTitleDisplay');
+  if (titreEl) titreEl.innerHTML = `🎓 ${data.titre}`;
+
+  const docBox = document.getElementById('docRessourceContainer');
+  if (docBox) docBox.style.display = 'none';
+
+  rendreInterfaceParcoursGrains();
+}
+
+function rendreInterfaceParcoursGrains() {
+  const zoneQuiz = document.getElementById('questionCardContainer') || document.getElementById('viewEleveQuiz');
+  if (!zoneQuiz || !window.parcoursGrainsActif) return;
+
+  // Masquer les boutons standards de QCM linéaire pendant le mode grains
+  const btnVal = document.getElementById('btnValiderQuestion');
+  const btnSuiv = document.getElementById('btnQuestionSuivante');
+  const fbCont = document.getElementById('feedbackContainer');
+  if (btnVal) btnVal.style.display = 'none';
+  if (btnSuiv) btnSuiv.style.display = 'none';
+  if (fbCont) fbCont.innerHTML = '';
+
+  const p = window.parcoursGrainsActif;
+  const bilan = calculerNotesParcoursGrains();
+
+  const progEl = document.getElementById('progressDisplay');
+  if (progEl) {
+    progEl.innerHTML = `Séquence : <strong>${bilan.grainsCompletesCount} / ${bilan.grainsActifsCount}</strong> grain(s) ouvert(s) terminé(s) • Note actuelle : <strong>${bilan.noteGlobale20.toFixed(1)} / 20</strong>`;
+  }
+
+  // ==================== VUE 1 : SOMMAIRE DES GRAINS ====================
+  if (window.etapeGrainCourante === "sommaire" || !window.grainCourantId) {
+    zoneQuiz.innerHTML = `
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0; color:#0f172a; font-size:1.08rem;">📚 Étapes de votre séquence d'apprentissage</h3>
+            <p style="margin:4px 0 0 0; font-size:0.84rem; color:#475569;">Réalisez les grains ouverts par votre professeur. Chaque grain comporte un mini-cours et des exercices guidés.</p>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px 14px; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:700; color:#1d4ed8; text-transform:uppercase;">Note provisoire</div>
+            <div style="font-size:1.25rem; font-weight:800; color:#1e3a8a;">${bilan.noteGlobale20.toFixed(1)} / 20</div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${p.grains.map((g, idx) => {
+            const etatG = window.etatProgressionGrains[g.id] || {};
+            const estOuvert = g.statut === "ouvert";
+            const estCloture = g.statut === "cloture";
+            const estPause = g.statut === "pause";
+
+            let badgeStatut = `<span style="background:#f1f5f9; color:#64748b; padding:3px 9px; border-radius:99px; font-size:0.75rem; font-weight:700;">⏸️ En pause (à venir)</span>`;
+            if (estOuvert) badgeStatut = `<span style="background:#dcfce7; color:#15803d; padding:3px 9px; border-radius:99px; font-size:0.75rem; font-weight:700;">🔓 Ouvert</span>`;
+            if (estCloture) badgeStatut = `<span style="background:#dbeafe; color:#1d4ed8; padding:3px 9px; border-radius:99px; font-size:0.75rem; font-weight:700;">✅ Clôturé</span>`;
+
+            const noteGrainTxt = (etatG.termine && typeof etatG.note_grain === "number")
+              ? `<span style="background:#fef9c3; color:#854d0e; border:1px solid #fde047; padding:3px 9px; border-radius:8px; font-size:0.8rem; font-weight:800;">Note : ${etatG.note_grain.toFixed(1)} / 20</span>`
+              : ``;
+
+            let boutonAction = ``;
+            if (estPause) {
+              boutonAction = `<button type="button" class="btn" disabled style="background:#cbd5e1; color:#64748b; cursor:not-allowed; margin:0; padding:7px 12px; font-size:0.82rem;">🔒 Verrouillé</button>`;
+            } else if (estOuvert && (!etatG.termine || g.refaire_autorise)) {
+              const labelBtn = etatG.termine ? "🔄 Refaire ce grain" : "▶️ Commencer ce grain";
+              boutonAction = `<button type="button" class="btn btn-success" style="margin:0; padding:8px 14px; font-size:0.84rem;" onclick="ouvrirGrainEleve('${g.id}', ${etatG.termine ? 'true' : 'false'})">${labelBtn}</button>`;
+            } else {
+              boutonAction = `<button type="button" class="btn" style="background:#0284c7; margin:0; padding:7px 12px; font-size:0.82rem;" onclick="consulterCapsuleSeule('${g.id}')">📖 Relire le cours</button>`;
+            }
+
+            return `
+              <div style="background:#ffffff; border:1.5px solid ${estOuvert ? '#86efac' : '#e2e8f0'}; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; ${estPause ? 'opacity:0.72;' : ''}">
+                <div style="flex:1; min-width:220px;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                    <strong style="font-size:0.96rem; color:#0f172a;">${g.titre}</strong>
+                    ${badgeStatut}
+                    ${noteGrainTxt}
+                  </div>
+                  <div style="font-size:0.78rem; color:#64748b;">
+                    ${g.questions.length} question(s) • ${estOuvert && g.refaire_autorise ? '🔄 Entraînement libre (refaire autorisé)' : (estOuvert ? '📝 1 seule tentative évaluée' : '')}
+                  </div>
+                </div>
+                <div>${boutonAction}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn" style="background:#64748b; margin:0; padding:8px 14px; font-size:0.84rem;" onclick="quitterVersTableauBordGrains()">
+            ← Retour à mon espace
+          </button>
+          ${bilan.grainsActifsCount > 0 ? `
+            <button type="button" class="btn btn-success" style="margin:0; padding:9px 16px; font-size:0.88rem;" onclick="enregistrerEtTerminerSessionGrains()">
+              💾 Enregistrer ma progression de séance (${bilan.noteGlobale20.toFixed(1)} / 20)
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const grain = p.grains.find(g => g.id === window.grainCourantId);
+  if (!grain) {
+    window.etapeGrainCourante = "sommaire";
+    rendreInterfaceParcoursGrains();
+    return;
+  }
+
+  // ==================== VUE 2 : QUESTION D'AMORCE ====================
+  if (window.etapeGrainCourante === "amorce" && grain.amorce) {
+    zoneQuiz.innerHTML = `
+      <div style="background:#fffbeb; border:1.5px solid #fde68a; border-radius:12px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">⚡ Étape 1/4 — Question flash d'accroche</span>
+          <button type="button" style="background:none; border:none; color:#64748b; cursor:pointer; font-size:0.82rem;" onclick="retourSommaireGrains()">✕ Sommaire</button>
+        </div>
+        <h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1.02rem;">${grain.titre}</h3>
+        <p style="font-weight:700; color:#1e293b; font-size:0.95rem; margin-bottom:12px;">${grain.amorce.enonce}</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${grain.amorce.options.map((opt, idx) => `
+            <button type="button" class="btn" style="background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; text-align:left; justify-content:flex-start; padding:10px 14px; font-size:0.9rem; margin:0;"
+                    onclick="repondreAmorceGrain(${idx})">
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="feedbackAmorceBox" style="margin-top:12px;"></div>
+      </div>
+    `;
+    return;
+  }
+
+  // ==================== VUE 3 : CAPSULE RESSOURCE ====================
+  if (window.etapeGrainCourante === "capsule") {
+    const modeLectureSeule = Boolean(window.lectureSeuleCapsuleGrain);
+    zoneQuiz.innerHTML = `
+      <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <span style="background:#e0f2fe; color:#0369a1; padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">📖 Étape 2/4 — L'essentiel du cours</span>
+          <button type="button" style="background:none; border:none; color:#64748b; cursor:pointer; font-size:0.82rem;" onclick="retourSommaireGrains()">✕ Sommaire</button>
+        </div>
+        <div class="capsule-cours-body" style="font-size:0.96rem; line-height:1.65; color:#1e293b; background:#f8fafc; padding:14px 16px; border-radius:10px; border:1px solid #e2e8f0;">
+          ${grain.capsule_html}
+        </div>
+        ${modeLectureSeule && grain.synthese_flash ? `
+          <div style="margin-top:12px; background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; border-radius:8px; color:#14532d; font-size:0.9rem;">
+            <strong>💡 ${grain.synthese_flash}</strong>
+          </div>
+        ` : ''}
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <button type="button" class="btn" style="background:#64748b; margin:0;" onclick="retourSommaireGrains()">← Sommaire</button>
+          ${!modeLectureSeule ? `
+            <button type="button" class="btn btn-success" style="margin:0; padding:10px 18px;" onclick="passerAuxQuestionsGrain()">
+              J'ai compris — Passer aux exercices (${grain.questions.length}) →
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // ==================== VUE 4 : QUESTIONS PROGRESSIVES DU GRAIN ====================
+  if (window.etapeGrainCourante === "question") {
+    const q = grain.questions[window.indexQuestionDansGrain];
+    if (!q) {
+      terminerGrainCourant();
+      return;
+    }
+
+    let zoneReponseHtml = '';
+    if (q.type === "multichoice") {
+      const inputType = q.single ? "radio" : "checkbox";
+      zoneReponseHtml = `
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+          ${(q.answers || []).map((a, idx) => `
+            <label id="grain_lbl_${idx}" style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:8px; background:#ffffff; cursor:pointer;">
+              <input type="${inputType}" name="grain_q_ans" value="${idx}" style="margin-top:3px;">
+              <span style="font-size:0.92rem; color:#0f172a;">${a.text}</span>
+            </label>
+          `).join('')}
+        </div>
+      `;
+    } else if (q.type === "matching") {
+      zoneReponseHtml = `
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+          ${(q.subquestions || []).map((sub, sIdx) => `
+            <div id="grain_match_row_${sIdx}" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:center; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
+              <div style="font-size:0.88rem; font-weight:600; color:#1e293b;">${sub.question}</div>
+              <select name="grain_match_sel_${sIdx}" class="input-field" style="margin:0; padding:6px 8px; font-size:0.86rem;">
+                <option value="">-- Choisir --</option>
+                ${(q.choices || []).map(ch => `<option value="${String(ch).replace(/"/g, '&quot;')}">${ch}</option>`).join('')}
+              </select>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (q.type === "cloze" && Array.isArray(q.etapes)) {
+      let htmlCloze = q.enonce_template || q.enonce;
+      q.etapes.forEach((et, eIdx) => {
+        const selectHtml = `
+          <select id="grain_cloze_${eIdx}" class="input-field" style="display:inline-block; width:auto; max-width:100%; margin:2px 4px; padding:4px 8px; font-size:0.88rem; font-weight:700; border-color:#0284c7; background:#f0f9ff;">
+            <option value="">-- Choisir --</option>
+            ${(et.options || []).map(o => `<option value="${String(o.text).replace(/"/g, '&quot;')}">${o.text}</option>`).join('')}
+          </select>
+        `;
+        htmlCloze = htmlCloze.replace(`[[CLOZE_STEP_${eIdx}]]`, selectHtml);
+      });
+      zoneReponseHtml = `<div style="margin-top:12px; line-height:1.8; font-size:0.93rem;">${htmlCloze}</div>`;
+    } else if (q.type === "ordering" && Array.isArray(q.items)) {
+      if (!window.grainOrderingReserve || window.grainOrderingQIdx !== window.indexQuestionDansGrain) {
+        window.grainOrderingQIdx = window.indexQuestionDansGrain;
+        window.grainOrderingSelected = [];
+        window.grainOrderingReserve = [...q.items].sort(() => Math.random() - 0.5);
+      }
+      zoneReponseHtml = `
+        <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+          <div style="background:#f0fdf4; border:1.5px dashed #4ade80; border-radius:8px; padding:10px;">
+            <div style="font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:6px;">1. Votre procédure dans l'ordre chronologique (cliquez pour retirer) :</div>
+            <div id="grainOrderingSelectedZone" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px;">
+            <div style="font-size:0.78rem; font-weight:800; color:#475569; margin-bottom:6px;">2. Étapes disponibles (cliquez pour ajouter — laissez les intrus ici) :</div>
+            <div id="grainOrderingReserveZone" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    zoneQuiz.innerHTML = `
+      <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span style="background:#ede9fe; color:#6d28d9; padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">
+            ✍️ Étape 3/4 — Exercice ${window.indexQuestionDansGrain + 1} / ${grain.questions.length} • Compétence ${q.competence_code || 'C1'}
+          </span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn" style="background:#e0f2fe; color:#0369a1; margin:0; padding:4px 10px; font-size:0.78rem;" onclick="ouvrirAideCapsuleModal()">📖 Relire le mini-cours</button>
+            <button type="button" style="background:none; border:none; color:#64748b; cursor:pointer; font-size:0.82rem;" onclick="retourSommaireGrains()">✕ Sommaire</button>
+          </div>
+        </div>
+
+        <div style="font-size:0.96rem; color:#0f172a; line-height:1.55;">${q.enonce}</div>
+        ${zoneReponseHtml}
+
+        <div id="grainQuestionFeedback" style="margin-top:12px;"></div>
+
+        <div style="margin-top:16px; display:flex; gap:10px;">
+          <button type="button" id="btnValiderQuestionGrain" class="btn btn-success" style="flex:1; justify-content:center; padding:11px;" onclick="validerQuestionDansGrain()">
+            Valider ma réponse
+          </button>
+          <button type="button" id="btnSuivanteQuestionGrain" class="btn" style="display:none; flex:1; justify-content:center; padding:11px; background:#0284c7;" onclick="passerQuestionSuivanteDansGrain()">
+            Continuer →
+          </button>
+        </div>
+      </div>
+
+      <!-- Modale rapide de relecture de la capsule -->
+      <div id="modalCapsuleAideRapide" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; padding:16px; overflow-y:auto;">
+        <div style="background:#ffffff; max-width:680px; margin:20px auto; border-radius:12px; padding:18px; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
+            <strong style="color:#0369a1;">📖 Mini-cours — ${grain.titre}</strong>
+            <button type="button" onclick="document.getElementById('modalCapsuleAideRapide').style.display='none'" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">✕</button>
+          </div>
+          <div style="font-size:0.94rem; line-height:1.6; color:#1e293b;">${grain.capsule_html}</div>
+        </div>
+      </div>
+    `;
+
+    if (q.type === "ordering") {
+      rafraichirZonesOrderingGrain();
+    }
+    return;
+  }
+
+  // ==================== VUE 5 : SYNTHÈSE FLASH & BILAN DU GRAIN ====================
+  if (window.etapeGrainCourante === "synthese") {
+    const etatG = window.etatProgressionGrains[grain.id] || {};
+    const noteG = typeof etatG.note_grain === "number" ? etatG.note_grain : 0;
+    zoneQuiz.innerHTML = `
+      <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">🏆 Étape 4/4 — Grain terminé !</span>
+          <strong style="font-size:1.1rem; color:#15803d;">Note du grain : ${noteG.toFixed(1)} / 20</strong>
+        </div>
+        <h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1.05rem;">${grain.titre}</h3>
+        ${grain.synthese_flash ? `
+          <div style="background:#ffffff; border-left:4px solid #16a34a; padding:12px 14px; border-radius:8px; color:#1e293b; font-size:0.94rem; line-height:1.55; margin-bottom:14px;">
+            <strong>💡 ${grain.synthese_flash}</strong>
+          </div>
+        ` : ''}
+        <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success" style="margin:0; padding:10px 18px;" onclick="retourSommaireGrains()">
+            Continuer vers le sommaire de la séquence →
+          </button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function ouvrirAideCapsuleModal() {
+  const m = document.getElementById('modalCapsuleAideRapide');
+  if (m) m.style.display = 'block';
+}
+
+function rafraichirZonesOrderingGrain() {
+  const selZone = document.getElementById('grainOrderingSelectedZone');
+  const resZone = document.getElementById('grainOrderingReserveZone');
+  if (!selZone || !resZone) return;
+
+  selZone.innerHTML = window.grainOrderingSelected.length === 0
+    ? `<div style="font-size:0.8rem; color:#64748b; font-style:italic;">Cliquez sur la première étape ci-dessous...</div>`
+    : window.grainOrderingSelected.map((it, idx) => `
+      <button type="button" class="btn" style="background:#ffffff; color:#0f172a; border:1px solid #22c55e; text-align:left; justify-content:flex-start; margin:0; padding:7px 10px; font-size:0.85rem;"
+              onclick="retirerOrderingGrain(${idx})">
+        <strong style="color:#16a34a; margin-right:6px;">${idx + 1}.</strong> ${it.text}
+      </button>
+    `).join('');
+
+  resZone.innerHTML = window.grainOrderingReserve.map((it, idx) => `
+    <button type="button" class="btn" style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; text-align:left; justify-content:flex-start; margin:0; padding:7px 10px; font-size:0.85rem;"
+            onclick="ajouterOrderingGrain(${idx})">
+      + ${it.text}
+    </button>
+  `).join('');
+}
+
+function ajouterOrderingGrain(resIdx) {
+  const it = window.grainOrderingReserve.splice(resIdx, 1)[0];
+  if (it) window.grainOrderingSelected.push(it);
+  rafraichirZonesOrderingGrain();
+}
+
+function retirerOrderingGrain(selIdx) {
+  const it = window.grainOrderingSelected.splice(selIdx, 1)[0];
+  if (it) window.grainOrderingReserve.push(it);
+  rafraichirZonesOrderingGrain();
+}
+
+function ouvrirGrainEleve(grainId, reinitialiser = false) {
+  const grain = window.parcoursGrainsActif?.grains.find(g => g.id === grainId);
+  if (!grain) return;
+  if (reinitialiser) {
+    window.etatProgressionGrains[grainId] = { reponses_q: {}, termine: false };
+    sauvegarderProgressionGrainsLocale();
+  }
+  window.grainCourantId = grainId;
+  window.lectureSeuleCapsuleGrain = false;
+  window.indexQuestionDansGrain = 0;
+  window.secondEssaiEnCours = false;
+  window.etapeGrainCourante = grain.amorce ? "amorce" : "capsule";
+  rendreInterfaceParcoursGrains();
+}
+
+function consulterCapsuleSeule(grainId) {
+  window.grainCourantId = grainId;
+  window.lectureSeuleCapsuleGrain = true;
+  window.etapeGrainCourante = "capsule";
+  rendreInterfaceParcoursGrains();
+}
+
+function retourSommaireGrains() {
+  window.grainCourantId = null;
+  window.etapeGrainCourante = "sommaire";
+  rendreInterfaceParcoursGrains();
+}
+
+function repondreAmorceGrain(idxChoisi) {
+  const grain = window.parcoursGrainsActif?.grains.find(g => g.id === window.grainCourantId);
+  if (!grain || !grain.amorce) return;
+  const estJuste = Number(idxChoisi) === Number(grain.amorce.correct);
+  const fbBox = document.getElementById('feedbackAmorceBox');
+  if (fbBox) {
+    fbBox.innerHTML = `
+      <div style="background:${estJuste ? '#dcfce7' : '#fef3c7'}; border:1px solid ${estJuste ? '#86efac' : '#fcd34d'}; border-radius:8px; padding:10px 12px; color:#0f172a; font-size:0.88rem;">
+        <strong>${estJuste ? '✅ Bien vu !' : '💡 Réponse attendue : ' + grain.amorce.options[grain.amorce.correct]}</strong>
+        <p style="margin:4px 0 10px 0;">${grain.amorce.explication || ''}</p>
+        <button type="button" class="btn btn-success" style="margin:0; padding:8px 16px;" onclick="window.etapeGrainCourante='capsule'; rendreInterfaceParcoursGrains();">
+          Découvrir le mini-cours →
+        </button>
+      </div>
+    `;
+  }
+}
+
+function passerAuxQuestionsGrain() {
+  window.indexQuestionDansGrain = 0;
+  window.secondEssaiEnCours = false;
+  window.etapeGrainCourante = "question";
+  rendreInterfaceParcoursGrains();
+}
+
+function validerQuestionDansGrain() {
+  const grain = window.parcoursGrainsActif?.grains.find(g => g.id === window.grainCourantId);
+  if (!grain) return;
+  const q = grain.questions[window.indexQuestionDansGrain];
+  if (!q) return;
+
+  const params = window.parcoursGrainsActif.parametres || {};
+  const modeApprentissage = (params.mode_defaut !== "evaluation");
+  const autoriserSecond = modeApprentissage && (params.autoriser_second_essai !== false);
+  const coeffSecond = Number(params.coeff_second_essai) === 0.5 ? 0.5 : 1.0;
+
+  let scoreObtenu = 0;
+  const ptsMax = Number(q.points) || 1;
+  let repTexte = "";
+  let corrTexte = q.generalFeedback || "";
+
+  if (q.type === "multichoice") {
+    const checked = Array.from(document.querySelectorAll('input[name="grain_q_ans"]:checked'));
+    if (checked.length === 0) {
+      alert("Veuillez sélectionner au moins une réponse.");
+      return;
+    }
+    let frac = 0;
+    const textesChoix = [];
+    checked.forEach(inp => {
+      const idx = parseInt(inp.value, 10);
+      const ans = q.answers[idx];
+      if (ans) {
+        frac += Number(ans.fraction) || 0;
+        textesChoix.push(ans.text);
+      }
+    });
+    repTexte = textesChoix.join(" ; ");
+    scoreObtenu = ptsMax * (Math.max(0, Math.min(100, frac)) / 100);
+  } else if (q.type === "matching") {
+    let complet = true;
+    let corrects = 0;
+    const assoc = [];
+    (q.subquestions || []).forEach((sub, sIdx) => {
+      const sel = document.querySelector(`select[name="grain_match_sel_${sIdx}"]`);
+      if (!sel || !sel.value) complet = false;
+      else {
+        assoc.push(`${sub.question} → ${sel.value}`);
+        if (sel.value === sub.answer) corrects++;
+      }
+    });
+    if (!complet) {
+      alert("Veuillez associer toutes les lignes avant de valider.");
+      return;
+    }
+    repTexte = assoc.join(" | ");
+    scoreObtenu = ptsMax * (corrects / ((q.subquestions || []).length || 1));
+  } else if (q.type === "cloze" && Array.isArray(q.etapes)) {
+    let toutRempli = true;
+    let poidsTot = 0;
+    let poidsOk = 0;
+    const reps = [];
+    q.etapes.forEach((et, eIdx) => {
+      const sel = document.getElementById(`grain_cloze_${eIdx}`);
+      if (!sel || !sel.value) toutRempli = false;
+      else {
+        const p = Number(et.poids) || 1;
+        poidsTot += p;
+        reps.push(sel.value);
+        if (sel.value.trim().toLowerCase() === String(et.bonne_reponse || "").trim().toLowerCase()) {
+          poidsOk += p;
+        }
+      }
+    });
+    if (!toutRempli) {
+      alert("Veuillez compléter tous les menus déroulants.");
+      return;
+    }
+    repTexte = reps.join(" / ");
+    scoreObtenu = ptsMax * (poidsTot > 0 ? (poidsOk / poidsTot) : 0);
+  } else if (q.type === "ordering" && Array.isArray(q.items)) {
+    const attendues = q.items.filter(it => !it.distracteur);
+    if (window.grainOrderingSelected.length === 0) {
+      alert("Veuillez sélectionner au moins une étape dans l'ordre chronologique.");
+      return;
+    }
+    let bienPlacees = 0;
+    let intrusPlaces = 0;
+    window.grainOrderingSelected.forEach((it, pos) => {
+      if (it.distracteur) intrusPlaces++;
+      else if (attendues[pos] && attendues[pos].text === it.text) bienPlacees++;
+    });
+    const ratio = attendues.length > 0 ? Math.max(0, (bienPlacees - (intrusPlaces * 0.5)) / attendues.length) : 0;
+    scoreObtenu = ptsMax * ratio;
+    repTexte = window.grainOrderingSelected.map((it, i) => `${i + 1}. ${it.text}`).join(" | ");
+  }
+
+  const estParfait = scoreObtenu >= (ptsMax - 0.01);
+  const fbBox = document.getElementById('grainQuestionFeedback');
+
+  // Gestion de l'indice d'étayage + second essai lors d'une première erreur
+  if (!estParfait && autoriserSecond && !window.secondEssaiEnCours) {
+    window.secondEssaiEnCours = true;
+    if (fbBox) {
+      fbBox.innerHTML = `
+        <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:8px; padding:10px 12px; color:#78350f; font-size:0.88rem;">
+          <strong>💡 Ce n'est pas tout à fait exact — Essayez une seconde fois !</strong>
+          <p style="margin:4px 0 0 0;">${q.indice_etayage || "Relisez attentivement le mini-cours avant de corriger votre réponse."}</p>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  if (window.secondEssaiEnCours && scoreObtenu > 0) {
+    scoreObtenu = Number((scoreObtenu * coeffSecond).toFixed(2));
+  }
+
+  // Enregistrement de la réponse dans l'état du grain
+  if (!window.etatProgressionGrains[grain.id]) {
+    window.etatProgressionGrains[grain.id] = { reponses_q: {}, termine: false };
+  }
+  const etatRep = scoreObtenu >= (ptsMax - 0.01) ? "juste" : (scoreObtenu > 0 ? "partiel" : "faux");
+  window.etatProgressionGrains[grain.id].reponses_q[window.indexQuestionDansGrain] = {
+    score: Number(scoreObtenu.toFixed(2)),
+    max: ptsMax,
+    etat: etatRep,
+    reponse_eleve: repTexte,
+    correction: corrTexte
+  };
+  sauvegarderProgressionGrainsLocale();
+
+  if (fbBox) {
+    fbBox.innerHTML = `
+      <div style="background:${etatRep === 'juste' ? '#dcfce7' : (etatRep === 'partiel' ? '#fef9c3' : '#fee2e2')}; border:1px solid ${etatRep === 'juste' ? '#86efac' : (etatRep === 'partiel' ? '#fde047' : '#fca5a5')}; border-radius:8px; padding:10px 12px; color:#0f172a; font-size:0.88rem;">
+        <strong>${etatRep === 'juste' ? '✅ Bonne réponse !' : (etatRep === 'partiel' ? '⚠️ Réponse partielle' : '❌ Réponse incorrecte')} (${scoreObtenu.toFixed(2)} / ${ptsMax} pt)</strong>
+        ${corrTexte ? `<p style="margin:4px 0 0 0;">${corrTexte}</p>` : ''}
+      </div>
+    `;
+  }
+
+  const btnVal = document.getElementById('btnValiderQuestionGrain');
+  const btnSuiv = document.getElementById('btnSuivanteQuestionGrain');
+  if (btnVal) btnVal.style.display = 'none';
+  if (btnSuiv) btnSuiv.style.display = 'flex';
+}
+
+function passerQuestionSuivanteDansGrain() {
+  const grain = window.parcoursGrainsActif?.grains.find(g => g.id === window.grainCourantId);
+  if (!grain) return;
+  window.secondEssaiEnCours = false;
+  if (window.indexQuestionDansGrain + 1 < grain.questions.length) {
+    window.indexQuestionDansGrain++;
+    rendreInterfaceParcoursGrains();
+  } else {
+    terminerGrainCourant();
+  }
+}
+
+function terminerGrainCourant() {
+  const grain = window.parcoursGrainsActif?.grains.find(g => g.id === window.grainCourantId);
+  if (!grain) return;
+
+  const etatG = window.etatProgressionGrains[grain.id] || { reponses_q: {} };
+  let ptsMaxG = 0;
+  let ptsObtG = 0;
+  grain.questions.forEach((q, idx) => {
+    const m = Number(q.points) || 1;
+    ptsMaxG += m;
+    if (etatG.reponses_q && etatG.reponses_q[idx]) {
+      ptsObtG += Number(etatG.reponses_q[idx].score || 0);
+    }
+  });
+
+  etatG.score_obtenu = Number(ptsObtG.toFixed(2));
+  etatG.score_max = ptsMaxG;
+  etatG.note_grain = ptsMaxG > 0 ? Math.round(((ptsObtG / ptsMaxG) * 20) * 10) / 10 : 0;
+  etatG.termine = true;
+  window.etatProgressionGrains[grain.id] = etatG;
+  sauvegarderProgressionGrainsLocale();
+
+  // Synchronisation immédiate avec le suivi en direct du professeur
+  synchroniserSuiviDirectGrains("en_cours");
+
+  window.etapeGrainCourante = "synthese";
+  rendreInterfaceParcoursGrains();
+}
+
+function synchroniserSuiviDirectGrains(statutForce = "en_cours") {
+  if (typeof isModeSimulation !== "undefined" && isModeSimulation) return;
+  const bilan = calculerNotesParcoursGrains();
+  const reponduesCount = bilan.suiviReponses.filter(Boolean).length;
+
+  if (typeof envoyerPingSuiviDirect === "function") {
+    envoyerPingSuiviDirect({
+      statut: statutForce,
+      question_courante: Math.max(1, reponduesCount),
+      score_actuel: bilan.totalPointsObtenus,
+      score_max_courant: bilan.totalPointsActifs || 20,
+      reponses: bilan.suiviReponses,
+      hors_ecran: 0,
+      nb_sorties: typeof compteurSortiesEleve !== "undefined" ? compteurSortiesEleve : 0,
+      duree_sorties_sec: typeof dureeCumuleeSortiesSec !== "undefined" ? dureeCumuleeSortiesSec : 0
+    });
+  }
+}
+
+async function enregistrerEtTerminerSessionGrains() {
+  const bilan = calculerNotesParcoursGrains();
+  if (typeof isModeSimulation !== "undefined" && isModeSimulation) {
+    alert(`Fin de la simulation du parcours !\nNote provisoire sur les grains ouverts : ${bilan.noteGlobale20.toFixed(1)} / 20`);
+    if (typeof quitterSimulateur === "function") quitterSimulateur();
+    return;
+  }
+
+  let nomEleve = "Élève";
+  let codeEleve = "";
+  if (typeof sessionEleve !== "undefined" && sessionEleve && sessionEleve.eleve) {
+    nomEleve = sessionEleve.eleve.prenom || "Élève";
+    codeEleve = sessionEleve.eleve.code_eleve || "";
+  }
+
+  const tousGrainsTermines = (bilan.grainsActifsCount > 0 && bilan.grainsCompletesCount >= bilan.grainsActifsCount);
+  synchroniserSuiviDirectGrains(tousGrainsTermines ? "termine" : "en_cours");
+
+  try {
+    await fetch('/api/soumettre', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nom: nomEleve,
+        prenom: codeEleve ? ("[Code: " + codeEleve + "]") : "",
+        session_code: currentCode || "",
+        seance_id: currentSeanceId || null,
+        nb_sorties: typeof compteurSortiesEleve !== "undefined" ? compteurSortiesEleve : 0,
+        duree_sorties: typeof dureeCumuleeSortiesSec !== "undefined" ? dureeCumuleeSortiesSec : 0,
+        note: bilan.noteGlobale20,
+        total: 20,
+        questions_traitees: bilan.suiviReponses.filter(Boolean).length,
+        questions_totales: bilan.suiviReponses.length,
+        note_proportionnelle: bilan.noteGlobale20,
+        reponses_detaillees: bilan.detailsReponses
+      })
+    });
+  } catch (e) {}
+
+  alert(`✓ Votre progression est enregistrée (${bilan.noteGlobale20.toFixed(1)} / 20 sur les grains ouverts) !\nVous pourrez reprendre la suite lors de la prochaine séance.`);
+  quitterVersTableauBordGrains();
+}
+
+function quitterVersTableauBordGrains() {
+  window.parcoursGrainsActif = null;
+  document.getElementById('viewEleveQuiz').style.display = 'none';
+  if (typeof retournerTableauBordEleve === "function") {
+    retournerTableauBordEleve();
+  } else {
+    document.getElementById('viewEleveDashboard').style.display = 'block';
+  }
+}
