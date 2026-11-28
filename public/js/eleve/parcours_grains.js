@@ -510,6 +510,7 @@ function validerQuestionDansGrain() {
   const ptsMax = Number(q.points) || 1;
   let repTexte = "";
   let corrTexte = q.generalFeedback || "";
+  const feedbacksDetails = [];
 
   if (q.type === "multichoice") {
     const checked = Array.from(document.querySelectorAll('input[name="grain_q_ans"]:checked'));
@@ -523,8 +524,12 @@ function validerQuestionDansGrain() {
       const idx = parseInt(inp.value, 10);
       const ans = q.answers[idx];
       if (ans) {
-        frac += Number(ans.fraction) || 0;
+        const f = Number(ans.fraction) || 0;
+        frac += f;
         textesChoix.push(ans.text);
+        if (ans.feedback) {
+          feedbacksDetails.push(`<li><strong>${ans.text} :</strong> ${ans.feedback}</li>`);
+        }
       }
     });
     repTexte = textesChoix.join(" ; ");
@@ -538,7 +543,11 @@ function validerQuestionDansGrain() {
       if (!sel || !sel.value) complet = false;
       else {
         assoc.push(`${sub.question} → ${sel.value}`);
-        if (sel.value === sub.answer) corrects++;
+        if (sel.value === sub.answer) {
+          corrects++;
+        } else {
+          feedbacksDetails.push(`<li><strong>${sub.question} :</strong> attendu → <em>${sub.answer}</em></li>`);
+        }
       }
     });
     if (!complet) {
@@ -559,8 +568,15 @@ function validerQuestionDansGrain() {
         const p = Number(et.poids) || 1;
         poidsTot += p;
         reps.push(sel.value);
+        const optChoisie = (et.options || []).find(o => o.text === sel.value);
         if (sel.value.trim().toLowerCase() === String(et.bonne_reponse || "").trim().toLowerCase()) {
           poidsOk += p;
+          if (optChoisie && optChoisie.feedback) {
+            feedbacksDetails.push(`<li><strong>${sel.value} :</strong> ${optChoisie.feedback}</li>`);
+          }
+        } else {
+          const fbOpt = (optChoisie && optChoisie.feedback) ? ` (${optChoisie.feedback})` : "";
+          feedbacksDetails.push(`<li><strong>${sel.value}${fbOpt}</strong> → attendu : <em>${et.bonne_reponse}</em></li>`);
         }
       }
     });
@@ -622,10 +638,51 @@ function validerQuestionDansGrain() {
   };
   sauvegarderProgressionGrainsLocale();
 
+  if (q.type === "multichoice") {
+    document.querySelectorAll('input[name="grain_q_ans"]').forEach(inp => {
+      inp.disabled = true;
+      const idx = parseInt(inp.value, 10);
+      const ans = q.answers[idx];
+      const lbl = document.getElementById(`grain_lbl_${idx}`);
+      if (!ans || !lbl) return;
+      if (Number(ans.fraction) > 0) {
+        lbl.style.background = "#dcfce7";
+        lbl.style.borderColor = "#22c55e";
+      } else if (inp.checked) {
+        lbl.style.background = "#fee2e2";
+        lbl.style.borderColor = "#ef4444";
+      }
+    });
+  } else if (q.type === "matching") {
+    (q.subquestions || []).forEach((sub, sIdx) => {
+      const sel = document.querySelector(`select[name="grain_match_sel_${sIdx}"]`);
+      const row = document.getElementById(`grain_match_row_${sIdx}`);
+      if (sel) sel.disabled = true;
+      if (row && sel) {
+        row.style.background = (sel.value === sub.answer) ? "#dcfce7" : "#fee2e2";
+        row.style.borderColor = (sel.value === sub.answer) ? "#22c55e" : "#ef4444";
+      }
+    });
+  } else if (q.type === "cloze" && Array.isArray(q.etapes)) {
+    q.etapes.forEach((et, eIdx) => {
+      const sel = document.getElementById(`grain_cloze_${eIdx}`);
+      if (!sel) return;
+      sel.disabled = true;
+      const ok = sel.value.trim().toLowerCase() === String(et.bonne_reponse || "").trim().toLowerCase();
+      sel.style.background = ok ? "#dcfce7" : "#fee2e2";
+      sel.style.borderColor = ok ? "#22c55e" : "#ef4444";
+    });
+  }
+
+  const listeDetailsHtml = feedbacksDetails.length > 0
+    ? `<ul style="margin:6px 0 4px 18px; padding:0;">${feedbacksDetails.join('')}</ul>`
+    : '';
+
   if (fbBox) {
     fbBox.innerHTML = `
       <div style="background:${etatRep === 'juste' ? '#dcfce7' : (etatRep === 'partiel' ? '#fef9c3' : '#fee2e2')}; border:1px solid ${etatRep === 'juste' ? '#86efac' : (etatRep === 'partiel' ? '#fde047' : '#fca5a5')}; border-radius:8px; padding:10px 12px; color:#0f172a; font-size:0.88rem;">
         <strong>${etatRep === 'juste' ? '✅ Bonne réponse !' : (etatRep === 'partiel' ? '⚠️ Réponse partielle' : '❌ Réponse incorrecte')} (${scoreObtenu.toFixed(2)} / ${ptsMax} pt)</strong>
+        ${listeDetailsHtml}
         ${corrTexte ? `<p style="margin:4px 0 0 0;">${corrTexte}</p>` : ''}
       </div>
     `;
