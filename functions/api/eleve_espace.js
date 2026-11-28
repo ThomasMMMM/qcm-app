@@ -116,7 +116,7 @@ export async function onRequestPost(context) {
       const resCopies = await env.DB.prepare(`
         SELECT DISTINCT r.id, COALESCE(r.seance_id, s.id) AS seance_id, r.note, r.total, r.note_proportionnelle, r.questions_traitees, r.questions_totales, COALESCE(r.exporte_pronote, 0) AS exporte_pronote,
                r.date_soumission, COALESCE(s.code_session, r.session_code) AS code_session, COALESCE(s.actif, 1) AS seance_actif,
-               COALESCE(q.titre, r.qcm_titre) AS qcm_titre, q.matiere_id, q.competence_code
+               COALESCE(q.titre, r.qcm_titre) AS qcm_titre, q.matiere_id, q.competence_code, CASE WHEN q.data_json LIKE '%"parcours_grains"%' THEN 1 ELSE 0 END AS est_parcours_grains
         FROM resultats_qcm r
         LEFT JOIN seances s ON (r.seance_id = s.id OR UPPER(TRIM(r.session_code)) = UPPER(TRIM(s.code_session)))
         LEFT JOIN qcm_banque q ON s.qcm_id = q.id
