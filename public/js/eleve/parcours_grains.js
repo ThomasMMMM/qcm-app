@@ -121,6 +121,35 @@ function rendreInterfaceParcoursGrains() {
 
   const p = window.parcoursGrainsActif;
   const bilan = calculerNotesParcoursGrains();
+  const estSimuProf = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
+
+  // Barre de navigation libre réservée au mode aperçu professeur
+  let barreSimuProfHtml = '';
+  if (estSimuProf) {
+    const pos = getPositionNavigationSimuGrains();
+    barreSimuProfHtml = `
+      <div style="background:#1e293b; color:#f8fafc; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; box-shadow:0 4px 12px rgba(15,23,42,0.12);">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="background:#7c3aed; color:#ffffff; padding:2px 9px; border-radius:99px; font-size:0.74rem; font-weight:800;">👁️ APERÇU PROF</span>
+          <span style="font-size:0.82rem; color:#cbd5e1;">${pos.libelle} (${pos.index + 1} / ${pos.total})</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn" style="background:#334155; color:#ffffff; margin:0; padding:6px 12px; font-size:0.8rem; ${pos.index <= 0 ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${pos.index <= 0 ? 'disabled' : ''} onclick="naviguerSimuGrains(-1)">
+            ⬅️ Précédent
+          </button>
+          <button type="button" class="btn" style="background:#475569; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="retourSommaireGrains()">
+            📚 Sommaire
+          </button>
+          <button type="button" class="btn" style="background:#0284c7; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="ouvrirCoursCompletParcours()">
+            📖 Cours complet
+          </button>
+          <button type="button" class="btn btn-success" style="margin:0; padding:6px 12px; font-size:0.8rem; ${pos.index >= pos.total - 1 ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${pos.index >= pos.total - 1 ? 'disabled' : ''} onclick="naviguerSimuGrains(1)">
+            Suivant ➡️
+          </button>
+        </div>
+      </div>
+    `;
+  }
 
   const progEl = document.getElementById('questionProgressionText');
   const ptsEl = document.getElementById('questionPointsText');
@@ -133,7 +162,7 @@ function rendreInterfaceParcoursGrains() {
 
   // ==================== VUE 1 : SOMMAIRE DES GRAINS ====================
   if (window.etapeGrainCourante === "sommaire" || !window.grainCourantId) {
-    zoneQuiz.innerHTML = `
+    zoneQuiz.innerHTML = barreSimuProfHtml + `
       <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
@@ -162,8 +191,10 @@ function rendreInterfaceParcoursGrains() {
               : ``;
 
             let boutonAction = ``;
-            if (estPause) {
+            if (estPause && !estSimuProf) {
               boutonAction = `<button type="button" class="btn" disabled style="background:#cbd5e1; color:#64748b; cursor:not-allowed; margin:0; padding:7px 12px; font-size:0.82rem;">🔒 Verrouillé</button>`;
+            } else if (estPause && estSimuProf) {
+              boutonAction = `<button type="button" class="btn" style="background:#7c3aed; color:#ffffff; margin:0; padding:8px 14px; font-size:0.84rem;" onclick="ouvrirGrainEleve('${g.id}', false)">👁️ Tester (en pause)</button>`;
             } else if (estOuvert && (!etatG.termine || g.refaire_autorise)) {
               const labelBtn = etatG.termine ? "🔄 Refaire ce grain" : "▶️ Commencer ce grain";
               boutonAction = `<button type="button" class="btn btn-success" style="margin:0; padding:8px 14px; font-size:0.84rem;" onclick="ouvrirGrainEleve('${g.id}', ${etatG.termine ? 'true' : 'false'})">${labelBtn}</button>`;
@@ -193,7 +224,7 @@ function rendreInterfaceParcoursGrains() {
         ${(() => {
           const totalGrains = Array.isArray(p.grains) ? p.grains.length : 0;
           const nbTerminesTotal = (p.grains || []).filter(gr => window.etatProgressionGrains[gr.id]?.termine).length;
-          const parcoursComplet = totalGrains > 0 && nbTerminesTotal >= totalGrains;
+          const parcoursComplet = estSimuProf || (totalGrains > 0 && nbTerminesTotal >= totalGrains);
           if (!parcoursComplet) return '';
           return `
             <div style="margin-top:14px; background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -230,7 +261,7 @@ function rendreInterfaceParcoursGrains() {
 
   // ==================== VUE 2 : QUESTION D'AMORCE ====================
   if (window.etapeGrainCourante === "amorce" && grain.amorce) {
-    zoneQuiz.innerHTML = `
+    zoneQuiz.innerHTML = barreSimuProfHtml + `
       <div style="background:#fffbeb; border:1.5px solid #fde68a; border-radius:12px; padding:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <span style="background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">⚡ Étape 1/4 — Question flash d'accroche</span>
@@ -255,7 +286,7 @@ function rendreInterfaceParcoursGrains() {
   // ==================== VUE 3 : CAPSULE RESSOURCE ====================
   if (window.etapeGrainCourante === "capsule") {
     const modeLectureSeule = Boolean(window.lectureSeuleCapsuleGrain);
-    zoneQuiz.innerHTML = `
+    zoneQuiz.innerHTML = barreSimuProfHtml + `
       <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <span style="background:#e0f2fe; color:#0369a1; padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">📖 Étape 2/4 — L'essentiel du cours</span>
@@ -349,7 +380,7 @@ function rendreInterfaceParcoursGrains() {
       `;
     }
 
-    zoneQuiz.innerHTML = `
+    zoneQuiz.innerHTML = barreSimuProfHtml + `
       <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <span style="background:#ede9fe; color:#6d28d9; padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">
@@ -398,7 +429,7 @@ function rendreInterfaceParcoursGrains() {
   if (window.etapeGrainCourante === "synthese") {
     const etatG = window.etatProgressionGrains[grain.id] || {};
     const noteG = typeof etatG.note_grain === "number" ? etatG.note_grain : 0;
-    zoneQuiz.innerHTML = `
+    zoneQuiz.innerHTML = barreSimuProfHtml + `
       <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">🏆 Étape 4/4 — Grain terminé !</span>
@@ -892,4 +923,51 @@ function ouvrirCoursCompletParcours() {
       mode: "fiche"
     });
   }
+}
+function getEtapesLineairesSimuGrains() {
+  const p = window.parcoursGrainsActif;
+  const etapes = [{ grainId: null, etape: "sommaire", qIdx: 0, libelle: "Sommaire du parcours" }];
+  if (!p || !Array.isArray(p.grains)) return etapes;
+
+  p.grains.forEach((g, gIdx) => {
+    const prefix = `Grain ${gIdx + 1}`;
+    if (g.amorce) {
+      etapes.push({ grainId: g.id, etape: "amorce", qIdx: 0, libelle: `${prefix} • Question flash` });
+    }
+    etapes.push({ grainId: g.id, etape: "capsule", qIdx: 0, libelle: `${prefix} • Mini-cours` });
+    (g.questions || []).forEach((q, qIdx) => {
+      etapes.push({ grainId: g.id, etape: "question", qIdx, libelle: `${prefix} • Exercice ${qIdx + 1}/${g.questions.length}` });
+    });
+    etapes.push({ grainId: g.id, etape: "synthese", qIdx: 0, libelle: `${prefix} • Synthèse flash` });
+  });
+  return etapes;
+}
+
+function getPositionNavigationSimuGrains() {
+  const etapes = getEtapesLineairesSimuGrains();
+  const idx = etapes.findIndex(e =>
+    e.grainId === window.grainCourantId &&
+    e.etape === window.etapeGrainCourante &&
+    (e.etape !== "question" || e.qIdx === window.indexQuestionDansGrain)
+  );
+  const safeIdx = idx >= 0 ? idx : 0;
+  return {
+    etapes,
+    index: safeIdx,
+    total: etapes.length,
+    libelle: etapes[safeIdx] ? etapes[safeIdx].libelle : "Sommaire"
+  };
+}
+
+function naviguerSimuGrains(delta) {
+  const pos = getPositionNavigationSimuGrains();
+  const cible = pos.etapes[pos.index + delta];
+  if (!cible) return;
+  window.lectureSeuleCapsuleGrain = false;
+  window.secondEssaiEnCours = false;
+  window.grainCourantId = cible.grainId;
+  window.etapeGrainCourante = cible.etape;
+  window.indexQuestionDansGrain = cible.qIdx || 0;
+  rendreInterfaceParcoursGrains();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
