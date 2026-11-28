@@ -140,7 +140,7 @@ export async function onRequestPost(context) {
     const resToutesSeances = await env.DB.prepare(`
       SELECT s.id AS seance_id, s.code_session, s.date_seance, s.horaire_seance, s.date_creation,
              COALESCE(s.actif, 1) AS actif,
-             q.id AS qcm_id, q.titre AS qcm_titre, q.matiere_id, q.competence_code, COALESCE(q.est_parcours_grains, 0) AS est_parcours_grains,
+             q.id AS qcm_id, q.titre AS qcm_titre, q.matiere_id, q.competence_code, COALESCE(q.est_parcours_grains, 0) AS est_parcours_grains, COALESCE(q.est_parcours_grains, 0) AS est_parcours_grains,
              CASE WHEN q.document_html IS NOT NULL AND TRIM(q.document_html) != '' THEN 1 ELSE 0 END AS has_document,
              m.nom AS matiere_nom
       FROM seances s
