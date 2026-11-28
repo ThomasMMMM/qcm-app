@@ -938,7 +938,12 @@
 
         <!-- MENU LATÉRAL ÉLÈVE -->
         <nav class="eleve-sidebar" aria-label="Navigation élève">
-          <button type="button" class="eleve-nav-item active" data-rubrique="rubriqueEleveDevoirs" onclick="ouvrirRubriqueEleve('rubriqueEleveDevoirs')">
+          <button type="button" class="eleve-nav-item active" data-rubrique="rubriqueEleveParcours" onclick="ouvrirRubriqueEleve('rubriqueEleveParcours')">
+            <span class="eleve-nav-left"><i class="fa-solid fa-graduation-cap" style="color:#7c3aed;"></i> <span>Parcours</span></span>
+            <span class="eleve-nav-badge" id="navBadgeEleveParcours">0</span>
+          </button>
+
+          <button type="button" class="eleve-nav-item" data-rubrique="rubriqueEleveDevoirs" onclick="ouvrirRubriqueEleve('rubriqueEleveDevoirs')">
             <span class="eleve-nav-left"><i class="fa-solid fa-pen-to-square" style="color:#16a34a;"></i> <span>Évaluations</span></span>
             <span class="eleve-nav-badge" id="navBadgeEleveDevoirs">0</span>
           </button>
@@ -968,7 +973,18 @@
         <div class="eleve-main-content">
 
           <!-- RUBRIQUE 1 : ÉVALUATIONS EN COURS & À FAIRE -->
-          <div id="rubriqueEleveDevoirs" class="rubrique-contenu-eleve" style="display:block;">
+          <!-- RUBRIQUE 0 : PARCOURS D'APPRENTISSAGE EN GRAINS -->
+          <div id="rubriqueEleveParcours" class="rubrique-contenu-eleve" style="display:block;">
+            <div class="card" style="margin-top:0;">
+              <h3><i class="fa-solid fa-graduation-cap" style="color:#7c3aed;"></i> Mes Parcours d'apprentissage (Cours interactifs)</h3>
+              <p style="color:#64748b; font-size:0.85rem; margin-top:0; margin-bottom:14px;">
+                Avancez étape par étape à votre rythme : chaque grain comprend une accroche, un mini-cours et des exercices guidés.
+              </p>
+              <div id="conteneurParcoursAFaire"></div>
+            </div>
+          </div>
+
+          <div id="rubriqueEleveDevoirs" class="rubrique-contenu-eleve" style="display:none;">
             <div class="card" style="margin-top:0;">
               <h3><i class="fa-solid fa-list-check"></i> Évaluations en cours (QCM à faire)</h3>
               <div id="conteneurQcmAFaire"></div>
@@ -1532,7 +1548,7 @@
 
     // Navigation du Hub Élève par tuiles
     function retournerAuHubEleve() {
-      document.querySelectorAll('.rubrique-contenu-eleve').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.rubrique-contenu-eleve').forEach(el => el.style.display = 'none'); document.querySelectorAll('.eleve-nav-item').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-rubrique') === idRubrique));
       const hub = document.getElementById('vueHubEleve');
       if (hub) hub.style.display = 'block';
       actualiserCompteursTuilesEleve();
@@ -1541,7 +1557,7 @@
     function ouvrirRubriqueEleve(idRubrique) {
       const hub = document.getElementById('vueHubEleve');
       if (hub) hub.style.display = 'none';
-      document.querySelectorAll('.rubrique-contenu-eleve').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.rubrique-contenu-eleve').forEach(el => el.style.display = 'none'); document.querySelectorAll('.eleve-nav-item').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-rubrique') === idRubrique));
       const cible = document.getElementById(idRubrique);
       if (cible) {
         cible.style.display = 'block';
@@ -2276,7 +2292,6 @@
         ? '<span class="badge" style="background:#fdf4ff; color:#7e22ce; border:1px solid #e9d5ff; font-size:0.75rem;">Aménagement PAP</span>' 
         : '';
 
-            const contParcours = document.getElementById('conteneurParcoursAFaire');
             const contParcours = document.getElementById('conteneurParcoursAFaire');
       const contAFaire = document.getElementById('conteneurQcmAFaire');
       const toutAFaire = sessionEleve.a_faire || [];
