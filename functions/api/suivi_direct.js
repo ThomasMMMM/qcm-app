@@ -280,6 +280,31 @@ export async function onRequestGet(context) {
       : null;
 
     return new Response(JSON.stringify({
+      grains_meta: (() => {
+        try {
+          const parsedD = JSON.parse(seanceRow.data_json || "[]");
+          if (parsedD && !Array.isArray(parsedD) && Number(parsedD.version) === 2 && parsedD.type === "parcours_grains" && Array.isArray(parsedD.grains)) {
+            let cfg = {};
+            try { cfg = JSON.parse(seanceRow.config_grains_json || "{}"); } catch (e) {}
+            return {
+              est_parcours: true,
+              parametres: parsedD.parametres || {},
+              grains: parsedD.grains.map((g, idx) => {
+                const gid = String(g.id || `grain_${idx + 1}`);
+                const c = cfg[gid] || {};
+                return {
+                  id: gid,
+                  titre: g.titre || `Grain ${idx + 1}`,
+                  nb_questions: Array.isArray(g.questions) ? g.questions.length : 0,
+                  statut: c.statut || g.statut_initial || (idx === 0 ? "ouvert" : "pause"),
+                  refaire_autorise: c.refaire_autorise !== undefined ? Boolean(c.refaire_autorise) : (g.refaire_autorise !== false)
+                };
+              })
+            };
+          }
+        } catch (e) {}
+        return null;
+      })(),
       seance: {
         id: seance.id,
         code_session: seance.code_session,

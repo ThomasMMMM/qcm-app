@@ -1139,6 +1139,15 @@
 
       <div id="liveDirectKpis" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:12px;"></div>
 
+      <!-- Panneau de pilotage multi-séances des grains (visible uniquement pour les parcours v2) -->
+      <div id="liveDirectPilotageGrainsBox" style="display:none; background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:10px; padding:10px 14px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <strong style="color:#5b21b6; font-size:0.9rem;">🎛️ Pilotage des Grains de la séquence (Multi-séances)</strong>
+          <span style="font-size:0.76rem; color:#6d28d9;">Seuls les grains <strong>Ouverts</strong> ou <strong>Clôturés</strong> comptent dans la note finale.</span>
+        </div>
+        <div id="liveDirectGrainsList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:8px;"></div>
+      </div>
+
       <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span style="font-size:0.78rem; font-weight:700; color:#475569;">Réussite par question :</span>

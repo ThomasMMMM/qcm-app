@@ -80,7 +80,7 @@ async function chargerSeancesProf() {
       listeSeancesMemoire.map(s => `
         <tr>
           <td><span class="badge-session">${s.code_session}</span></td>
-          <td>${s.qcm_titre}</td>
+          <td>${s.qcm_titre}${Number(s.est_parcours_grains) === 1 ? ' <span class="badge" style="background:#ede9fe; color:#6d28d9; margin-left:4px;">🎓 Parcours</span>' : ''}</td>
           <td><strong>${s.classe_nom}</strong></td>
           <td>${s.date_seance ? `${s.date_seance} (${s.horaire_seance || ''})` : '-'}</td>
           <td style="text-align:center;">
@@ -252,6 +252,80 @@ async function toggleAbsentEleveSeance(eleveId, estAbsent) {
   }
 }
 
+async function majStatutGrainSeance(grainId, nouveauStatut, refaireAutorise) {
+  if (!seanceSuiviDirectId || !donneesSuiviDirectCache || !donneesSuiviDirectCache.grains_meta) return;
+
+  const cfg = {};
+  donneesSuiviDirectCache.grains_meta.grains.forEach(g => {
+    if (g.id === grainId) {
+      g.statut = nouveauStatut;
+      g.refaire_autorise = Boolean(refaireAutorise);
+    }
+    cfg[g.id] = {
+      statut: g.statut,
+      refaire_autorise: Boolean(g.refaire_autorise)
+    };
+  });
+
+  rendreSuiviDirect(donneesSuiviDirectCache);
+
+  try {
+    const res = await fetch('/api/seances', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: "update_config_grains",
+        seance_id: seanceSuiviDirectId,
+        config_grains: cfg
+      })
+    });
+    if (!res.ok) {
+      alert("Erreur lors de la mise à jour du grain.");
+    }
+  } catch (e) {
+    alert("Erreur réseau lors du pilotage du grain.");
+  }
+}
+
+function rendrePanneauPilotageGrains(data) {
+  const box = document.getElementById('liveDirectPilotageGrainsBox');
+  const list = document.getElementById('liveDirectGrainsList');
+  if (!box || !list) return;
+
+  if (!data.grains_meta || !data.grains_meta.est_parcours || !Array.isArray(data.grains_meta.grains)) {
+    box.style.display = 'none';
+    list.innerHTML = '';
+    return;
+  }
+
+  box.style.display = 'block';
+  list.innerHTML = data.grains_meta.grains.map(g => {
+    const bgCard = g.statut === 'ouvert' ? '#ecfdf5' : (g.statut === 'cloture' ? '#eff6ff' : '#f8fafc');
+    const borderCard = g.statut === 'ouvert' ? '#6ee7b7' : (g.statut === 'cloture' ? '#93c5fd' : '#cbd5e1');
+    return `
+      <div style="background:${bgCard}; border:1.5px solid ${borderCard}; border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="font-size:0.82rem; color:#0f172a;">${g.titre}</strong>
+          <span style="font-size:0.72rem; color:#475569; white-space:nowrap;">${g.nb_questions} Q</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <select class="input-field" style="margin:0; padding:4px 7px; font-size:0.78rem; font-weight:700;"
+                  onchange="majStatutGrainSeance('${g.id}', this.value, ${g.refaire_autorise ? 'true' : 'false'})">
+            <option value="ouvert" ${g.statut === 'ouvert' ? 'selected' : ''}>🔓 Ouvert (actif)</option>
+            <option value="pause" ${g.statut === 'pause' ? 'selected' : ''}>⏸️ En pause</option>
+            <option value="cloture" ${g.statut === 'cloture' ? 'selected' : ''}>✅ Clôturé</option>
+          </select>
+          <label style="font-size:0.75rem; font-weight:700; color:#334155; display:inline-flex; align-items:center; gap:4px; cursor:pointer; ${g.statut !== 'ouvert' ? 'opacity:0.5;' : ''}">
+            <input type="checkbox" ${g.refaire_autorise ? 'checked' : ''} ${g.statut !== 'ouvert' ? 'disabled' : ''}
+                   onchange="majStatutGrainSeance('${g.id}', '${g.statut}', this.checked)">
+            🔄 Refaire
+          </label>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function rendreSuiviDirect(data) {
   if (!data || !data.seance) return;
 
@@ -284,6 +358,8 @@ function rendreSuiviDirect(data) {
       </div>
     `;
   }
+
+  rendrePanneauPilotageGrains(data);
 
   // Radar des questions
   const radarEl = document.getElementById('liveDirectRadarQuestions');
