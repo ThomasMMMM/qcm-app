@@ -154,11 +154,29 @@ export async function onRequestPost(context) {
 
     const setIdsPassees = new Set(seanceIdsPassees.map(id => Number(id)));
     const aFaire = toutesSeances
-      .filter(s => (s.actif == 1 || s.actif === '1') && !setIdsPassees.has(Number(s.seance_id)))
-      .map(s => ({
-        ...s,
-        est_parcours_grains: Number(s.est_parcours_grains || 0) === 1 ? 1 : 0
-      }));
+      .filter(s => {
+        if (!(s.actif == 1 || s.actif === '1')) return false;
+        const estParcours = Number(s.est_parcours_grains || 0) === 1;
+        if (!estParcours) {
+          return !setIdsPassees.has(Number(s.seance_id));
+        }
+        // Pour un parcours en grains : il reste dans l'onglet Parcours tant que tous les grains ne sont pas termines
+        const copie = passes.find(p => Number(p.seance_id) === Number(s.seance_id));
+        if (!copie) return true;
+        const qTraitees = Number(copie.questions_traitees || 0);
+        const qTotales = Number(copie.questions_totales || 0);
+        return (qTotales === 0 || qTraitees < qTotales);
+      })
+      .map(s => {
+        const copie = passes.find(p => Number(p.seance_id) === Number(s.seance_id));
+        return {
+          ...s,
+          est_parcours_grains: Number(s.est_parcours_grains || 0) === 1 ? 1 : 0,
+          deja_entame: Boolean(copie),
+          questions_traitees: copie ? Number(copie.questions_traitees || 0) : 0,
+          questions_totales: copie ? Number(copie.questions_totales || 0) : 0
+        };
+      });
 
     const cahierTexte = toutesSeances.map(s => {
       const copie = passes.find(p => Number(p.seance_id) === Number(s.seance_id));

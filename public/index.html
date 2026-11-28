@@ -2306,7 +2306,7 @@
       const genererCarteActiviteEleve = (q) => {
         const titrePropre = String(q.qcm_titre || "").replace(/^\$course\$\/(?:[^/]+\/)*/i, "").trim() || q.qcm_titre;
         const estParcours = Number(q.est_parcours_grains) === 1;
-        const enCours = typeof aUneSessionEnCours === "function" && aUneSessionEnCours(q.code_session);
+        const enCours = Boolean(q.deja_entame) || (typeof aUneSessionEnCours === "function" && aUneSessionEnCours(q.code_session));
         let dateFr = "Séance en cours";
         if (q.date_seance) {
           const dObj = new Date(q.date_seance + "T12:00:00");
