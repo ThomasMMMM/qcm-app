@@ -46,3 +46,30 @@ Chaque `capsule_html` structure l'essentiel du cours autour de **3 encarts visue
 - **100 % autonome, zéro dépendance externe :** aucun lien image externe ni vidéo YouTube ; tout schéma est embarqué en `<svg viewBox="...">` vectoriel et responsive (`style="max-width:100%; height:auto;"`).
 - **Zéro `<script>` inline dans `capsule_html` :** pour garantir la compatibilité avec le lecteur de grains, l'export en document ressource global et le mode Confort Dys, les animations utilisent exclusivement **CSS `@keyframes`** (ex. `stroke-dashoffset` pour un flux d'O₂ ou d'influx nerveux, `opacity`/`transform` pour un cycle en étapes) et des balises natives `<details><summary>` pour les révélations interactives (« Cliquer pour observer l'effet de l'effort »).
 - **Fiabilité géométrique :** privilégier les schémas conceptuels clairs (flux, flèches directionnelles, zoom organe/cellule, jauges comparatives repos/effort, étapes numérotées) aux dessins anatomiques complexes susceptibles d'inversions gauche/droite.
+## 6. Calibrage sur le référentiel et les épreuves nationales du Bac Pro PSE
+
+### 6.1 Architecture type de l'épreuve ponctuelle (2 h — coeff. 1 — sans calculatrice)
+- **Partie 1 — Thématiques A et B (10 points) :** croise systématiquement une problématique de **santé individuelle** (sommeil, alimentation, activité physique, addictions, IST/HPV) avec un enjeu **environnemental** (qualité de l'air/ozone, empreinte carbone des transports ou de l'alimentation, gestion de l'eau/énergie, bio-amplification, gaspillage alimentaire).
+- **Partie 2 — Thématique C (10 points) :** repose sur une **situation professionnelle d'entreprise** mobilisant les démarches réglementaires, préventives et ergonomiques.
+
+### 6.2 Invariants méthodologiques à entraîner dans les parcours
+Chaque parcours doit intégrer les outils récurrents des sujets nationaux :
+1. **Analyse de situation (QQOQCP) et formulation de problématique** (questions 1.1 et 1.2 types).
+2. **Exploitation de données chiffrées / graphiques** reliée à un **mécanisme physiologique ou écologique** (contraction musculaire Glucose + O₂ → Énergie + CO₂, circuit de la récompense/dopamine, phases du stress/SGA, principe de la vaccination, formation de l'ozone O₃).
+3. **Distinction explicite mesures collectives vs gestes individuels éco-citoyens.**
+4. **Approche par le risque (PAD + matrice Gravité × Probabilité = Priorité)** : identification de danger, situation dangereuse, événement déclencheur, dommage et justification de la priorité.
+5. **Hiérarchisation des mesures de prévention :** suppression/réduction du risque → protection collective → protection individuelle (EPI) → formation/information.
+6. **Outils et acteurs réglementaires :** DUERP (obligatoire dès 1 salarié, mise à jour annuelle ≥ 11 salariés, conservation 40 ans), CSE (≥ 11 / ≥ 50 salariés), SPST / médecine du travail (VIP, suivi renforcé) et procédures AT/MP (délais 24 h / 48 h / 15 jours, indemnisation CPAM).
+7. **Démarche ergonomique (Module C11) :** schéma de compréhension (déterminants opérateur/entreprise → travail prescrit / travail réel → effets opérateur/entreprise) et formulation d'hypothèse causale.
+
+### 6.3 Paires de notions à ne pas confondre (repérées par `/` dans le BO)
+Les exercices (`matching`, `cloze` et distracteurs de QCM) doivent explicitement faire distinguer les paires sensibles du programme :
+- **Santé & Environnement :** *aiguë / chronique*, *prévention primaire / secondaire*, *énergie renouvelable / non renouvelable*, *énergie épuisable / non épuisable*, *qualité microbiologique / qualité chimique*, *DLC / DDM*.
+- **Prévention professionnelle :** *danger / risque*, *travail prescrit / travail réel*, *activité / tâche*, *accident du travail / accident de trajet / accident de mission*, *responsabilité civile / responsabilité pénale*, *prestation en nature / prestation en espèces*, *protection collective / protection individuelle*.
+
+### 6.4 Alignement des compétences `C1` à `C5` sur les verbes d'action de l'examen
+- **`C1` (Traiter l'information — *Relever, Identifier, Repérer*) :** questions de repérage rapide dans un document ou le mini-cours.
+- **`C2` (Appliquer une démarche d'analyse — *Analyser, Mettre en relation*) :** exercices `matching` ou `ordering` sur le PAD, la démarche SST (Protéger, Examiner, Faire alerter, Secourir), la déclaration AT/MP ou le schéma ergonomique.
+- **`C3` (Expliquer un phénomène / une règle — *Expliquer, Caractériser*) :** exercices `cloze` reconstituant l'enchaînement *cause → mécanisme biologique ou réglementaire → conséquence*.
+- **`C4` (Proposer une solution — *Proposer, Sélectionner*) :** choix d'une mesure de prévention adaptée au niveau hiérarchique demandé.
+- **`C5` (Argumenter un choix — *Argumenter, Justifier*) :** justification appuyée sur au moins deux critères objectifs (efficacité collective, faisabilité, données chiffrées).
