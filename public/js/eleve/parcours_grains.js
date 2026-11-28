@@ -212,11 +212,9 @@ function rendreInterfaceParcoursGrains() {
           <button type="button" class="btn" style="background:#64748b; margin:0; padding:8px 14px; font-size:0.84rem;" onclick="quitterVersTableauBordGrains()">
             ← Retour à mon espace
           </button>
-          ${bilan.grainsActifsCount > 0 ? `
-            <button type="button" class="btn btn-success" style="margin:0; padding:9px 16px; font-size:0.88rem;" onclick="enregistrerEtTerminerSessionGrains()">
-              💾 Enregistrer ma progression de séance (${bilan.noteGlobale20.toFixed(1)} / 20)
-            </button>
-          ` : ''}
+          <span id="badgeAutoSaveGrains" style="font-size:0.8rem; color:#15803d; font-weight:600; display:inline-flex; align-items:center; gap:5px;">
+            ✓ Progression enregistrée automatiquement
+          </span>
         </div>
       </div>
     `;
@@ -772,6 +770,47 @@ function synchroniserSuiviDirectGrains(statutForce = "en_cours") {
       duree_sorties_sec: typeof dureeCumuleeSortiesSec !== "undefined" ? dureeCumuleeSortiesSec : 0
     });
   }
+  sauvegarderCopieGrainsSilencieuse(statutForce);
+}
+
+let _timerAutoSaveGrains = null;
+function sauvegarderCopieGrainsSilencieuse(statutForce) {
+  if (typeof isModeSimulation !== "undefined" && isModeSimulation) return;
+  if (!window.parcoursGrainsActif) return;
+
+  clearTimeout(_timerAutoSaveGrains);
+  _timerAutoSaveGrains = setTimeout(async () => {
+    const bilan = calculerNotesParcoursGrains();
+    if (bilan.suiviReponses.filter(Boolean).length === 0) return;
+
+    let nomEleve = "Élève";
+    let codeEleve = "";
+    if (typeof sessionEleve !== "undefined" && sessionEleve && sessionEleve.eleve) {
+      nomEleve = sessionEleve.eleve.prenom || "Élève";
+      codeEleve = sessionEleve.eleve.code_eleve || "";
+    }
+
+    try {
+      await fetch('/api/soumettre', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nom: nomEleve,
+          prenom: codeEleve ? ("[Code: " + codeEleve + "]") : "",
+          session_code: currentCode || "",
+          seance_id: currentSeanceId || null,
+          nb_sorties: typeof compteurSortiesEleve !== "undefined" ? compteurSortiesEleve : 0,
+          duree_sorties: typeof dureeCumuleeSortiesSec !== "undefined" ? dureeCumuleeSortiesSec : 0,
+          note: bilan.noteGlobale20,
+          total: 20,
+          questions_traitees: bilan.suiviReponses.filter(Boolean).length,
+          questions_totales: bilan.suiviReponses.length,
+          note_proportionnelle: bilan.noteGlobale20,
+          reponses_detaillees: bilan.detailsReponses
+        })
+      });
+    } catch (e) {}
+  }, 400);
 }
 
 async function enregistrerEtTerminerSessionGrains() {
