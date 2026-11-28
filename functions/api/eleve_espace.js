@@ -141,6 +141,7 @@ export async function onRequestPost(context) {
       SELECT s.id AS seance_id, s.code_session, s.date_seance, s.horaire_seance, s.date_creation,
              COALESCE(s.actif, 1) AS actif,
              q.id AS qcm_id, q.titre AS qcm_titre, q.matiere_id, q.competence_code,
+             COALESCE(q.est_parcours_grains, 0) AS est_parcours_grains,
              CASE WHEN q.document_html IS NOT NULL AND TRIM(q.document_html) != '' THEN 1 ELSE 0 END AS has_document,
              m.nom AS matiere_nom
       FROM seances s
@@ -174,7 +175,8 @@ export async function onRequestPost(context) {
         matiere_id: s.matiere_id,
         matiere_nom: s.matiere_nom || "Enseignement",
         competence_code: s.competence_code || "",
-        has_document: s.has_document === 1,
+        est_parcours_grains: Number(s.est_parcours_grains) === 1,
+        has_document: (s.has_document === 1) && (Number(s.est_parcours_grains) !== 1 || statut === "fait"),
         statut,
         seance_actif: estActif,
         resultat_id: copie ? copie.id : null,

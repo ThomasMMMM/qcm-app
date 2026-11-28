@@ -189,6 +189,24 @@ function rendreInterfaceParcoursGrains() {
           }).join('')}
         </div>
 
+        ${(() => {
+          const totalGrains = Array.isArray(p.grains) ? p.grains.length : 0;
+          const nbTerminesTotal = (p.grains || []).filter(gr => window.etatProgressionGrains[gr.id]?.termine).length;
+          const parcoursComplet = totalGrains > 0 && nbTerminesTotal >= totalGrains;
+          if (!parcoursComplet) return '';
+          return `
+            <div style="margin-top:14px; background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div style="font-weight:800; color:#15803d; font-size:0.9rem;">🎉 Parcours terminé ! Le document ressource global est débloqué.</div>
+                <div style="font-size:0.78rem; color:#166534;">Vous pouvez maintenant consulter et réviser l'intégralité du cours.</div>
+              </div>
+              <button type="button" class="btn" style="background:#0284c7; margin:0; padding:8px 14px; font-size:0.84rem;" onclick="ouvrirCoursCompletParcours()">
+                📖 Consulter le cours complet (document ressource)
+              </button>
+            </div>
+          `;
+        })()}
+
         <div style="margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <button type="button" class="btn" style="background:#64748b; margin:0; padding:8px 14px; font-size:0.84rem;" onclick="quitterVersTableauBordGrains()">
             ← Retour à mon espace
@@ -806,5 +824,31 @@ function quitterVersTableauBordGrains() {
     retournerTableauBordEleve();
   } else {
     document.getElementById('viewEleveDashboard').style.display = 'block';
+  }
+}
+
+function ouvrirCoursCompletParcours() {
+  const p = window.parcoursGrainsActif;
+  if (!p) return;
+  let htmlGlobal = (typeof currentDocumentHtml !== "undefined" && currentDocumentHtml && currentDocumentHtml.trim()) ? currentDocumentHtml : "";
+  if (!htmlGlobal && Array.isArray(p.grains)) {
+    htmlGlobal = p.grains.map(g => `
+      <section style="margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid #e2e8f0;">
+        ${g.capsule_html || ''}
+        ${g.synthese_flash ? `<p style="background:#f0f9ff; border-left:4px solid #0284c7; padding:8px 12px; border-radius:6px; margin-top:8px;"><strong>💡 ${g.synthese_flash}</strong></p>` : ''}
+      </section>
+    `).join('');
+  }
+  if (!htmlGlobal) {
+    alert("Aucun document ressource global disponible pour ce parcours.");
+    return;
+  }
+  currentDocumentHtml = htmlGlobal;
+  if (typeof ouvrirDocRessourceEleve === "function") {
+    ouvrirDocRessourceEleve({
+      titre: p.titre || "Cours complet",
+      matiere: p.matiere_suggeree || "Document ressource",
+      mode: "fiche"
+    });
   }
 }
