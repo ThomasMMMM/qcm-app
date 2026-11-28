@@ -63,21 +63,64 @@ export async function onRequestGet(context) {
       }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache" } });
     }
 
-    const seance = await env.DB.prepare(`
-      SELECT s.id, s.code_session, s.classe_id, s.actif, c.nom AS classe_nom, q.titre AS qcm_titre, q.data_json
-      FROM seances s
-      INNER JOIN classes c ON s.classe_id = c.id
-      INNER JOIN qcm_banque q ON s.qcm_id = q.id
-      WHERE s.id = ?
-    `).bind(seance_id).first();
+    let seance = null;
+    try {
+      seance = await env.DB.prepare(`
+        SELECT s.id, s.code_session, s.classe_id, s.actif, s.config_grains_json, c.nom AS classe_nom, q.titre AS qcm_titre, q.data_json
+        FROM seances s
+        INNER JOIN classes c ON s.classe_id = c.id
+        INNER JOIN qcm_banque q ON s.qcm_id = q.id
+        WHERE s.id = ?
+      `).bind(seance_id).first();
+    } catch (eColS) {
+      seance = await env.DB.prepare(`
+        SELECT s.id, s.code_session, s.classe_id, s.actif, c.nom AS classe_nom, q.titre AS qcm_titre, q.data_json
+        FROM seances s
+        INNER JOIN classes c ON s.classe_id = c.id
+        INNER JOIN qcm_banque q ON s.qcm_id = q.id
+        WHERE s.id = ?
+      `).bind(seance_id).first();
+    }
 
     if (!seance) {
       return new Response(JSON.stringify({ error: "Séance introuvable" }), { status: 404 });
     }
 
     let questionsList = [];
+    let grainsMetaObj = null;
     try {
-      questionsList = JSON.parse(seance.data_json || "[]");
+      const parsedRaw = JSON.parse(seance.data_json || "[]");
+      if (parsedRaw && !Array.isArray(parsedRaw) && Number(parsedRaw.version) === 2 && parsedRaw.type === "parcours_grains" && Array.isArray(parsedRaw.grains)) {
+        let cfg = {};
+        try { cfg = JSON.parse(seance.config_grains_json || "{}"); } catch (e) {}
+        let offsetQ = 0;
+        const grainsList = parsedRaw.grains.map((g, idx) => {
+          const gid = String(g.id || `grain_${idx + 1}`);
+          const c = cfg[gid] || {};
+          const qsG = Array.isArray(g.questions) ? g.questions : [];
+          const info = {
+            id: gid,
+            numero: idx + 1,
+            titre: g.titre || `Grain ${idx + 1}`,
+            start_index: offsetQ,
+            nb_questions: qsG.length,
+            statut: ["ouvert", "pause", "cloture"].includes(c.statut)
+              ? c.statut
+              : (["ouvert", "pause", "cloture"].includes(g.statut_initial) ? g.statut_initial : (idx === 0 ? "ouvert" : "pause")),
+            refaire_autorise: c.refaire_autorise !== undefined ? Boolean(c.refaire_autorise) : (g.refaire_autorise !== false)
+          };
+          offsetQ += qsG.length;
+          return info;
+        });
+        grainsMetaObj = {
+          est_parcours: true,
+          parametres: parsedRaw.parametres || {},
+          grains: grainsList
+        };
+        questionsList = parsedRaw.grains.flatMap(g => Array.isArray(g.questions) ? g.questions : []);
+      } else if (Array.isArray(parsedRaw)) {
+        questionsList = parsedRaw;
+      }
     } catch (e) {}
 
     // Récupérer tous les élèves de la classe
@@ -280,31 +323,7 @@ export async function onRequestGet(context) {
       : null;
 
     return new Response(JSON.stringify({
-      grains_meta: (() => {
-        try {
-          const parsedD = JSON.parse(seanceRow.data_json || "[]");
-          if (parsedD && !Array.isArray(parsedD) && Number(parsedD.version) === 2 && parsedD.type === "parcours_grains" && Array.isArray(parsedD.grains)) {
-            let cfg = {};
-            try { cfg = JSON.parse(seanceRow.config_grains_json || "{}"); } catch (e) {}
-            return {
-              est_parcours: true,
-              parametres: parsedD.parametres || {},
-              grains: parsedD.grains.map((g, idx) => {
-                const gid = String(g.id || `grain_${idx + 1}`);
-                const c = cfg[gid] || {};
-                return {
-                  id: gid,
-                  titre: g.titre || `Grain ${idx + 1}`,
-                  nb_questions: Array.isArray(g.questions) ? g.questions.length : 0,
-                  statut: c.statut || g.statut_initial || (idx === 0 ? "ouvert" : "pause"),
-                  refaire_autorise: c.refaire_autorise !== undefined ? Boolean(c.refaire_autorise) : (g.refaire_autorise !== false)
-                };
-              })
-            };
-          }
-        } catch (e) {}
-        return null;
-      })(),
+      grains_meta: grainsMetaObj,
       seance: {
         id: seance.id,
         code_session: seance.code_session,

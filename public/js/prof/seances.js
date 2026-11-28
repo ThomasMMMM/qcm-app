@@ -418,19 +418,56 @@ function rendreSuiviDirect(data) {
       badgeSorties = `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:2px 7px; border-radius:6px; font-size:0.75rem; font-weight:800;">⚠️ ${el.nb_sorties}x (${el.duree_sorties_sec}s)</span>`;
     }
 
-    // Pastilles Q1..Qn (adapté au nombre de questions de l'élève, ex: 30 au lieu de 40 si PAP)
-    let pastillesHtml = '<div style="display:flex; gap:4px; flex-wrap:wrap;">';
-    for (let i = 0; i < nbQEleve; i++) {
-      const rep = Array.isArray(el.reponses) ? el.reponses[i] : null;
-      let bgP = '#e2e8f0';
-      let colP = '#475569';
-      if (rep && rep.etat === 'juste') { bgP = '#22c55e'; colP = '#ffffff'; }
-      else if (rep && rep.etat === 'partiel') { bgP = '#f59e0b'; colP = '#ffffff'; }
-      else if (rep && rep.etat === 'faux') { bgP = '#ef4444'; colP = '#ffffff'; }
+    let pastillesHtml = '';
+    if (data.grains_meta && data.grains_meta.est_parcours && Array.isArray(data.grains_meta.grains)) {
+      pastillesHtml = '<div style="display:flex; gap:5px; flex-wrap:wrap;">';
+      data.grains_meta.grains.forEach(g => {
+        let ptsObt = 0;
+        let ptsMax = 0;
+        let nbRep = 0;
+        for (let k = 0; k < g.nb_questions; k++) {
+          const rep = Array.isArray(el.reponses) ? el.reponses[g.start_index + k] : null;
+          if (rep && Number(rep.max) > 0) {
+            ptsObt += Number(rep.score || 0);
+            ptsMax += Number(rep.max || 0);
+            nbRep++;
+          }
+        }
+        let bgG = '#f1f5f9';
+        let colG = '#64748b';
+        let bordG = '#cbd5e1';
+        let labelG = `G${g.numero}`;
 
-      pastillesHtml += `<span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:5px; background:${bgP}; color:${colP}; font-size:0.72rem; font-weight:800;">${i + 1}</span>`;
+        if (g.statut === 'pause' && nbRep === 0) {
+          labelG = `G${g.numero} 🔒`;
+        } else if (nbRep > 0 && ptsMax > 0) {
+          const noteG = Math.round(((ptsObt / ptsMax) * 20) * 10) / 10;
+          labelG = `G${g.numero} : ${noteG}/20`;
+          if (noteG >= 14) { bgG = '#dcfce7'; colG = '#15803d'; bordG = '#86efac'; }
+          else if (noteG >= 10) { bgG = '#fef9c3'; colG = '#854d0e'; bordG = '#fde047'; }
+          else { bgG = '#fee2e2'; colG = '#b91c1c'; bordG = '#fca5a5'; }
+        } else if (g.statut === 'ouvert') {
+          bgG = '#e0f2fe'; colG = '#0369a1'; bordG = '#7dd3fc';
+          labelG = `G${g.numero} : …`;
+        }
+
+        pastillesHtml += `<span title="${g.titre}" style="display:inline-flex; align-items:center; padding:3px 7px; border-radius:6px; background:${bgG}; color:${colG}; border:1px solid ${bordG}; font-size:0.73rem; font-weight:800; white-space:nowrap;">${labelG}</span>`;
+      });
+      pastillesHtml += '</div>';
+    } else {
+      pastillesHtml = '<div style="display:flex; gap:4px; flex-wrap:wrap;">';
+      for (let i = 0; i < nbQEleve; i++) {
+        const rep = Array.isArray(el.reponses) ? el.reponses[i] : null;
+        let bgP = '#e2e8f0';
+        let colP = '#475569';
+        if (rep && rep.etat === 'juste') { bgP = '#22c55e'; colP = '#ffffff'; }
+        else if (rep && rep.etat === 'partiel') { bgP = '#f59e0b'; colP = '#ffffff'; }
+        else if (rep && rep.etat === 'faux') { bgP = '#ef4444'; colP = '#ffffff'; }
+
+        pastillesHtml += `<span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:5px; background:${bgP}; color:${colP}; font-size:0.72rem; font-weight:800;">${i + 1}</span>`;
+      }
+      pastillesHtml += '</div>';
     }
-    pastillesHtml += '</div>';
 
     const noteTxt = el.note_sur_20 !== null
       ? `<strong style="color:${el.note_sur_20 >= 10 ? '#15803d' : '#dc2626'}; font-size:0.92rem;">${el.note_sur_20.toFixed(1)} / 20</strong>`
