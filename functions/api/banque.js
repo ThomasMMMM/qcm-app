@@ -22,6 +22,7 @@ export async function onRequestGet(context) {
 
     let query = `
       SELECT q.id, q.titre, q.document_html, q.date_creation, q.matiere_id, q.competence_code, q.fiche_id,
+             CASE WHEN q.data_json LIKE '%"parcours_grains"%' THEN 1 ELSE 0 END AS est_parcours_grains,
              m.nom AS matiere_nom, fs.titre AS fiche_titre
       FROM qcm_banque q
       LEFT JOIN matieres m ON q.matiere_id = m.id
@@ -92,7 +93,8 @@ export async function onRequestPost(context) {
         ? String(document_html).trim()
         : null;
 
-      if (Array.isArray(questions) && questions.length > 0) {
+      const isParcoursV2 = questions && !Array.isArray(questions) && Number(questions.version) === 2 && Array.isArray(questions.grains);
+      if ((Array.isArray(questions) && questions.length > 0) || isParcoursV2) {
         await env.DB.prepare(
           "UPDATE qcm_banque SET titre = ?, document_html = ?, data_json = ? WHERE id = ?"
         ).bind(nouveauTitre, docHtml, JSON.stringify(questions), qid).run();
@@ -121,9 +123,10 @@ export async function onRequestPost(context) {
     }
 
     const { titre, questions, prof_id, document_html, matiere_id, competence_code, fiche_id } = body;
+    const isParcoursV2 = questions && !Array.isArray(questions) && Number(questions.version) === 2 && Array.isArray(questions.grains) && questions.grains.length > 0;
 
-    if (!titre || !Array.isArray(questions) || questions.length === 0) {
-      return new Response(JSON.stringify({ error: "Titre et questions requis" }), { status: 400 });
+    if (!titre || ((!Array.isArray(questions) || questions.length === 0) && !isParcoursV2)) {
+      return new Response(JSON.stringify({ error: "Titre et questions ou parcours requis" }), { status: 400 });
     }
 
     const dataJson = JSON.stringify(questions);

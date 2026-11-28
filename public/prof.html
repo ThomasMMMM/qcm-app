@@ -613,8 +613,8 @@
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; align-items:flex-end; margin-bottom:14px;">
             <div>
-              <label style="font-weight:bold; font-size:0.85rem;">Fichier XML Pronote * :</label>
-              <input type="file" id="xmlBanqueInput" accept=".xml" class="input-field" style="margin-bottom:0;">
+              <label style="font-weight:bold; font-size:0.85rem;">Fichier XML Pronote ou Cours JSON v2 * :</label>
+              <input type="file" id="xmlBanqueInput" accept=".xml,.json" class="input-field" style="margin-bottom:0;">
             </div>
             <div>
               <label style="font-weight:bold; font-size:0.85rem;">Matière associée :</label>
@@ -1193,11 +1193,50 @@
           </div>
         </details>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <strong style="font-size:0.92rem; color:#1e293b;">Questions du QCM (<span id="editQcmNbQuestions">0</span>) :</strong>
-          <span style="font-size:0.78rem; color:#64748b;">Modifiez l'énoncé, les points, les propositions ou le feedback</span>
+        <!-- Panneau spécifique Parcours en Grains (JSON v2) -->
+        <div id="editParcoursParamsBox" style="display:none; background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
+          <div style="font-weight:800; color:#0369a1; font-size:0.9rem; margin-bottom:8px;">
+            🎓 Paramètres globaux du Parcours d'Apprentissage en Grains
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px;">
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; color:#334155;">Mode par défaut :</label>
+              <select id="editParcoursMode" class="input-field" style="margin:3px 0 0 0; padding:5px 8px; font-size:0.82rem;">
+                <option value="apprentissage">🧠 Apprentissage guidé (indices)</option>
+                <option value="evaluation">📝 Évaluation bilan (sans indice)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; color:#334155;">Seuil validation grain :</label>
+              <select id="editParcoursSeuil" class="input-field" style="margin:3px 0 0 0; padding:5px 8px; font-size:0.82rem;">
+                <option value="0">0 % (Libre)</option>
+                <option value="50">50 %</option>
+                <option value="70" selected>70 % (Recommandé)</option>
+                <option value="100">100 %</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; color:#334155;">Second essai après indice :</label>
+              <select id="editParcoursSecondEssai" class="input-field" style="margin:3px 0 0 0; padding:5px 8px; font-size:0.82rem;">
+                <option value="1">Oui (autorisé)</option>
+                <option value="0">Non (1 seul essai)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; color:#334155;">Points au 2e essai :</label>
+              <select id="editParcoursCoeffSecond" class="input-field" style="margin:3px 0 0 0; padding:5px 8px; font-size:0.82rem;">
+                <option value="1">100 % des points</option>
+                <option value="0.5">50 % des points</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <div id="editQcmQuestionsContainer" style="display:flex; flex-direction:column; gap:12px; max-height:52vh; overflow-y:auto; padding-right:4px;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong id="editQcmLabelContenu" style="font-size:0.92rem; color:#1e293b;">Questions du QCM (<span id="editQcmNbQuestions">0</span>) :</strong>
+          <span style="font-size:0.78rem; color:#64748b;">Ajustez les textes, compétences, indices et ciblage PAP</span>
+        </div>
+        <div id="editQcmQuestionsContainer" style="display:flex; flex-direction:column; gap:12px; max-height:54vh; overflow-y:auto; padding-right:4px;"></div>
 
         <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0;">
           <button type="button" class="btn" style="background:#64748b;" onclick="fermerModaleEditionQcm()">Annuler</button>

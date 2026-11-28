@@ -209,7 +209,7 @@ function afficherTableauBanqueQcm() {
         <tr>
           <td>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <strong>${q.titre}</strong>
+              <strong>${q.titre}</strong>${Number(q.est_parcours_grains) === 1 ? ' <span class="badge" style="background:#ede9fe; color:#6d28d9; white-space:nowrap;">🎓 Parcours en grains</span>' : ''}
               ${q.document_html ? '<span class="badge" style="background:#e0f2fe; color:#0369a1; white-space:nowrap;">📄 Doc inclus</span>' : ''}
             </div>
           </td>
@@ -323,12 +323,198 @@ async function lierFicheAuQcm(select) {
   } catch (e) {}
 }
 
+function normaliserQuestionDepuisJsonV2(qBrute) {
+  const type = String(qBrute.type || "multichoice").toLowerCase();
+  const points = Number(qBrute.points) || 1;
+  const competence_code = qBrute.competence_code ? String(qBrute.competence_code).trim().toUpperCase() : "C1";
+  const est_essentielle = qBrute.est_essentielle !== false;
+  const indice_etayage = String(qBrute.indice_etayage || "").trim();
+  const feedback_erreur = String(qBrute.feedback_erreur || qBrute.generalFeedback || "").trim();
+  const enonce = String(qBrute.enonce || "").trim();
+  const title = String(qBrute.title || qBrute.titre || "").trim();
+
+  if (type === "multichoice") {
+    const single = qBrute.single !== false;
+    const rawOpts = Array.isArray(qBrute.options) ? qBrute.options : (Array.isArray(qBrute.answers) ? qBrute.answers : []);
+    const answers = rawOpts.map(o => ({
+      text: String(o.texte ?? o.text ?? "").trim(),
+      fraction: Number(o.fraction) || 0,
+      feedback: String(o.feedback || "").trim()
+    })).filter(o => o.text !== "");
+    return { type: "multichoice", title, enonce, points, single, competence_code, est_essentielle, indice_etayage, generalFeedback: feedback_erreur, answers };
+  }
+
+  if (type === "matching") {
+    const rawPaires = Array.isArray(qBrute.paires) ? qBrute.paires : (Array.isArray(qBrute.subquestions) ? qBrute.subquestions : []);
+    const subquestions = rawPaires.map(p => ({
+      question: String(p.item ?? p.question ?? "").trim(),
+      answer: String(p.cible ?? p.answer ?? "").trim()
+    })).filter(p => p.question && p.answer);
+    return { type: "matching", title, enonce, points, competence_code, est_essentielle, indice_etayage, generalFeedback: feedback_erreur, subquestions };
+  }
+
+  if (type === "cloze") {
+    const parsed = parserQuestionClozeMoodle(enonce, points);
+    if (!parsed) return null;
+    return {
+      type: "cloze",
+      title,
+      enonce,
+      enonce_template: parsed.enonce_template,
+      etapes: parsed.etapes,
+      points: parsed.points,
+      competence_code,
+      est_essentielle,
+      indice_etayage,
+      generalFeedback: feedback_erreur
+    };
+  }
+
+  if (type === "ordering") {
+    const rawEtapes = Array.isArray(qBrute.etapes) ? qBrute.etapes : (Array.isArray(qBrute.items) ? qBrute.items : []);
+    let ordreIdx = 1;
+    const items = rawEtapes.map((et, i) => {
+      const isDistracteur = Boolean(et.est_intrus ?? et.distracteur);
+      const txt = String(et.texte ?? et.text ?? "").trim();
+      if (!txt) return null;
+      return {
+        id: i,
+        text: txt,
+        ordre: isDistracteur ? 0 : ordreIdx++,
+        distracteur: isDistracteur,
+        feedback: String(et.feedback || "").trim()
+      };
+    }).filter(Boolean);
+    return { type: "ordering", title, enonce, points, competence_code, est_essentielle, indice_etayage, generalFeedback: feedback_erreur, items };
+  }
+
+  return null;
+}
+
+function normaliserParcoursJsonV2(rawObj, nomFichier) {
+  if (!rawObj || Number(rawObj.version) !== 2 || rawObj.type !== "parcours_grains" || !Array.isArray(rawObj.grains)) {
+    return null;
+  }
+  const titre = String(rawObj.titre || nomFichier.replace(/\.[^/.]+$/, "")).trim();
+  const params = rawObj.parametres || {};
+  const parametres = {
+    mode_defaut: params.mode_defaut === "evaluation" ? "evaluation" : "apprentissage",
+    seuil_reussite_grain: Number.isFinite(Number(params.seuil_reussite_grain)) ? Number(params.seuil_reussite_grain) : 70,
+    autoriser_second_essai: params.autoriser_second_essai !== false,
+    coeff_second_essai: Number(params.coeff_second_essai) === 0.5 ? 0.5 : 1.0,
+    notation_par_grain: true,
+    noter_uniquement_grains_actifs: true,
+    notation_sur: 20
+  };
+
+  const grains = rawObj.grains.map((g, gIdx) => {
+    const questionsNorm = (Array.isArray(g.questions) ? g.questions : [])
+      .map(normaliserQuestionDepuisJsonV2)
+      .filter(Boolean);
+
+    let amorceNorm = null;
+    if (g.amorce && g.amorce.enonce && Array.isArray(g.amorce.options) && g.amorce.options.length >= 2) {
+      amorceNorm = {
+        enonce: String(g.amorce.enonce).trim(),
+        options: g.amorce.options.map(o => String(o).trim()),
+        correct: Number(g.amorce.correct) || 0,
+        explication: String(g.amorce.explication || "").trim()
+      };
+    }
+
+    return {
+      id: String(g.id || `grain_${gIdx + 1}`).trim(),
+      titre: String(g.titre || `Grain ${gIdx + 1}`).trim(),
+      statut_initial: ["ouvert", "pause", "cloture"].includes(g.statut_initial) ? g.statut_initial : (gIdx === 0 ? "ouvert" : "pause"),
+      refaire_autorise: g.refaire_autorise !== false,
+      amorce: amorceNorm,
+      capsule_html: String(g.capsule_html || "").trim(),
+      questions: questionsNorm,
+      synthese_flash: String(g.synthese_flash || "").trim()
+    };
+  }).filter(g => g.questions.length > 0);
+
+  if (grains.length === 0) return null;
+
+  return {
+    version: 2,
+    type: "parcours_grains",
+    titre,
+    matiere_suggeree: String(rawObj.matiere_suggeree || "").trim(),
+    niveau: String(rawObj.niveau || "").trim(),
+    parametres,
+    grains
+  };
+}
+
 async function importerDansBanque() {
   const fileInput = document.getElementById('xmlBanqueInput');
   const file = fileInput.files[0];
-  if (!file) { alert("Veuillez sélectionner un fichier XML Pronote."); return; }
+  if (!file) { alert("Veuillez sélectionner un fichier XML Pronote ou un fichier Cours JSON v2."); return; }
 
   const text = await file.text();
+  const estJson = file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{');
+
+  // ==================== CAS 1 : COURS EN GRAINS JSON V2 ====================
+  if (estJson) {
+    let parsedJson = null;
+    try {
+      parsedJson = JSON.parse(text);
+    } catch (e) {
+      alert("Le fichier JSON est invalide (erreur de syntaxe) : " + e.message);
+      return;
+    }
+
+    const parcours = normaliserParcoursJsonV2(parsedJson, file.name);
+    if (!parcours) {
+      alert("Ce fichier JSON ne correspond pas au schéma attendu (version: 2, type: 'parcours_grains', grains: [...]).");
+      return;
+    }
+
+    let matiereId = document.getElementById('selectBanqueMatiereImport')?.value || null;
+    if (!matiereId && parcours.matiere_suggeree && Array.isArray(listeMatieresMemoire)) {
+      const matMatch = listeMatieresMemoire.find(m => m.nom.toLowerCase().includes(parcours.matiere_suggeree.toLowerCase().slice(0, 10)));
+      if (matMatch) matiereId = matMatch.id;
+    }
+
+    // Assemblage automatique d'un document ressource global si l'utilisateur n'en a pas saisi un
+    let docHtml = document.getElementById('documentHtmlInput').value.trim() || null;
+    if (!docHtml) {
+      docHtml = parcours.grains.map(g => `
+        <section style="margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid #e2e8f0;">
+          ${g.capsule_html}
+          ${g.synthese_flash ? `<p style="background:#f0f9ff; border-left:4px solid #0284c7; padding:8px 12px; border-radius:6px; margin-top:8px;"><strong>💡 ${g.synthese_flash}</strong></p>` : ''}
+        </section>
+      `).join('');
+    }
+
+    const totalQuestions = parcours.grains.reduce((acc, g) => acc + g.questions.length, 0);
+    const res = await fetch('/api/banque', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        titre: parcours.titre,
+        questions: parcours,
+        prof_id: currentProf.id,
+        document_html: docHtml,
+        matiere_id: matiereId,
+        competence_code: document.getElementById('selectBanqueCompetenceImport')?.value || null,
+        fiche_id: document.getElementById('selectFichePourQcm')?.value || null
+      })
+    });
+
+    if (res.ok) {
+      alert(`✓ Parcours d'apprentissage "${parcours.titre}" importé (${parcours.grains.length} grains, ${totalQuestions} questions) !`);
+      fileInput.value = "";
+      document.getElementById('documentHtmlInput').value = "";
+      chargerBanqueProf();
+    } else {
+      alert("Erreur lors de l'enregistrement du parcours dans la banque.");
+    }
+    return;
+  }
+
+  // ==================== CAS 2 : XML PRONOTE / MOODLE V1 ====================
   const parser = new DOMParser();
   const xmlDoc = parser.parseFromString(text, "text/xml");
 
@@ -479,104 +665,246 @@ function echapperHtmlAttr(str) {
     .replace(/>/g, "&gt;");
 }
 
+function genererHtmlCarteQuestionEdition(q, keyPrefix, numeroAffiche, isGrainMode) {
+  const typeLabel = q.type === 'multichoice' ? (q.single ? 'QCM (choix unique)' : 'QCM (choix multiples)')
+    : q.type === 'matching' ? 'Appariement'
+    : q.type === 'cloze' ? 'Texte à trous'
+    : q.type === 'ordering' ? 'Mise en ordre'
+    : q.type;
+
+  const compActuelle = String(q.competence_code || 'C1').toUpperCase();
+  const optionsComp = ['C1', 'C2', 'C3', 'C4', 'C5'].map(c =>
+    `<option value="${c}" ${compActuelle === c ? 'selected' : ''}>${c}</option>`
+  ).join('');
+
+  let blocReponses = '';
+  if (q.type === 'multichoice' && Array.isArray(q.answers)) {
+    blocReponses = `
+      <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+        <span style="font-size:0.78rem; font-weight:700; color:#475569;">Propositions (cochez les bonnes réponses) :</span>
+        ${q.answers.map((a, aIdx) => `
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="checkbox" class="edit-q-ans-ok" data-key="${keyPrefix}" data-a="${aIdx}" ${Number(a.fraction) > 0 ? 'checked' : ''} title="Réponse correcte">
+            <input type="text" class="input-field edit-q-ans-text" data-key="${keyPrefix}" data-a="${aIdx}" value="${echapperHtmlAttr(a.text)}" style="margin:0; padding:5px 8px; font-size:0.84rem; flex:1;">
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (q.type === 'matching' && Array.isArray(q.subquestions)) {
+    blocReponses = `
+      <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+        <span style="font-size:0.78rem; font-weight:700; color:#475569;">Paires à associer :</span>
+        ${q.subquestions.map((sq, sIdx) => `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <input type="text" class="input-field edit-q-match-q" data-key="${keyPrefix}" data-s="${sIdx}" value="${echapperHtmlAttr(sq.question)}" style="margin:0; padding:5px 8px; font-size:0.84rem;">
+            <input type="text" class="input-field edit-q-match-a" data-key="${keyPrefix}" data-s="${sIdx}" value="${echapperHtmlAttr(sq.answer)}" style="margin:0; padding:5px 8px; font-size:0.84rem;">
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (q.type === 'ordering' && Array.isArray(q.items)) {
+    blocReponses = `
+      <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+        <span style="font-size:0.78rem; font-weight:700; color:#475569;">Étapes (ordre chronologique puis intrus) :</span>
+        ${q.items.map((it, iIdx) => `
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:0.76rem; color:${it.distracteur ? '#dc2626' : '#64748b'}; width:48px; font-weight:700;">${it.distracteur ? 'Intrus' : '#' + (iIdx + 1)}</span>
+            <input type="text" class="input-field edit-q-ord-text" data-key="${keyPrefix}" data-i="${iIdx}" value="${echapperHtmlAttr(it.text)}" style="margin:0; padding:5px 8px; font-size:0.84rem; flex:1;">
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  return `
+    <div style="border:1px solid #cbd5e1; border-radius:8px; padding:11px; background:#ffffff; margin-top:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <span style="font-weight:700; color:var(--pronote-blue); font-size:0.86rem;">Question ${numeroAffiche} <span class="badge" style="margin-left:4px;">${typeLabel}</span></span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          ${isGrainMode ? `
+            <label style="font-size:0.78rem; font-weight:700; color:#7c3aed; display:inline-flex; align-items:center; gap:4px; cursor:pointer;" title="Conserver cette question pour les élèves bénéficiant d'un PAP">
+              <input type="checkbox" class="edit-q-essentielle" data-key="${keyPrefix}" ${q.est_essentielle !== false ? 'checked' : ''}>
+              ⭐ Essentielle (PAP)
+            </label>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <label style="font-size:0.78rem; color:#475569;">Comp. :</label>
+              <select class="input-field edit-q-comp" data-key="${keyPrefix}" style="margin:0; padding:3px 6px; font-size:0.8rem;">${optionsComp}</select>
+            </div>
+          ` : ''}
+          <div style="display:flex; align-items:center; gap:4px;">
+            <label style="font-size:0.78rem; color:#475569;">Points :</label>
+            <input type="number" step="0.5" min="0.5" class="input-field edit-q-points" data-key="${keyPrefix}" value="${q.points || 1}" style="margin:0; padding:3px 6px; width:60px; font-size:0.82rem;">
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:6px;">
+        <input type="text" class="input-field edit-q-title" data-key="${keyPrefix}" value="${echapperHtmlAttr(q.title)}" placeholder="Titre court (optionnel)" style="margin:0; padding:5px 8px; font-size:0.82rem; width:100%; box-sizing:border-box;">
+      </div>
+      <div>
+        <textarea class="input-field edit-q-enonce" data-key="${keyPrefix}" rows="2" placeholder="Énoncé de la question" style="margin:0; padding:6px 8px; font-size:0.84rem; width:100%; box-sizing:border-box;">${echapperHtmlAttr(q.enonce)}</textarea>
+      </div>
+      ${blocReponses}
+      ${isGrainMode ? `
+        <div style="margin-top:8px;">
+          <input type="text" class="input-field edit-q-indice" data-key="${keyPrefix}" value="${echapperHtmlAttr(q.indice_etayage || '')}" placeholder="💡 Indice d'étayage affiché après une 1re erreur (sans donner la réponse)" style="margin:0; padding:5px 8px; font-size:0.82rem; width:100%; box-sizing:border-box; background:#fffbeb; border-color:#fde68a;">
+        </div>
+      ` : ''}
+      <div style="margin-top:6px;">
+        <input type="text" class="input-field edit-q-feedback" data-key="${keyPrefix}" value="${echapperHtmlAttr(q.generalFeedback || '')}" placeholder="📖 Explication / feedback affiché après validation" style="margin:0; padding:5px 8px; font-size:0.82rem; width:100%; box-sizing:border-box; background:#f8fafc;">
+      </div>
+    </div>
+  `;
+}
+
+function appliquerRelectureQuestionEdition(qSource, keyPrefix, isGrainMode) {
+  const copieQ = JSON.parse(JSON.stringify(qSource));
+  const elTitre = document.querySelector(`.edit-q-title[data-key="${keyPrefix}"]`);
+  const elEnonce = document.querySelector(`.edit-q-enonce[data-key="${keyPrefix}"]`);
+  const elPoints = document.querySelector(`.edit-q-points[data-key="${keyPrefix}"]`);
+  const elFb = document.querySelector(`.edit-q-feedback[data-key="${keyPrefix}"]`);
+
+  if (elTitre) copieQ.title = elTitre.value.trim();
+  if (elEnonce) copieQ.enonce = elEnonce.value.trim();
+  if (elPoints) copieQ.points = parseFloat(elPoints.value) || 1;
+  if (elFb) copieQ.generalFeedback = elFb.value.trim();
+
+  if (isGrainMode) {
+    const elEss = document.querySelector(`.edit-q-essentielle[data-key="${keyPrefix}"]`);
+    const elComp = document.querySelector(`.edit-q-comp[data-key="${keyPrefix}"]`);
+    const elIndice = document.querySelector(`.edit-q-indice[data-key="${keyPrefix}"]`);
+    if (elEss) copieQ.est_essentielle = elEss.checked;
+    if (elComp) copieQ.competence_code = elComp.value;
+    if (elIndice) copieQ.indice_etayage = elIndice.value.trim();
+  }
+
+  if (copieQ.type === 'multichoice' && Array.isArray(copieQ.answers)) {
+    const coches = [];
+    copieQ.answers.forEach((a, aIdx) => {
+      const elTxt = document.querySelector(`.edit-q-ans-text[data-key="${keyPrefix}"][data-a="${aIdx}"]`);
+      const elOk = document.querySelector(`.edit-q-ans-ok[data-key="${keyPrefix}"][data-a="${aIdx}"]`);
+      if (elTxt) a.text = elTxt.value.trim();
+      if (elOk && elOk.checked) coches.push(aIdx);
+    });
+    if (coches.length > 0) {
+      const frac = Math.round((100 / coches.length) * 100) / 100;
+      copieQ.answers.forEach((a, aIdx) => {
+        a.fraction = coches.includes(aIdx) ? frac : 0;
+      });
+    }
+  } else if (copieQ.type === 'matching' && Array.isArray(copieQ.subquestions)) {
+    copieQ.subquestions.forEach((sq, sIdx) => {
+      const elMq = document.querySelector(`.edit-q-match-q[data-key="${keyPrefix}"][data-s="${sIdx}"]`);
+      const elMa = document.querySelector(`.edit-q-match-a[data-key="${keyPrefix}"][data-s="${sIdx}"]`);
+      if (elMq) sq.question = elMq.value.trim();
+      if (elMa) sq.answer = elMa.value.trim();
+    });
+  } else if (copieQ.type === 'ordering' && Array.isArray(copieQ.items)) {
+    copieQ.items.forEach((it, iIdx) => {
+      const elOt = document.querySelector(`.edit-q-ord-text[data-key="${keyPrefix}"][data-i="${iIdx}"]`);
+      if (elOt) it.text = elOt.value.trim();
+    });
+  }
+  return copieQ;
+}
+
 async function ouvrirModaleEditionQcm(qcmId) {
   try {
     const res = await fetch('/api/banque?qcm_id=' + encodeURIComponent(qcmId) + '&t=' + Date.now(), { cache: "no-store" });
     if (!res.ok) {
-      alert("Impossible de charger ce QCM.");
+      alert("Impossible de charger ce module.");
       return;
     }
     const qcm = await res.json();
-    let questions = [];
+    let parsedData = [];
     try {
-      questions = JSON.parse(qcm.data_json || "[]");
+      parsedData = JSON.parse(qcm.data_json || "[]");
     } catch (e) {}
+
+    const isParcoursV2 = parsedData && !Array.isArray(parsedData) && Number(parsedData.version) === 2 && Array.isArray(parsedData.grains);
 
     qcmEnCoursEdition = {
       id: qcm.id,
       titre: qcm.titre || "",
       document_html: qcm.document_html || "",
-      questions: Array.isArray(questions) ? questions : []
+      isParcoursV2,
+      parcoursData: isParcoursV2 ? parsedData : null,
+      questions: isParcoursV2 ? [] : (Array.isArray(parsedData) ? parsedData : [])
     };
 
     document.getElementById('editQcmIdHidden').value = qcmEnCoursEdition.id;
     document.getElementById('editQcmTitreInput').value = qcmEnCoursEdition.titre;
     document.getElementById('editQcmDocHtmlInput').value = qcmEnCoursEdition.document_html;
-    document.getElementById('editQcmNbQuestions').innerText = qcmEnCoursEdition.questions.length;
 
+    const paramsBox = document.getElementById('editParcoursParamsBox');
     const cont = document.getElementById('editQcmQuestionsContainer');
-    cont.innerHTML = qcmEnCoursEdition.questions.map((q, idx) => {
-      const typeLabel = q.type === 'multichoice' ? (q.single ? 'QCM (choix unique)' : 'QCM (choix multiples)')
-        : q.type === 'matching' ? 'Appariement'
-        : q.type === 'cloze' ? 'Texte à trous'
-        : q.type === 'ordering' ? 'Mise en ordre'
-        : q.type;
 
-      let blocReponses = '';
-      if (q.type === 'multichoice' && Array.isArray(q.answers)) {
-        blocReponses = `
-          <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
-            <span style="font-size:0.78rem; font-weight:700; color:#475569;">Propositions (cochez les bonnes réponses) :</span>
-            ${q.answers.map((a, aIdx) => `
-              <div style="display:flex; gap:6px; align-items:center;">
-                <input type="checkbox" class="edit-q-ans-ok" data-q="${idx}" data-a="${aIdx}" ${Number(a.fraction) > 0 ? 'checked' : ''} title="Réponse correcte">
-                <input type="text" class="input-field edit-q-ans-text" data-q="${idx}" data-a="${aIdx}" value="${echapperHtmlAttr(a.text)}" style="margin:0; padding:5px 8px; font-size:0.84rem; flex:1;">
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (q.type === 'matching' && Array.isArray(q.subquestions)) {
-        blocReponses = `
-          <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
-            <span style="font-size:0.78rem; font-weight:700; color:#475569;">Paires à associer :</span>
-            ${q.subquestions.map((sq, sIdx) => `
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                <input type="text" class="input-field edit-q-match-q" data-q="${idx}" data-s="${sIdx}" value="${echapperHtmlAttr(sq.question)}" style="margin:0; padding:5px 8px; font-size:0.84rem;">
-                <input type="text" class="input-field edit-q-match-a" data-q="${idx}" data-s="${sIdx}" value="${echapperHtmlAttr(sq.answer)}" style="margin:0; padding:5px 8px; font-size:0.84rem;">
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else if (q.type === 'ordering' && Array.isArray(q.items)) {
-        blocReponses = `
-          <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
-            <span style="font-size:0.78rem; font-weight:700; color:#475569;">Étapes (dans l'ordre chronologique) :</span>
-            ${q.items.map((it, iIdx) => `
-              <div style="display:flex; gap:6px; align-items:center;">
-                <span style="font-size:0.78rem; color:#64748b; width:24px;">#${iIdx + 1}</span>
-                <input type="text" class="input-field edit-q-ord-text" data-q="${idx}" data-i="${iIdx}" value="${echapperHtmlAttr(it.text)}" style="margin:0; padding:5px 8px; font-size:0.84rem; flex:1;">
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
+    if (isParcoursV2) {
+      paramsBox.style.display = 'block';
+      const p = parsedData.parametres || {};
+      document.getElementById('editParcoursMode').value = p.mode_defaut || 'apprentissage';
+      document.getElementById('editParcoursSeuil').value = String(p.seuil_reussite_grain ?? 70);
+      document.getElementById('editParcoursSecondEssai').value = p.autoriser_second_essai === false ? '0' : '1';
+      document.getElementById('editParcoursCoeffSecond').value = String(p.coeff_second_essai ?? 1);
 
-      return `
-        <div style="border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#ffffff;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-            <span style="font-weight:700; color:var(--pronote-blue); font-size:0.88rem;">Question ${idx + 1} <span class="badge" style="margin-left:4px;">${typeLabel}</span></span>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <label style="font-size:0.78rem; color:#475569;">Points :</label>
-              <input type="number" step="0.5" min="0.5" class="input-field edit-q-points" data-q="${idx}" value="${q.points || 1}" style="margin:0; padding:3px 6px; width:65px; font-size:0.84rem;">
+      const totalQ = parsedData.grains.reduce((acc, g) => acc + (g.questions?.length || 0), 0);
+      document.getElementById('editQcmLabelContenu').innerHTML = `🎓 Structure du parcours (${parsedData.grains.length} grains — ${totalQ} questions) :`;
+
+      cont.innerHTML = parsedData.grains.map((g, gIdx) => `
+        <details ${gIdx === 0 ? 'open' : ''} style="border:1.5px solid #93c5fd; border-radius:10px; padding:12px; background:#f8fafc;">
+          <summary style="cursor:pointer; font-weight:800; color:#1e3a8a; font-size:0.92rem;">
+            📦 ${echapperHtmlAttr(g.titre)} (${g.questions.length} questions)
+          </summary>
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px;">
+              <div>
+                <label style="font-size:0.78rem; font-weight:700; color:#334155;">Titre du grain :</label>
+                <input type="text" class="input-field edit-grain-titre" data-g="${gIdx}" value="${echapperHtmlAttr(g.titre)}" style="margin:3px 0 0 0; padding:5px 8px; font-size:0.84rem; width:100%; box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="font-size:0.78rem; font-weight:700; color:#334155;">Statut initial :</label>
+                <select class="input-field edit-grain-statut" data-g="${gIdx}" style="margin:3px 0 0 0; padding:5px 8px; font-size:0.82rem; width:100%;">
+                  <option value="ouvert" ${g.statut_initial === 'ouvert' ? 'selected' : ''}>🔓 Ouvert</option>
+                  <option value="pause" ${g.statut_initial === 'pause' ? 'selected' : ''}>⏸️ En pause</option>
+                  <option value="cloture" ${g.statut_initial === 'cloture' ? 'selected' : ''}>✅ Clôturé</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.78rem; font-weight:700; color:#334155;">Droit à refaire :</label>
+                <select class="input-field edit-grain-refaire" data-g="${gIdx}" style="margin:3px 0 0 0; padding:5px 8px; font-size:0.82rem; width:100%;">
+                  <option value="1" ${g.refaire_autorise !== false ? 'selected' : ''}>🔄 Oui (autorisé)</option>
+                  <option value="0" ${g.refaire_autorise === false ? 'selected' : ''}>🔒 Non (1 fois)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; color:#334155;">📖 Capsule ressource HTML du grain :</label>
+              <textarea class="input-field edit-grain-capsule" data-g="${gIdx}" rows="3" style="margin:3px 0 0 0; padding:6px 8px; font-family:monospace; font-size:0.82rem; width:100%; box-sizing:border-box;">${echapperHtmlAttr(g.capsule_html || '')}</textarea>
+            </div>
+
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; color:#334155;">💡 Synthèse éclair (2 phrases à retenir) :</label>
+              <input type="text" class="input-field edit-grain-synthese" data-g="${gIdx}" value="${echapperHtmlAttr(g.synthese_flash || '')}" style="margin:3px 0 0 0; padding:5px 8px; font-size:0.83rem; width:100%; box-sizing:border-box;">
+            </div>
+
+            <div>
+              <strong style="font-size:0.82rem; color:#334155;">Questions de ce grain :</strong>
+              ${g.questions.map((q, qIdx) => genererHtmlCarteQuestionEdition(q, `g${gIdx}_q${qIdx}`, `${gIdx + 1}.${qIdx + 1}`, true)).join('')}
             </div>
           </div>
-          <div style="margin-bottom:6px;">
-            <input type="text" class="input-field edit-q-title" data-q="${idx}" value="${echapperHtmlAttr(q.title)}" placeholder="Titre court de la question" style="margin:0; padding:5px 8px; font-size:0.84rem; width:100%; box-sizing:border-box;">
-          </div>
-          <div>
-            <textarea class="input-field edit-q-enonce" data-q="${idx}" rows="2" placeholder="Énoncé de la question" style="margin:0; padding:6px 8px; font-size:0.85rem; width:100%; box-sizing:border-box;">${echapperHtmlAttr(q.enonce)}</textarea>
-          </div>
-          ${blocReponses}
-          <div style="margin-top:8px;">
-            <input type="text" class="input-field edit-q-feedback" data-q="${idx}" value="${echapperHtmlAttr(q.generalFeedback || '')}" placeholder="Explication / feedback affiché après validation (optionnel)" style="margin:0; padding:5px 8px; font-size:0.82rem; width:100%; box-sizing:border-box; background:#f8fafc;">
-          </div>
-        </div>
-      `;
-    }).join('');
+        </details>
+      `).join('');
+    } else {
+      paramsBox.style.display = 'none';
+      document.getElementById('editQcmLabelContenu').innerHTML = `Questions du QCM (<span id="editQcmNbQuestions">${qcmEnCoursEdition.questions.length}</span>) :`;
+      cont.innerHTML = qcmEnCoursEdition.questions.map((q, idx) =>
+        genererHtmlCarteQuestionEdition(q, `q_${idx}`, idx + 1, false)
+      ).join('');
+    }
 
     document.getElementById('modaleEditionQcm').style.display = 'block';
   } catch (e) {
-    alert("Erreur réseau lors de l'ouverture du QCM.");
+    alert("Erreur réseau lors de l'ouverture du module.");
   }
 }
 
@@ -590,52 +918,49 @@ async function enregistrerModificationsQcm() {
   if (!qcmEnCoursEdition) return;
   const nouveauTitre = document.getElementById('editQcmTitreInput').value.trim();
   if (!nouveauTitre) {
-    alert("Le titre du QCM ne peut pas être vide.");
+    alert("Le titre ne peut pas être vide.");
     return;
   }
   const nouveauDocHtml = document.getElementById('editQcmDocHtmlInput').value;
 
-  const questionsMaj = qcmEnCoursEdition.questions.map((q, idx) => {
-    const copieQ = JSON.parse(JSON.stringify(q));
-    const elTitre = document.querySelector(`.edit-q-title[data-q="${idx}"]`);
-    const elEnonce = document.querySelector(`.edit-q-enonce[data-q="${idx}"]`);
-    const elPoints = document.querySelector(`.edit-q-points[data-q="${idx}"]`);
-    const elFb = document.querySelector(`.edit-q-feedback[data-q="${idx}"]`);
+  let payloadQuestions = null;
 
-    if (elTitre) copieQ.title = elTitre.value.trim();
-    if (elEnonce) copieQ.enonce = elEnonce.value.trim();
-    if (elPoints) copieQ.points = parseFloat(elPoints.value) || 1;
-    if (elFb) copieQ.generalFeedback = elFb.value.trim();
+  if (qcmEnCoursEdition.isParcoursV2 && qcmEnCoursEdition.parcoursData) {
+    const copieParcours = JSON.parse(JSON.stringify(qcmEnCoursEdition.parcoursData));
+    copieParcours.titre = nouveauTitre;
+    copieParcours.parametres = {
+      ...(copieParcours.parametres || {}),
+      mode_defaut: document.getElementById('editParcoursMode').value,
+      seuil_reussite_grain: parseInt(document.getElementById('editParcoursSeuil').value, 10) || 0,
+      autoriser_second_essai: document.getElementById('editParcoursSecondEssai').value === '1',
+      coeff_second_essai: parseFloat(document.getElementById('editParcoursCoeffSecond').value) || 1
+    };
 
-    if (copieQ.type === 'multichoice' && Array.isArray(copieQ.answers)) {
-      const coches = [];
-      copieQ.answers.forEach((a, aIdx) => {
-        const elTxt = document.querySelector(`.edit-q-ans-text[data-q="${idx}"][data-a="${aIdx}"]`);
-        const elOk = document.querySelector(`.edit-q-ans-ok[data-q="${idx}"][data-a="${aIdx}"]`);
-        if (elTxt) a.text = elTxt.value.trim();
-        if (elOk && elOk.checked) coches.push(aIdx);
-      });
-      if (coches.length > 0) {
-        const frac = Math.round((100 / coches.length) * 100) / 100;
-        copieQ.answers.forEach((a, aIdx) => {
-          a.fraction = coches.includes(aIdx) ? frac : 0;
-        });
-      }
-    } else if (copieQ.type === 'matching' && Array.isArray(copieQ.subquestions)) {
-      copieQ.subquestions.forEach((sq, sIdx) => {
-        const elMq = document.querySelector(`.edit-q-match-q[data-q="${idx}"][data-s="${sIdx}"]`);
-        const elMa = document.querySelector(`.edit-q-match-a[data-q="${idx}"][data-s="${sIdx}"]`);
-        if (elMq) sq.question = elMq.value.trim();
-        if (elMa) sq.answer = elMa.value.trim();
-      });
-    } else if (copieQ.type === 'ordering' && Array.isArray(copieQ.items)) {
-      copieQ.items.forEach((it, iIdx) => {
-        const elOt = document.querySelector(`.edit-q-ord-text[data-q="${idx}"][data-i="${iIdx}"]`);
-        if (elOt) it.text = elOt.value.trim();
-      });
-    }
-    return copieQ;
-  });
+    copieParcours.grains = copieParcours.grains.map((g, gIdx) => {
+      const elTitreG = document.querySelector(`.edit-grain-titre[data-g="${gIdx}"]`);
+      const elStatutG = document.querySelector(`.edit-grain-statut[data-g="${gIdx}"]`);
+      const elRefaireG = document.querySelector(`.edit-grain-refaire[data-g="${gIdx}"]`);
+      const elCapsuleG = document.querySelector(`.edit-grain-capsule[data-g="${gIdx}"]`);
+      const elSynthG = document.querySelector(`.edit-grain-synthese[data-g="${gIdx}"]`);
+
+      if (elTitreG) g.titre = elTitreG.value.trim() || g.titre;
+      if (elStatutG) g.statut_initial = elStatutG.value;
+      if (elRefaireG) g.refaire_autorise = elRefaireG.value === '1';
+      if (elCapsuleG) g.capsule_html = elCapsuleG.value.trim();
+      if (elSynthG) g.synthese_flash = elSynthG.value.trim();
+
+      g.questions = g.questions.map((q, qIdx) =>
+        appliquerRelectureQuestionEdition(q, `g${gIdx}_q${qIdx}`, true)
+      );
+      return g;
+    });
+
+    payloadQuestions = copieParcours;
+  } else {
+    payloadQuestions = qcmEnCoursEdition.questions.map((q, idx) =>
+      appliquerRelectureQuestionEdition(q, `q_${idx}`, false)
+    );
+  }
 
   try {
     const res = await fetch('/api/banque', {
@@ -646,7 +971,7 @@ async function enregistrerModificationsQcm() {
         qcm_id: qcmEnCoursEdition.id,
         titre: nouveauTitre,
         document_html: nouveauDocHtml,
-        questions: questionsMaj
+        questions: payloadQuestions
       })
     });
     const data = await res.json().catch(() => ({}));
@@ -658,7 +983,7 @@ async function enregistrerModificationsQcm() {
     fermerModaleEditionQcm();
     await chargerBanqueProf();
     if (typeof chargerSeancesProf === 'function') chargerSeancesProf();
-    alert("✓ QCM mis à jour avec succès !");
+    alert("✓ Modifications enregistrées avec succès !");
   } catch (e) {
     alert("Erreur réseau lors de l'enregistrement.");
   }
