@@ -290,7 +290,7 @@ function rendreInterfaceParcoursGrains() {
         <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:14px; margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <span style="background:#ede9fe; color:#5b21b6; padding:4px 11px; border-radius:99px; font-size:0.78rem; font-weight:800;">
-              🔍 Analyse méthodologique (Compétence C2) • ${analyse.outil || 'Démarche PSE'}
+              🔍 Analyse méthodologique de la situation (Compétence C2)
             </span>
             <span style="font-size:0.78rem; font-weight:800; color:#475569;">Étape ${qIdx + 1} sur ${totalEtapes} (${pctProg} % validé)</span>
           </div>
