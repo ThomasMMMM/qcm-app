@@ -73,3 +73,21 @@ Les exercices (`matching`, `cloze` et distracteurs de QCM) doivent explicitement
 - **`C3` (Expliquer un phénomène / une règle — *Expliquer, Caractériser*) :** exercices `cloze` reconstituant l'enchaînement *cause → mécanisme biologique ou réglementaire → conséquence*.
 - **`C4` (Proposer une solution — *Proposer, Sélectionner*) :** choix d'une mesure de prévention adaptée au niveau hiérarchique demandé.
 - **`C5` (Argumenter un choix — *Argumenter, Justifier*) :** justification appuyée sur au moins deux critères objectifs (efficacité collective, faisabilité, données chiffrées).
+## 7. Démarche inductive : situation déclenchante, fil conducteur et réinvestissement final
+
+### 7.1 Écran d'accueil (`introduction` au niveau racine du JSON v2)
+Pour éviter une entrée brutale dans les notions théoriques, chaque parcours débute par un bloc optionnel `introduction` :
+- `situation_declenchante` : histoire concrète d'un jeune en formation professionnelle ou d'un salarié confronté à un problème réel (fatigue, blessure, risque professionnel, enjeu environnemental).
+- `objectifs` : 3 objectifs formulés avec des verbes d'action clairs expliquant à l'élève **pourquoi** ce parcours lui est proposé.
+- `duree_estimee` : repère temporel rassurant (ex. `15 à 20 min`).
+- `enjeu_examen` : lien explicite avec les compétences évaluées à l'épreuve ponctuelle de Bac Pro PSE.
+
+### 7.2 Fil conducteur narratif entre les grains
+- **Titres interrogatifs :** formuler les titres des grains sous forme de questions concrètes (*« Bouger ou rester assis : quel impact sur ton corps ? »*) plutôt que de simples intitulés de chapitre.
+- **Transitions :** terminer chaque `synthese_flash` par une courte phrase annonçant le lien logique avec le grain suivant.
+
+### 7.3 Grain final de réinvestissement (`est_grain_synthese_finale: true`)
+Le dernier grain du parcours ramène obligatoirement à la **situation déclenchante de départ** et place l'élève en posture d'acteur de prévention (`C2`, `C4`, `C5`) :
+1. **Diagnostic :** relier les symptômes ou problèmes de la situation de départ aux mécanismes scientifiques appris dans les grains précédents.
+2. **Proposition de solutions (`C4`) :** sélectionner et hiérarchiser des mesures individuelles et collectives adaptées.
+3. **Argumentation (`C5`) :** justifier la solution retenue en croisant deux critères objectifs (ex. santé + environnement ou efficacité + faisabilité).

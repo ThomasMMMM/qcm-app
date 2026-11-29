@@ -90,7 +90,8 @@ function demarrerLecteurParcoursGrains(data) {
   window.parcoursGrainsActif = data.parcours;
   window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu");
   window.grainCourantId = null;
-  window.etapeGrainCourante = "sommaire";
+  const aDejaProgression = Object.keys(window.etatProgressionGrains || {}).length > 0;
+  window.etapeGrainCourante = (data.parcours && data.parcours.introduction && !aDejaProgression) ? "introduction" : "sommaire";
 
   const estSimu = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
   if (estSimu) {
@@ -528,7 +529,8 @@ function consulterCapsuleSeule(grainId) {
 
 function retourSommaireGrains() {
   window.grainCourantId = null;
-  window.etapeGrainCourante = "sommaire";
+  const aDejaProgression = Object.keys(window.etatProgressionGrains || {}).length > 0;
+  window.etapeGrainCourante = (data.parcours && data.parcours.introduction && !aDejaProgression) ? "introduction" : "sommaire";
   rendreInterfaceParcoursGrains();
 }
 
