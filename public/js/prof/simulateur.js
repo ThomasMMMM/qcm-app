@@ -84,7 +84,7 @@ async function lancerSimulationBanque(qcmId) {
   try {
     const resDetail = await fetch(`/api/eleve_quiz?simulateur_qcm_id=${qcmId}`);
     const data = await resDetail.json();
-    if (data && data.parcours) { alert("🎓 Ce module est un Parcours en Grains (" + data.parcours.grains.length + " grains). Connectez-vous avec un code élève de test pour parcourir les étapes interactives !"); return; } if (!resDetail.ok || !data.questions) {
+    if (data && data.parcours) { isModeSimulation = true; currentDocumentHtml = data.document_html || null; demarrerLecteurParcoursGrains(data); return; } if (!resDetail.ok || !data.questions) {
       alert("Erreur simulateur : " + (data.error || "Questions introuvables"));
       return;
     }
@@ -100,6 +100,7 @@ async function lancerSimulationSeance(seanceId) {
     if (!seance) return;
     const res = await fetch(`/api/eleve_quiz?simulateur_seance_id=${seanceId}`);
     const data = await res.json();
+    if (res.ok && data && data.parcours) { isModeSimulation = true; currentDocumentHtml = data.document_html || null; demarrerLecteurParcoursGrains(data); return; }
     if (!res.ok || !data.questions) {
       alert("Erreur simulateur : " + (data.error || "Questions introuvables"));
       return;
@@ -130,6 +131,7 @@ function demarrerSimulation(questions, titre, docHtml = null) {
 }
 
 function quitterSimulation() {
+  window.parcoursGrainsActif = null; const bVal = document.getElementById("btnValiderQuestion"); if (bVal) bVal.style.display = "inline-flex";
   isModeSimulation = false;
   const vSimu = document.getElementById('viewSimulateurProf');
   const vFin = document.getElementById('viewSimulateurFin');

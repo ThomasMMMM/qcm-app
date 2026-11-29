@@ -92,9 +92,23 @@ function demarrerLecteurParcoursGrains(data) {
   window.grainCourantId = null;
   window.etapeGrainCourante = "sommaire";
 
-  document.getElementById('viewEleveDashboard').style.display = 'none';
-  document.getElementById('viewEleveFin').style.display = 'none';
-  document.getElementById('viewEleveQcm').style.display = 'block';
+  const estSimu = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
+  if (estSimu) {
+    const vProfDash = document.getElementById('viewProfDashboard');
+    const vSimuFin  = document.getElementById('viewSimulateurFin');
+    const vSimuProf = document.getElementById('viewSimulateurProf');
+    if (vProfDash) vProfDash.style.display = 'none';
+    if (vSimuFin)  vSimuFin.style.display = 'none';
+    if (vSimuProf) vSimuProf.style.display = 'block';
+    if (typeof appliquerEtatModeFocusProf === "function") appliquerEtatModeFocusProf();
+  } else {
+    const vElDash = document.getElementById('viewEleveDashboard');
+    const vElFin  = document.getElementById('viewEleveFin');
+    const vElQcm  = document.getElementById('viewEleveQcm');
+    if (vElDash) vElDash.style.display = 'none';
+    if (vElFin)  vElFin.style.display = 'none';
+    if (vElQcm)  vElQcm.style.display = 'block';
+  }
 
   const titreEl = document.getElementById('quizTitleDisplay');
   if (titreEl) titreEl.innerHTML = `🎓 ${data.titre}`;
