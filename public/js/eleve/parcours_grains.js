@@ -1,3 +1,19 @@
+function melangerAvecCle(liste, cle) {
+  const arr = [...liste];
+  let h = 2166136261;
+  const s = String(cle || "seed");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  for (let i = arr.length - 1; i > 0; i--) {
+    h = Math.imul(h ^ (i + 1), 16777619) >>> 0;
+    const j = h % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 // ==============================================================================
 // LECTEUR ÉLÈVE INTERACTIF PAR GRAINS D'APPRENTISSAGE (JSON V2)
 // ==============================================================================
@@ -192,8 +208,9 @@ function rendreInterfaceParcoursGrains() {
     if (!window.etatAnalyseIntro) window.etatAnalyseIntro = {};
     if (typeof window.indexQuestionIntro !== "number") window.indexQuestionIntro = 0;
     let analyseHtml = '';
+    let analyseTerminee = !(analyse && Array.isArray(analyse.questions) && analyse.questions.length > 0);
 
-    if (analyse && Array.isArray(analyse.questions) && analyse.questions.length > 0) {
+    if (!analyseTerminee) {
       const totalEtapes = analyse.questions.length;
       if (window.indexQuestionIntro < 0) window.indexQuestionIntro = 0;
       if (window.indexQuestionIntro >= totalEtapes) window.indexQuestionIntro = totalEtapes - 1;
@@ -203,11 +220,12 @@ function rendreInterfaceParcoursGrains() {
       const repEtat = window.etatAnalyseIntro[qIdx] || {};
       const nbValidees = analyse.questions.filter((_, i) => window.etatAnalyseIntro[i] && window.etatAnalyseIntro[i].valide).length;
       const pctProg = Math.round((nbValidees / totalEtapes) * 100);
-      const toutAnalyseOk = nbValidees >= totalEtapes;
+      analyseTerminee = nbValidees >= totalEtapes;
 
       let questionCouranteHtml = '';
       if (aq.type === "matching" && Array.isArray(aq.subquestions)) {
-        const reponsesPossibles = [...new Set(aq.subquestions.map(s => s.answer))];
+        const reponsesUniques = [...new Set(aq.subquestions.map(s => s.answer))];
+        const reponsesMelangees = melangerAvecCle(reponsesUniques, `${p.titre}_intro_match_${qIdx}`);
         questionCouranteHtml = `
           <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
             <div style="font-weight:800; color:#0f172a; font-size:0.94rem; margin-bottom:10px;">Étape ${qIdx + 1} / ${totalEtapes} — ${aq.enonce}</div>
@@ -220,7 +238,7 @@ function rendreInterfaceParcoursGrains() {
                       <span style="font-size:0.86rem; font-weight:600; color:#1e293b; flex:1; min-width:180px;">${sq.question}</span>
                       <select id="intro_match_${qIdx}_${sIdx}" ${repEtat.valide ? 'disabled' : ''} style="padding:6px 10px; border-radius:6px; border:1px solid #94a3b8; font-size:0.84rem; max-width:100%;">
                         <option value="">-- Choisir --</option>
-                        ${reponsesPossibles.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${valChoisie === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                        ${reponsesMelangees.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${valChoisie === opt ? 'selected' : ''}>${opt}</option>`).join('')}
                       </select>
                     </div>
                     ${repEtat.valide ? `
@@ -237,12 +255,15 @@ function rendreInterfaceParcoursGrains() {
       } else {
         const isMulti = aq.single === false;
         const selList = Array.isArray(repEtat.choisis) ? repEtat.choisis : [];
+        const indexedAnswers = (aq.answers || []).map((ans, origIdx) => ({ ans, origIdx }));
+        const shuffledAnswers = melangerAvecCle(indexedAnswers, `${p.titre}_intro_q_${qIdx}`);
+
         questionCouranteHtml = `
           <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
             <div style="font-weight:800; color:#0f172a; font-size:0.94rem; margin-bottom:10px;">Étape ${qIdx + 1} / ${totalEtapes} — ${aq.enonce}</div>
             <div style="display:flex; flex-direction:column; gap:7px;">
-              ${(aq.answers || []).map((ans, aIdx) => {
-                const checked = selList.includes(aIdx);
+              ${shuffledAnswers.map(({ ans, origIdx }) => {
+                const checked = selList.includes(origIdx);
                 const estBonne = ans.fraction > 0;
                 let bgOpt = '#f8fafc';
                 let borderOpt = '#cbd5e1';
@@ -254,7 +275,7 @@ function rendreInterfaceParcoursGrains() {
                 }
                 return `
                   <label style="display:flex; align-items:center; gap:8px; padding:9px 11px; border-radius:8px; border:1.5px solid ${borderOpt}; background:${bgOpt}; cursor:${repEtat.valide ? 'default' : 'pointer'}; font-size:0.87rem; color:#1e293b;">
-                    <input type="${isMulti ? 'checkbox' : 'radio'}" name="intro_q_${qIdx}" value="${aIdx}" ${checked ? 'checked' : ''} ${repEtat.valide ? 'disabled' : ''}>
+                    <input type="${isMulti ? 'checkbox' : 'radio'}" name="intro_q_${qIdx}" value="${origIdx}" ${checked ? 'checked' : ''} ${repEtat.valide ? 'disabled' : ''}>
                     <span style="flex:1;">${ans.text}</span>
                     ${badgeJuste}
                   </label>
@@ -321,7 +342,7 @@ function rendreInterfaceParcoursGrains() {
             </div>
           </div>
 
-          ${toutAnalyseOk && analyse.synthese_problematique ? `
+          ${analyseTerminee && analyse.synthese_problematique ? `
             <div style="margin-top:14px; background:#f0fdf4; border-left:4px solid #16a34a; padding:11px 14px; border-radius:8px; color:#14532d; font-size:0.89rem;">
               <strong>✅ Problématique retenue pour le parcours :</strong><br>${analyse.synthese_problematique}
             </div>
@@ -329,6 +350,18 @@ function rendreInterfaceParcoursGrains() {
         </div>
       `;
     }
+
+    const panneauxFinAnalyseHtml = analyseTerminee ? `
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
+        <div style="font-weight:800; color:#0f172a; font-size:0.92rem;">🧭 Ce que tu vas apprendre pour résoudre ce problème :</div>
+        ${objHtml}
+      </div>
+
+      ${intro.enjeu_examen ? `
+      <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:0.88rem; color:#14532d;">
+        <strong>🎓 Objectif Bac Pro PSE :</strong> ${intro.enjeu_examen}
+      </div>` : ''}
+    ` : '';
 
     zoneQuiz.innerHTML = barreSimuProfHtml + `
       <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:14px; padding:18px; box-shadow:0 4px 14px rgba(15,23,42,0.05);">
@@ -347,15 +380,7 @@ function rendreInterfaceParcoursGrains() {
 
         ${analyseHtml}
 
-        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
-          <div style="font-weight:800; color:#0f172a; font-size:0.92rem;">🧭 Ce que tu vas apprendre pour résoudre ce problème :</div>
-          ${objHtml}
-        </div>
-
-        ${intro.enjeu_examen ? `
-        <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:0.88rem; color:#14532d;">
-          <strong>🎓 Objectif Bac Pro PSE :</strong> ${intro.enjeu_examen}
-        </div>` : ''}
+        ${panneauxFinAnalyseHtml}
 
         <button type="button" class="btn btn-success" style="width:100%; justify-content:center; padding:12px 16px; font-size:0.96rem; font-weight:800;" onclick="window.etapeGrainCourante='sommaire'; rendreInterfaceParcoursGrains();">
           Accéder aux étapes du parcours →

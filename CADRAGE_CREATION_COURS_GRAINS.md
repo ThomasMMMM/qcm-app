@@ -91,3 +91,7 @@ Le dernier grain du parcours ramène obligatoirement à la **situation déclench
 1. **Diagnostic :** relier les symptômes ou problèmes de la situation de départ aux mécanismes scientifiques appris dans les grains précédents.
 2. **Proposition de solutions (`C4`) :** sélectionner et hiérarchiser des mesures individuelles et collectives adaptées.
 3. **Argumentation (`C5`) :** justifier la solution retenue en croisant deux critères objectifs (ex. santé + environnement ou efficacité + faisabilité).
+### 7.5 Règle stricte anti-biais de positionnement (mélange obligatoire des réponses)
+- **Interdiction absolue** de placer systématiquement la ou les bonnes réponses en première position dans les tableaux `answers` (QCM à choix unique ou multiple) ni de laisser les `answer` des appariements (`matching`) alignées dans l'ordre évident sans mélange.
+- Dans chaque question générée en JSON v2, **varier aléatoirement la position** de la bonne réponse (2e, 3e ou 4e position, ou répartie de façon non prédictible pour les choix multiples).
+- Le lecteur mélange également automatiquement les options des listes déroulantes d'appariement (`matching`) et des QCM d'introduction afin d'éliminer tout repère mécanique pour l'élève.
