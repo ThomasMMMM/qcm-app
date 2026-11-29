@@ -96,3 +96,6 @@ Le dernier grain du parcours ramène obligatoirement à la **situation déclench
 - **Interdiction absolue** de placer systématiquement la ou les bonnes réponses en première position dans les tableaux `answers` (QCM à choix unique ou multiple) ni de laisser les `answer` des appariements (`matching`) alignées dans l'ordre évident sans mélange.
 - Dans chaque question générée en JSON v2, **varier aléatoirement la position** de la bonne réponse (2e, 3e ou 4e position, ou répartie de façon non prédictible pour les choix multiples).
 - Le lecteur mélange également automatiquement les options des listes déroulantes d'appariement (`matching`) et des QCM d'introduction afin d'éliminer tout repère mécanique pour l'élève.
+### 7.6 Cartographie SVG et Fiche « Cours complet » (`document_html`)
+- **Cartographie détaillée :** lorsque le référentiel demande l'analyse d'un planisphère ou d'une carte, tracer des contours continentaux détaillés (péninsules, mers intérieures, archipels, lignes de latitude) avec une légende claire et contrastée.
+- **Cours complet accessible depuis le lecteur :** chaque parcours doit être accompagné de sa fiche de synthèse structurée (`document_html` en base D1), consultable à tout moment par l'élève via le bouton **📘 Cours complet** du lecteur.
