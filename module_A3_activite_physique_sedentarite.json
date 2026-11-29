@@ -1,0 +1,560 @@
+{
+  "version": 2,
+  "type": "parcours_grains",
+  "titre": "Module A3 — L'activité physique et la sédentarité",
+  "matiere_suggeree": "Prévention Santé Environnement",
+  "niveau": "2de Bac Pro",
+  "parametres": {
+    "mode_defaut": "apprentissage",
+    "seuil_reussite_grain": 70,
+    "autoriser_second_essai": true,
+    "coeff_second_essai": 1.0,
+    "notation_par_grain": true,
+    "noter_uniquement_grains_actifs": true,
+    "notation_sur": 20
+  },
+  "grains": [
+    {
+      "id": "grain_1",
+      "titre": "1. L'activité physique et la sédentarité",
+      "statut_initial": "ouvert",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Passer deux heures assis devant un écran après les cours correspond-il à une activité physique faible ou à de la sédentarité ?",
+        "options": [
+          "À une activité physique de récupération musculaire",
+          "À de la sédentarité en période d'éveil",
+          "À un temps de repos nocturne équivalent au sommeil"
+        ],
+        "correct": 1,
+        "explication": "Être assis ou allongé en période d'éveil avec une dépense énergétique proche du repos caractérise la sédentarité."
+      },
+      "capsule_html": "<h3>1. L'activité physique et la sédentarité</h3><p>L'<strong>activité physique</strong> désigne tout mouvement corporel produit par les muscles qui entraîne une <strong>dépense d'énergie supérieure à celle du repos</strong> (marche, escaliers, jardinage, sport, manutention).</p><p>À l'inverse, la <strong>sédentarité</strong> correspond au <strong>temps passé assis ou allongé en période d'éveil</strong>, avec une dépense énergétique très proche de celle du repos (trajet en voiture, travail sur ordinateur, télévision).</p>",
+      "questions": [
+        {
+          "type": "multichoice",
+          "single": true,
+          "points": 1,
+          "competence_code": "C1",
+          "est_essentielle": true,
+          "enonce": "<p>Un élève de 2de Bac Pro compare ses activités du mercredi après-midi. Quel critère physiologique permet de distinguer précisément une activité physique d'un comportement sédentaire ?</p>",
+          "options": [
+            {
+              "texte": "Une dépense énergétique supérieure à celle du repos liée à un mouvement corporel.",
+              "fraction": 100,
+              "feedback": "Exact : tout mouvement augmentant la dépense d'énergie au-dessus du niveau de repos constitue une activité physique."
+            },
+            {
+              "texte": "Une pratique encadrée dans un club sportif avec un équipement réglementaire.",
+              "fraction": 0,
+              "feedback": "Non : marcher, jardiner ou monter des escaliers sont des activités physiques même sans cadre sportif."
+            },
+            {
+              "texte": "Une position assise prolongée maintenue pendant la journée en période d'éveil.",
+              "fraction": 0,
+              "feedback": "Non : cette définition correspond précisément à la sédentarité et non à l'activité physique."
+            },
+            {
+              "texte": "Une augmentation durable de la masse musculaire mesurée après plusieurs mois.",
+              "fraction": 0,
+              "feedback": "Non : l'activité physique se définit immédiatement par la dépense énergétique produite lors du mouvement."
+            }
+          ],
+          "indice_etayage": "Compare le niveau de dépense énergétique par rapport à l'état de repos dans la capsule.",
+          "feedback_erreur": "L'activité physique se définit par tout mouvement corporel entraînant une dépense énergétique supérieure à celle du repos."
+        },
+        {
+          "type": "matching",
+          "points": 2,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce": "<p>Lors d'une journée de stage en entreprise, un lycéen alterne différentes situations. Associez chaque situation observée à la catégorie correspondante (une même catégorie peut être utilisée plusieurs fois) :</p>",
+          "paires": [
+            {
+              "item": "Monter les trois étages de l'entreprise par les escaliers le matin",
+              "cible": "Activité physique"
+            },
+            {
+              "item": "Saisir des bons de commande assis devant un poste informatique",
+              "cible": "Sédentarité"
+            },
+            {
+              "item": "Regarder des vidéos sur son téléphone allongé sur son lit le soir",
+              "cible": "Sédentarité"
+            },
+            {
+              "item": "Déplacer des cartons légers à pied dans la réserve du magasin",
+              "cible": "Activité physique"
+            }
+          ],
+          "indice_etayage": "Vérifie si la personne est assise ou allongée éveillée, ou si son corps est en mouvement.",
+          "feedback_erreur": "La saisie assise et le temps allongé éveillé relèvent de la sédentarité ; la marche et la manutention relèvent de l'activité physique."
+        },
+        {
+          "type": "multichoice",
+          "single": false,
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": false,
+          "enonce": "<p>Dans un bureau d'accueil, une salariée reste assise 7 heures par jour devant un écran mais court 45 minutes deux soirs par semaine. <strong>Sélectionnez les deux affirmations exactes concernant sa situation :</strong></p>",
+          "options": [
+            {
+              "texte": "Elle présente un niveau élevé de sédentarité durant sa journée de travail.",
+              "fraction": 50,
+              "feedback": "Exact : 7 heures passées assise en période d'éveil constituent une forte sédentarité."
+            },
+            {
+              "texte": "Elle pratique une activité physique régulière en dehors de ses horaires de bureau.",
+              "fraction": 50,
+              "feedback": "Exact : la course à pied entraîne une dépense énergétique supérieure au repos."
+            },
+            {
+              "texte": "Sa course du soir annule totalement le temps passé assise durant la journée.",
+              "fraction": -50,
+              "feedback": "Faux : activité physique et sédentarité sont deux comportements distincts qui peuvent coexister."
+            },
+            {
+              "texte": "Son travail sur ordinateur est une activité physique grâce aux mouvements des doigts.",
+              "fraction": -50,
+              "feedback": "Faux : en position assise devant un écran, la dépense énergétique reste très proche du repos."
+            }
+          ],
+          "indice_etayage": "Distingue bien le temps passé assis au travail et la pratique sportive du soir : l'un n'efface pas l'autre.",
+          "feedback_erreur": "Une personne peut être à la fois active le soir et sédentaire la journée si elle reste assise de longues heures."
+        }
+      ],
+      "synthese_flash": "À retenir : l'activité physique augmente la dépense d'énergie au-dessus du repos, tandis que la sédentarité correspond au temps passé assis ou allongé en période d'éveil."
+    },
+    {
+      "id": "grain_2",
+      "titre": "2. Le mouvement volontaire et les propriétés du muscle",
+      "statut_initial": "pause",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Quel type de muscle permet de réaliser volontairement un geste comme saisir un outil ou marcher ?",
+        "options": [
+          "Le muscle lisse de la paroi de l'estomac",
+          "Le muscle strié squelettique relié aux os",
+          "Le muscle cardiaque à contraction involontaire"
+        ],
+        "correct": 1,
+        "explication": "Les mouvements volontaires sont assurés par la contraction des muscles striés squelettiques."
+      },
+      "capsule_html": "<h3>2. Le mouvement volontaire</h3><p>L'activité physique est rendue possible grâce à la contraction des <strong>muscles striés squelettiques</strong>.</p><p>Ces muscles possèdent <strong>quatre principales propriétés</strong> :</p><ul><li>l'<strong>excitabilité</strong> : capacité à réagir à une stimulation (nerveuse) ;</li><li>la <strong>contractilité</strong> : capacité à se raccourcir pour produire un mouvement ;</li><li>l'<strong>élasticité</strong> : aptitude à retrouver sa forme initiale après étirement ;</li><li>la <strong>tonicité</strong> : maintien d'un certain degré de contraction même au repos (posture).</li></ul>",
+      "questions": [
+        {
+          "type": "matching",
+          "points": 2,
+          "competence_code": "C1",
+          "est_essentielle": true,
+          "enonce": "<p>Un préparateur physique présente le fonctionnement des muscles striés squelettiques à des apprentis. Associez chaque propriété musculaire à sa définition exacte :</p>",
+          "paires": [
+            {
+              "item": "Excitabilité",
+              "cible": "Capacité à réagir à une stimulation"
+            },
+            {
+              "item": "Contractilité",
+              "cible": "Capacité à se raccourcir pour produire un mouvement"
+            },
+            {
+              "item": "Élasticité",
+              "cible": "Aptitude à retrouver sa forme initiale après étirement"
+            },
+            {
+              "item": "Tonicité",
+              "cible": "Maintien d'un certain degré de contraction même au repos"
+            }
+          ],
+          "indice_etayage": "Appuie-toi sur le sens de chaque mot : « raccourcir » pour contractilité et « étirement » pour élasticité.",
+          "feedback_erreur": "Les quatre propriétés du muscle strié squelettique sont l'excitabilité, la contractilité, l'élasticité et la tonicité."
+        },
+        {
+          "type": "multichoice",
+          "single": true,
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce": "<p>À la fin d'une séance d'éducation physique, un élève étire lentement ses mollets puis relâche la tension : son muscle reprend aussitôt sa longueur normale. Quelle propriété musculaire explique ce retour à la forme de départ ?</p>",
+          "options": [
+            {
+              "texte": "L'élasticité du muscle strié squelettique après un allongement.",
+              "fraction": 100,
+              "feedback": "Exact : l'élasticité permet au muscle de retrouver sa forme initiale après avoir été étiré."
+            },
+            {
+              "texte": "La tonicité du muscle assurant le maintien de la posture debout.",
+              "fraction": 0,
+              "feedback": "Non : la tonicité désigne le maintien d'une légère contraction au repos."
+            },
+            {
+              "texte": "L'excitabilité du muscle déclenchée par une stimulation nerveuse.",
+              "fraction": 0,
+              "feedback": "Non : l'excitabilité correspond à la réaction à un signal nerveux."
+            },
+            {
+              "texte": "La contractilité du muscle provoquant le raccourcissement des fibres.",
+              "fraction": 0,
+              "feedback": "Non : la contractilité désigne le raccourcissement actif du muscle et non son retour après étirement."
+            }
+          ],
+          "indice_etayage": "Relis le troisième tiret de la capsule concernant l'aptitude du muscle après un étirement.",
+          "feedback_erreur": "C'est l'élasticité qui permet au muscle de retrouver sa longueur initiale après un étirement."
+        },
+        {
+          "type": "multichoice",
+          "single": true,
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": false,
+          "enonce": "<p>Même lorsqu'une personne se tient immobile debout sans bouger les bras, ses muscles du dos et du cou restent légèrement contractés pour éviter que le corps ne s'affaisse. Quelle propriété musculaire est mise en évidence ?</p>",
+          "options": [
+            {
+              "texte": "La tonicité musculaire qui maintient une contraction légère au repos.",
+              "fraction": 100,
+              "feedback": "Exact : la tonicité correspond au tonus de base maintenant la posture même au repos."
+            },
+            {
+              "texte": "La contractilité musculaire qui raccourcit brutalement le muscle.",
+              "fraction": 0,
+              "feedback": "Non : la contractilité produit un mouvement en raccourcissant le muscle."
+            },
+            {
+              "texte": "L'élasticité musculaire qui allonge le tendon lors d'un mouvement.",
+              "fraction": 0,
+              "feedback": "Non : l'élasticité est le retour à la forme initiale après étirement."
+            },
+            {
+              "texte": "L'excitabilité musculaire qui interrompt la commande du cerveau.",
+              "fraction": 0,
+              "feedback": "Non : l'excitabilité est la capacité à répondre à une stimulation."
+            }
+          ],
+          "indice_etayage": "Cherche dans la liste des quatre propriétés celle qui agit « même au repos ».",
+          "feedback_erreur": "La tonicité correspond au maintien d'un certain degré de contraction même au repos."
+        }
+      ],
+      "synthese_flash": "À retenir : le mouvement volontaire repose sur les muscles striés squelettiques, dotés de quatre propriétés : excitabilité, contractilité, élasticité et tonicité."
+    },
+    {
+      "id": "grain_3",
+      "titre": "3. Le mécanisme de la contraction musculaire",
+      "statut_initial": "pause",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Pour produire de l'énergie lors d'une contraction, quels sont les deux éléments essentiels consommés par le muscle ?",
+        "options": [
+          "Le dioxyde de carbone et l'eau",
+          "Le glucose et le dioxygène",
+          "L'actine et la myosine"
+        ],
+        "correct": 1,
+        "explication": "Comme un moteur a besoin de carburant et d'air, le muscle consomme du glucose et du dioxygène."
+      },
+      "capsule_html": "<h3>3. Le mécanisme de la contraction du muscle</h3><p>La contraction musculaire correspond au <strong>glissement des filaments d'actine et de myosine</strong> sous l'action d'une <strong>excitation nerveuse</strong>.</p><p>En se contractant, le muscle <strong>consomme du glucose et du dioxygène</strong> (apportés par le sang) et <strong>rejette des déchets</strong>, dont le <strong>dioxyde de carbone</strong>.</p>",
+      "questions": [
+        {
+          "type": "cloze",
+          "points": 3,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce": "<p><strong>Situation :</strong> Lors d'une manutention en atelier, les muscles des bras d'un opérateur se contractent pour soulever une caisse. Complétez les trois étapes du mécanisme musculaire :</p><p><strong>Étape 1 — Déclenchement :</strong> La contraction est déclenchée par une {1:MC:=excitation nerveuse#Exact : l'influx nerveux commande la fibre musculaire.~augmentation de sueur#Non : la transpiration régule la température mais ne déclenche pas le muscle.~diminution du rythme cardiaque#Non : le cœur accélère à l'effort.}.</p><p><strong>Étape 2 — Mécanisme interne :</strong> Elle correspond au glissement des filaments d'{1:MC:=actine et de myosine#Exact : ce sont les deux protéines contractiles de la fibre musculaire.~glucose et de dioxygène#Non : ce sont les éléments consommés pour produire l'énergie.~calcium et de carbone#Non : le dioxyde de carbone est un déchet rejeté.}.</p><p><strong>Étape 3 — Échanges sanguins :</strong> Le muscle consomme du glucose et du dioxygène puis rejette des déchets, dont le {1:MC:=dioxyde de carbone#Exact : ce gaz est un déchet produit par l'activité du muscle.~dioxygène pur#Non : le dioxygène est consommé par le muscle.~glucose sanguin#Non : le glucose est consommé comme nutriment énergétique.}.</p>",
+          "indice_etayage": "Distingue bien ce qui déclenche la contraction, les deux filaments qui glissent et le gaz rejeté comme déchet.",
+          "feedback_erreur": "Sous l'effet d'une excitation nerveuse, l'actine et la myosine glissent ; le muscle consomme glucose et dioxygène et rejette du dioxyde de carbone."
+        },
+        {
+          "type": "multichoice",
+          "single": true,
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": true,
+          "enonce": "<p>Une analyse sanguine effectuée à la sortie d'un muscle en pleine contraction montre une baisse du taux de glucose et une hausse de la quantité de dioxyde de carbone par rapport au sang entrant. Comment expliquer cette différence ?</p>",
+          "options": [
+            {
+              "texte": "Le muscle utilise le glucose pour produire son énergie et rejette du dioxyde de carbone.",
+              "fraction": 100,
+              "feedback": "Exact : le muscle prélève le glucose dans le sang et y rejette ses déchets."
+            },
+            {
+              "texte": "Le muscle fabrique du dioxyde de carbone afin de stimuler l'arrivée de l'influx nerveux.",
+              "fraction": 0,
+              "feedback": "Non : le dioxyde de carbone est un déchet issu de l'activité musculaire et non un stimulant nerveux."
+            },
+            {
+              "texte": "Le muscle stocke le dioxyde de carbone dans ses filaments d'actine pendant l'effort.",
+              "fraction": 0,
+              "feedback": "Non : les déchets produits par le muscle sont rejetés dans la circulation sanguine."
+            },
+            {
+              "texte": "Le muscle transforme directement le dioxyde de carbone en glucose pour prolonger l'effort.",
+              "fraction": 0,
+              "feedback": "Non : le muscle humain consomme le glucose et rejette le dioxyde de carbone."
+            }
+          ],
+          "indice_etayage": "Relis la seconde phrase de la capsule sur ce que le muscle consomme et ce qu'il rejette.",
+          "feedback_erreur": "En se contractant, le muscle consomme du glucose et du dioxygène et rejette des déchets, dont le dioxyde de carbone."
+        },
+        {
+          "type": "ordering",
+          "points": 2,
+          "competence_code": "C3",
+          "est_essentielle": false,
+          "enonce": "<p>Un élève schématise la commande d'un mouvement volontaire du bras. <strong>Reconstituez dans l'ordre chronologique les 3 étapes de la contraction musculaire (laissez les 2 propositions erronées dans la réserve du bas) :</strong></p>",
+          "etapes": [
+            {
+              "texte": "Arrivée d'une excitation nerveuse jusqu'à la fibre musculaire.",
+              "est_intrus": false,
+              "feedback": "Étape 1 : le message nerveux déclenche le processus."
+            },
+            {
+              "texte": "Glissement des filaments d'actine et de myosine entraînant le raccourcissement.",
+              "est_intrus": false,
+              "feedback": "Étape 2 : le glissement des filaments réalise la contraction."
+            },
+            {
+              "texte": "Consommation de glucose et de dioxygène avec rejet de dioxyde de carbone.",
+              "est_intrus": false,
+              "feedback": "Étape 3 : le fonctionnement du muscle entraîne cette consommation et ce rejet de déchets."
+            },
+            {
+              "texte": "Production de dioxygène par les filaments de myosine pour refroidir le muscle.",
+              "est_intrus": true,
+              "feedback": "Intrus : le muscle consomme du dioxygène, il n'en produit pas."
+            },
+            {
+              "texte": "Arrêt complet de la circulation sanguine dans le muscle pendant toute la durée du geste.",
+              "est_intrus": true,
+              "feedback": "Intrus : le sang doit au contraire approvisionner le muscle en glucose et dioxygène."
+            }
+          ],
+          "indice_etayage": "Commence par le signal nerveux, poursuis avec le mouvement des filaments et termine par les échanges chimiques.",
+          "feedback_erreur": "L'excitation nerveuse déclenche le glissement de l'actine et de la myosine, ce qui consomme glucose et dioxygène et rejette du dioxyde de carbone."
+        }
+      ],
+      "synthese_flash": "À retenir : sous l'action d'une excitation nerveuse, le glissement de l'actine et de la myosine consomme du glucose et du dioxygène et rejette du dioxyde de carbone."
+    },
+    {
+      "id": "grain_4",
+      "titre": "4. Les modifications physiologiques lors d'un travail musculaire",
+      "statut_initial": "pause",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Quelle réaction physiologique permet à l'organisme d'éviter une hausse excessive de sa température interne pendant un effort physique ?",
+        "options": [
+          "L'augmentation de la transpiration cutanée",
+          "La diminution de la fréquence respiratoire",
+          "Le ralentissement de la fréquence cardiaque"
+        ],
+        "correct": 0,
+        "explication": "La transpiration évacue la chaleur produite par le travail musculaire et stabilise la température interne."
+      },
+      "capsule_html": "<h3>4. Les modifications physiologiques lors d'un travail musculaire</h3><p>Lors du travail musculaire, l'<strong>augmentation de la fréquence cardiaque</strong> (battements du cœur par minute) et de la <strong>fréquence respiratoire</strong> (cycles respiratoires par minute) permet aux muscles de <strong>satisfaire leurs besoins accrus en glucose et en dioxygène</strong>.</p><p>Par ailleurs, la <strong>transpiration est plus importante</strong> afin d'<strong>éviter une augmentation de la température interne</strong> du corps.</p>",
+      "questions": [
+        {
+          "type": "multichoice",
+          "single": true,
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce": "<p>Pendant un chantier en extérieur, un apprenti maçon voit sa fréquence cardiaque passer de 70 à 135 battements par minute et sa respiration s'accélérer. Quelle est l'utilité principale de ces deux adaptations ?</p>",
+          "options": [
+            {
+              "texte": "Approvisionner plus rapidement les muscles en glucose et en dioxygène.",
+              "fraction": 100,
+              "feedback": "Exact : l'accélération respiratoire et cardiaque augmente l'apport en dioxygène et nutriments aux muscles actifs."
+            },
+            {
+              "texte": "Évacuer directement la sueur produite à la surface de la peau.",
+              "fraction": 0,
+              "feedback": "Non : c'est la transpiration qui régule la température interne."
+            },
+            {
+              "texte": "Réduire la quantité de filaments d'actine sollicités dans les jambes.",
+              "fraction": 0,
+              "feedback": "Non : le nombre de filaments musculaires ne diminue pas pendant l'effort."
+            },
+            {
+              "texte": "Bloquer la production de dioxyde de carbone dans les fibres musculaires.",
+              "fraction": 0,
+              "feedback": "Non : l'effort augmente la production de déchets qui doivent être évacués plus vite."
+            }
+          ],
+          "indice_etayage": "Relie l'accélération du cœur et des poumons aux besoins vus dans le grain 3.",
+          "feedback_erreur": "L'augmentation des fréquences cardiaque et respiratoire permet d'apporter davantage de glucose et de dioxygène aux muscles."
+        },
+        {
+          "type": "matching",
+          "points": 2,
+          "competence_code": "C2",
+          "est_essentielle": true,
+          "enonce": "<p>Lors d'un test d'effort en EPS, plusieurs paramètres biologiques évoluent. Associez chaque modification physiologique à son rôle précis dans l'organisme :</p>",
+          "paires": [
+            {
+              "item": "Augmentation de la fréquence respiratoire",
+              "cible": "Faire entrer davantage de dioxygène dans l'organisme"
+            },
+            {
+              "item": "Augmentation de la fréquence cardiaque",
+              "cible": "Accélérer le transport sanguin du glucose et du dioxygène vers les muscles"
+            },
+            {
+              "item": "Augmentation de la transpiration",
+              "cible": "Éviter une élévation excessive de la température interne"
+            }
+          ],
+          "indice_etayage": "Associe chaque organe (poumons, cœur, glandes sudoripares) à sa fonction précise.",
+          "feedback_erreur": "La respiration capte le dioxygène, le cœur accélère son transport avec le glucose, et la transpiration limite la hausse de température."
+        },
+        {
+          "type": "multichoice",
+          "single": true,
+          "points": 1,
+          "competence_code": "C4",
+          "est_essentielle": false,
+          "enonce": "<p>En été, une équipe d'entretien des espaces verts travaille sous une forte chaleur et transpire abondamment. Quelle mesure de prévention permet de compenser directement cette perte liée à la régulation thermique ?</p>",
+          "options": [
+            {
+              "texte": "Boire de l'eau régulièrement par petites quantités tout au long de l'activité.",
+              "fraction": 100,
+              "feedback": "Exact : l'hydratation régulière compense l'eau perdue par la transpiration et maintient la régulation thermique."
+            },
+            {
+              "texte": "Porter un vêtement imperméable fermé pour stopper l'évaporation de la sueur.",
+              "fraction": 0,
+              "feedback": "Non : empêcher l'évaporation de la sueur bloque le refroidissement et expose au coup de chaleur."
+            },
+            {
+              "texte": "Attendre la fin de la journée de travail pour boire une grande quantité d'eau froide.",
+              "fraction": 0,
+              "feedback": "Non : attendre la fin de journée expose à la déshydratation pendant l'effort."
+            },
+            {
+              "texte": "Accélérer la cadence des tâches pour réduire la durée totale de la respiration.",
+              "fraction": 0,
+              "feedback": "Non : accélérer la cadence augmente encore la production de chaleur et les besoins en eau."
+            }
+          ],
+          "indice_etayage": "Pense à ce que le corps perd en quantité importante lorsqu'il transpire pour se refroidir.",
+          "feedback_erreur": "La transpiration entraîne une perte d'eau qu'il faut compenser en buvant régulièrement pendant l'effort."
+        }
+      ],
+      "synthese_flash": "À retenir : lors d'un effort, les fréquences cardiaque et respiratoire augmentent pour alimenter les muscles en glucose et dioxygène, tandis que la transpiration évite la hausse de la température interne."
+    },
+    {
+      "id": "grain_5",
+      "titre": "5. L'intérêt d'une activité physique régulière sur la santé",
+      "statut_initial": "pause",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Selon l'Organisation mondiale de la santé (OMS), quelle durée quotidienne d'activité physique est recommandée pour un adolescent ?",
+        "options": [
+          "20 minutes deux fois par semaine",
+          "1 heure par jour",
+          "3 heures par jour sans interruption"
+        ],
+        "correct": 1,
+        "explication": "L'OMS recommande 1 heure d'activité physique par jour pour un adolescent (et 30 min par jour, 5 fois par semaine pour un adulte)."
+      },
+      "capsule_html": "<h3>5. L'intérêt d'une activité physique régulière sur la santé</h3><p>La pratique d'une activité physique régulière apporte un <strong>bien-être</strong> global dans trois dimensions :</p><ul><li><strong>physique</strong> : meilleure ventilation pulmonaire, entretien musculaire et cardiaque ;</li><li><strong>mental</strong> : régulation du stress, amélioration du sommeil et de la concentration ;</li><li><strong>social</strong> : bonne intégration sociale, esprit d'équipe et échanges.</li></ul><p>Selon l'<strong>OMS</strong>, la durée d'activité physique journalière favorable à la santé est :</p><ul><li>pour un <strong>adolescent</strong> : <strong>1 heure par jour</strong> ;</li><li>pour un <strong>adulte</strong> : <strong>30 minutes par jour, 5 fois par semaine</strong>.</li></ul><p>Pour éviter la <strong>sédentarité</strong>, il faut limiter au maximum les activités en position assise ou immobile.</p>",
+      "questions": [
+        {
+          "type": "matching",
+          "points": 2,
+          "competence_code": "C1",
+          "est_essentielle": true,
+          "enonce": "<p>Un lycée organise une journée de sensibilisation à la santé. Associez chaque effet bénéfique de l'activité physique régulière à la dimension du bien-être correspondante :</p>",
+          "paires": [
+            {
+              "item": "Obtenir une meilleure ventilation pulmonaire",
+              "cible": "Bien-être physique"
+            },
+            {
+              "item": "Favoriser la régulation du stress avant un examen",
+              "cible": "Bien-être mental"
+            },
+            {
+              "item": "Développer une bonne intégration sociale au sein d'un groupe",
+              "cible": "Bien-être social"
+            }
+          ],
+          "indice_etayage": "Repère les trois dimensions définies par l'OMS : physique, mental et social.",
+          "feedback_erreur": "L'activité physique agit sur la ventilation pulmonaire (physique), la régulation du stress (mental) et l'intégration sociale (social)."
+        },
+        {
+          "type": "cloze",
+          "points": 2,
+          "competence_code": "C1",
+          "est_essentielle": true,
+          "enonce": "<p><strong>Repères de l'Organisation mondiale de la santé (OMS) :</strong> Complétez les durées d'activité physique recommandées selon l'âge :</p><p><strong>1. Pour un adolescent :</strong> la durée favorable à la santé est de {1:MC:=1 heure par jour#Exact : les adolescents en croissance ont besoin d'au moins 60 minutes par jour.~30 minutes une fois par semaine#Non : cette durée est très insuffisante pour un adolescent.~15 minutes par jour#Non : l'OMS recommande 1 heure quotidienne pour les jeunes.}.</p><p><strong>2. Pour un adulte :</strong> la durée recommandée est de {1:MC:=30 minutes par jour, 5 fois par semaine#Exact : c'est le repère officiel de l'OMS pour l'adulte.~2 heures par jour, 7 fois par semaine#Non : ce volume correspond à un entraînement sportif intensif.~10 minutes par semaine#Non : cette durée ne permet pas de prévenir les effets de la sédentarité.}.</p>",
+          "indice_etayage": "Attention à ne pas inverser la durée quotidienne de l'adolescent et celle de l'adulte.",
+          "feedback_erreur": "L'OMS recommande 1 heure par jour pour un adolescent et 30 minutes par jour, 5 fois par semaine pour un adulte."
+        },
+        {
+          "type": "multichoice",
+          "single": true,
+          "points": 1,
+          "competence_code": "C4",
+          "est_essentielle": true,
+          "enonce": "<p>Un lycéen de 16 ans prend le bus pour un trajet de deux arrêts puis reste assis toute la soirée devant sa console. Quelle organisation quotidienne lui permet le mieux de lutter contre la sédentarité et d'atteindre le repère OMS ?</p>",
+          "options": [
+            {
+              "texte": "Effectuer le trajet à pied, prendre les escaliers et interrompre ses écrans toutes les heures.",
+              "fraction": 100,
+              "feedback": "Exact : cumuler déplacements actifs et pauses actives réduit la sédentarité et aide à atteindre 1 heure par jour."
+            },
+            {
+              "texte": "Rester assis toute la semaine et pratiquer une seule séance intense de deux heures le dimanche.",
+              "fraction": 0,
+              "feedback": "Non : une pratique concentrée le week-end ne supprime pas la sédentarité quotidienne ni n'atteint 1 h par jour."
+            },
+            {
+              "texte": "Conserver ses trajets en bus et remplacer la console par la télévision en position allongée.",
+              "fraction": 0,
+              "feedback": "Non : passer de la console à la télévision maintient la même sédentarité en période d'éveil."
+            },
+            {
+              "texte": "Limiter son activité physique à trente minutes deux fois par semaine pour éviter la fatigue.",
+              "fraction": 0,
+              "feedback": "Non : pour un adolescent, la recommandation de l'OMS est de 1 heure par jour."
+            }
+          ],
+          "indice_etayage": "Combine une action pour atteindre 1 heure d'activité par jour et une action pour limiter le temps assis.",
+          "feedback_erreur": "Pour un adolescent, il faut viser 1 heure d'activité physique par jour tout en limitant les périodes assises prolongées."
+        },
+        {
+          "type": "multichoice",
+          "single": true,
+          "points": 1,
+          "competence_code": "C5",
+          "est_essentielle": false,
+          "enonce": "<p>Une entreprise propose à ses salariés des créneaux de marche collective durant la pause méridienne. Quel argument associe correctement deux bénéfices reconnus pour justifier l'intérêt de cette action auprès des personnels ?</p>",
+          "options": [
+            {
+              "texte": "Cette pratique améliore la ventilation pulmonaire tout en renforçant la cohésion entre collègues.",
+              "fraction": 100,
+              "feedback": "Exact : cet argument relie un bénéfice physique (ventilation pulmonaire) et un bénéfice social (intégration/cohésion)."
+            },
+            {
+              "texte": "Cette pratique supprime définitivement le besoin de sommeil tout en augmentant le stress.",
+              "fraction": 0,
+              "feedback": "Non : l'activité physique régule au contraire le stress et ne remplace pas le sommeil."
+            },
+            {
+              "texte": "Cette pratique permet de dépasser la recommandation adulte de cinq heures par jour.",
+              "fraction": 0,
+              "feedback": "Non : la recommandation adulte de l'OMS est de 30 minutes par jour, 5 fois par semaine."
+            },
+            {
+              "texte": "Cette pratique remplace la contraction des muscles squelettiques par une sédentarité active.",
+              "fraction": 0,
+              "feedback": "Non : la marche mobilise les muscles striés squelettiques et s'oppose à la sédentarité."
+            }
+          ],
+          "indice_etayage": "Vérifie que chaque bénéfice cité dans l'argument correspond exactement aux effets physiques, mentaux ou sociaux du cours.",
+          "feedback_erreur": "Une activité physique régulière favorise à la fois le bien-être physique (ventilation pulmonaire), mental (régulation du stress) et social (intégration)."
+        }
+      ],
+      "synthese_flash": "À retenir : une activité physique régulière (1 h/jour pour un ado, 30 min 5 fois/semaine pour un adulte) améliore le bien-être physique, mental et social et réduit la sédentarité."
+    }
+  ]
+}

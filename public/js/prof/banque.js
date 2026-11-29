@@ -439,6 +439,7 @@ function normaliserParcoursJsonV2(rawObj, nomFichier) {
   return {
     version: 2,
     type: "parcours_grains",
+      introduction: rawObj.introduction || null,
     titre,
     matiere_suggeree: String(rawObj.matiere_suggeree || "").trim(),
     niveau: String(rawObj.niveau || "").trim(),
@@ -467,7 +468,8 @@ async function importerDansBanque() {
 
     const parcours = normaliserParcoursJsonV2(parsedJson, file.name);
     if (!parcours) {
-      alert("Ce fichier JSON ne correspond pas au schéma attendu (version: 2, type: 'parcours_grains', grains: [...]).");
+      alert("Ce fichier JSON ne correspond pas au schéma attendu (version: 2, type: 'parcours_grains',
+      introduction: rawObj.introduction || null, grains: [...]).");
       return;
     }
 

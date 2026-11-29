@@ -308,7 +308,7 @@ L'application importe, simule (`public/js/prof/simulateur.js`), fait passer côt
 3. **Persistance de `window.questionsValideesSet` dans `localStorage` (`public/index.html`) :**
    * Sauvegarder la liste des index de questions validées dans le `localStorage` de la session élève afin de conserver le compte exact des questions faites même en cas de rechargement de page (F5).
 4. **Notification visuelle de nouveau badge débloqué en fin de QCM :**
-   * Comparer le niveau de badge avant et après soumission dans `viewEleveFin` pour féliciter l'élève lorsqu'il franchit un palier (Bronze, Argent, Or ou Diamant).
+   * Comparer le niveau de badge avant et après soumission dans `viewEleveFin` pour féliciter l'élève lorsqu'il franchit un niveau officiel de maîtrise.
 
 ## 6. Commandes Utiles (PowerShell / Wrangler)
 
