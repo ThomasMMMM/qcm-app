@@ -228,6 +228,7 @@ function rendreInterfaceParcoursGrains() {
           <div>
             <h3 style="margin:0; color:#0f172a; font-size:1.08rem;">📚 Étapes de votre séquence d'apprentissage</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:#475569;">Réalisez les grains ouverts par votre professeur. Chaque grain comporte un mini-cours et des exercices guidés.</p>
+            ${p.introduction ? `<div style="margin-top:8px;"><button type="button" class="btn" style="background:#fffbeb; color:#92400e; border:1px solid #fcd34d; padding:5px 12px; font-size:0.82rem; font-weight:700;" onclick="ouvrirIntroductionParcours()">🎯 Revoir la situation de départ</button></div>` : ''}
           </div>
           <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px 14px; text-align:center;">
             <div style="font-size:0.72rem; font-weight:700; color:#1d4ed8; text-transform:uppercase;">Note provisoire</div>
