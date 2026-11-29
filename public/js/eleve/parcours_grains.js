@@ -574,12 +574,7 @@ function consulterCapsuleSeule(grainId) {
 
 function retourSommaireGrains() {
   window.grainCourantId = null;
-  const estSimuInit = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
-  if (estSimuInit) {
-    window.etatProgressionGrains = {};
-  }
-  const aDejaProgression = Object.keys(window.etatProgressionGrains || {}).length > 0;
-  window.etapeGrainCourante = (data.parcours && data.parcours.introduction && (!aDejaProgression || estSimuInit)) ? "introduction" : "sommaire";
+  window.etapeGrainCourante = "sommaire";
   rendreInterfaceParcoursGrains();
 }
 
@@ -954,13 +949,19 @@ async function enregistrerEtTerminerSessionGrains() {
 
 function quitterVersTableauBordGrains() {
   window.parcoursGrainsActif = null;
-  document.getElementById('viewEleveQcm').style.display = 'none';
+  if (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation)) {
+    if (typeof quitterSimulation === "function") quitterSimulation();
+    return;
+  }
+  const vQcm = document.getElementById('viewEleveQcm');
+  if (vQcm) vQcm.style.display = 'none';
   const btnAnt = document.getElementById('btnRendreCopieAnticipee');
   if (btnAnt) btnAnt.style.display = 'block';
   if (typeof retournerTableauBordEleve === "function") {
     retournerTableauBordEleve();
   } else {
-    document.getElementById('viewEleveDashboard').style.display = 'block';
+    const vDash = document.getElementById('viewEleveDashboard');
+    if (vDash) vDash.style.display = 'block';
   }
 }
 
@@ -997,7 +998,11 @@ function ouvrirCoursCompletParcours() {
 }
 function getEtapesLineairesSimuGrains() {
   const p = window.parcoursGrainsActif;
-  const etapes = [{ grainId: null, etape: "sommaire", qIdx: 0, libelle: "Sommaire du parcours" }];
+  const etapes = [];
+  if (p && p.introduction) {
+    etapes.push({ grainId: null, etape: "introduction", qIdx: 0, libelle: "Situation de départ" });
+  }
+  etapes.push({ grainId: null, etape: "sommaire", qIdx: 0, libelle: "Sommaire du parcours" });
   if (!p || !Array.isArray(p.grains)) return etapes;
 
   p.grains.forEach((g, gIdx) => {
