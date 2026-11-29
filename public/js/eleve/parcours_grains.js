@@ -122,7 +122,7 @@ function demarrerLecteurParcoursGrains(data) {
 }
 
 function rendreInterfaceParcoursGrains() {
-  const zoneQuiz = document.getElementById('singleQuestionContainer');
+  const zoneQuiz = document.getElementById('singleQuestionContainer') || document.getElementById('simuSingleQuestionContainer');
   if (!zoneQuiz || !window.parcoursGrainsActif) return;
 
   // Masquer les boutons standards de QCM linéaire pendant le mode grains
@@ -751,10 +751,10 @@ function validerQuestionDansGrain() {
     `;
   }
 
-  const btnVal = document.getElementById('btnValiderQuestionGrain');
-  const btnSuiv = document.getElementById('btnSuivanteQuestionGrain');
-  if (btnVal) btnVal.style.display = 'none';
-  if (btnSuiv) btnSuiv.style.display = 'flex';
+  const btnValGrain = document.getElementById('btnValiderQuestionGrain');
+  const btnSuivGrain = document.getElementById('btnSuivanteQuestionGrain');
+  if (btnValGrain) btnValGrain.style.display = 'none';
+  if (btnSuivGrain) btnSuivGrain.style.display = 'flex';
 }
 
 function passerQuestionSuivanteDansGrain() {
