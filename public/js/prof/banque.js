@@ -442,6 +442,7 @@ function normaliserParcoursJsonV2(rawObj, nomFichier) {
     titre,
     matiere_suggeree: String(rawObj.matiere_suggeree || "").trim(),
     niveau: String(rawObj.niveau || "").trim(),
+    introduction: rawObj.introduction || null,
     parametres,
     grains
   };
