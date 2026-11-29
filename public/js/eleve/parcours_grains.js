@@ -190,21 +190,95 @@ function rendreInterfaceParcoursGrains() {
 
     const analyse = intro.analyse_situation;
     if (!window.etatAnalyseIntro) window.etatAnalyseIntro = {};
+    if (typeof window.indexQuestionIntro !== "number") window.indexQuestionIntro = 0;
     let analyseHtml = '';
 
     if (analyse && Array.isArray(analyse.questions) && analyse.questions.length > 0) {
+      const totalEtapes = analyse.questions.length;
+      if (window.indexQuestionIntro < 0) window.indexQuestionIntro = 0;
+      if (window.indexQuestionIntro >= totalEtapes) window.indexQuestionIntro = totalEtapes - 1;
+
+      const qIdx = window.indexQuestionIntro;
+      const aq = analyse.questions[qIdx];
+      const repEtat = window.etatAnalyseIntro[qIdx] || {};
       const nbValidees = analyse.questions.filter((_, i) => window.etatAnalyseIntro[i] && window.etatAnalyseIntro[i].valide).length;
-      const toutAnalyseOk = nbValidees >= analyse.questions.length;
+      const pctProg = Math.round((nbValidees / totalEtapes) * 100);
+      const toutAnalyseOk = nbValidees >= totalEtapes;
+
+      let questionCouranteHtml = '';
+      if (aq.type === "matching" && Array.isArray(aq.subquestions)) {
+        const reponsesPossibles = [...new Set(aq.subquestions.map(s => s.answer))];
+        questionCouranteHtml = `
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+            <div style="font-weight:800; color:#0f172a; font-size:0.94rem; margin-bottom:10px;">Étape ${qIdx + 1} / ${totalEtapes} — ${aq.enonce}</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${aq.subquestions.map((sq, sIdx) => {
+                const valChoisie = (repEtat.selections && repEtat.selections[sIdx]) || "";
+                return `
+                  <div style="background:#f8fafc; padding:9px 11px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                      <span style="font-size:0.86rem; font-weight:600; color:#1e293b; flex:1; min-width:180px;">${sq.question}</span>
+                      <select id="intro_match_${qIdx}_${sIdx}" ${repEtat.valide ? 'disabled' : ''} style="padding:6px 10px; border-radius:6px; border:1px solid #94a3b8; font-size:0.84rem; max-width:100%;">
+                        <option value="">-- Choisir --</option>
+                        ${reponsesPossibles.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${valChoisie === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                      </select>
+                    </div>
+                    ${repEtat.valide ? `
+                      <div style="margin-top:6px; padding:5px 9px; background:#f0fdf4; border-left:3px solid #16a34a; border-radius:4px; font-size:0.82rem; color:#15803d; font-weight:700;">
+                        ✅ Réponse attendue : ${sq.answer}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const isMulti = aq.single === false;
+        const selList = Array.isArray(repEtat.choisis) ? repEtat.choisis : [];
+        questionCouranteHtml = `
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+            <div style="font-weight:800; color:#0f172a; font-size:0.94rem; margin-bottom:10px;">Étape ${qIdx + 1} / ${totalEtapes} — ${aq.enonce}</div>
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              ${(aq.answers || []).map((ans, aIdx) => {
+                const checked = selList.includes(aIdx);
+                const estBonne = ans.fraction > 0;
+                let bgOpt = '#f8fafc';
+                let borderOpt = '#cbd5e1';
+                let badgeJuste = '';
+                if (repEtat.valide && estBonne) {
+                  bgOpt = '#f0fdf4';
+                  borderOpt = '#16a34a';
+                  badgeJuste = '<span style="margin-left:auto; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:99px; font-size:0.74rem; font-weight:800; white-space:nowrap;">✅ Réponse juste</span>';
+                }
+                return `
+                  <label style="display:flex; align-items:center; gap:8px; padding:9px 11px; border-radius:8px; border:1.5px solid ${borderOpt}; background:${bgOpt}; cursor:${repEtat.valide ? 'default' : 'pointer'}; font-size:0.87rem; color:#1e293b;">
+                    <input type="${isMulti ? 'checkbox' : 'radio'}" name="intro_q_${qIdx}" value="${aIdx}" ${checked ? 'checked' : ''} ${repEtat.valide ? 'disabled' : ''}>
+                    <span style="flex:1;">${ans.text}</span>
+                    ${badgeJuste}
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
 
       analyseHtml = `
         <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:14px; margin-bottom:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <span style="background:#ede9fe; color:#5b21b6; padding:4px 11px; border-radius:99px; font-size:0.78rem; font-weight:800;">
               🔍 Analyse méthodologique (Compétence C2) • ${analyse.outil || 'Démarche PSE'}
             </span>
-            <span style="font-size:0.78rem; font-weight:700; color:#475569;">${nbValidees} / ${analyse.questions.length} étape(s) validée(s)</span>
+            <span style="font-size:0.78rem; font-weight:800; color:#475569;">Étape ${qIdx + 1} sur ${totalEtapes} (${pctProg} % validé)</span>
           </div>
-          ${analyse.consigne ? `<p style="margin:0 0 12px 0; font-size:0.86rem; color:#334155;">${analyse.consigne}</p>` : ''}
+
+          <div style="width:100%; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-bottom:12px;">
+            <div style="width:${Math.max(pctProg, Math.round(((qIdx + (repEtat.valide ? 1 : 0)) / totalEtapes) * 100))}%; height:100%; background:linear-gradient(90deg, #7c3aed, #16a34a); transition:width 0.3s ease;"></div>
+          </div>
+
+          ${analyse.consigne ? `<p style="margin:0 0 12px 0; font-size:0.85rem; color:#475569;">${analyse.consigne}</p>` : ''}
 
           ${(analyse.outil && analyse.outil.toLowerCase().includes('ishikawa')) ? `
             <div style="background:#ffffff; border:1px solid #ddd6fe; border-radius:10px; padding:10px; margin-bottom:12px; text-align:center;">
@@ -227,71 +301,28 @@ function rendreInterfaceParcoursGrains() {
             </div>
           ` : ''}
 
-          <div style="display:flex; flex-direction:column; gap:12px;">
-            ${analyse.questions.map((aq, qIdx) => {
-              const repEtat = window.etatAnalyseIntro[qIdx] || {};
-              if (aq.type === "matching" && Array.isArray(aq.subquestions)) {
-                const reponsesPossibles = [...new Set(aq.subquestions.map(s => s.answer))];
-                return `
-                  <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
-                    <div style="font-weight:800; color:#0f172a; font-size:0.9rem; margin-bottom:8px;">Étape ${qIdx + 1} — ${aq.enonce}</div>
-                    <div style="display:flex; flex-direction:column; gap:8px;">
-                      ${aq.subquestions.map((sq, sIdx) => {
-                        const valChoisie = (repEtat.selections && repEtat.selections[sIdx]) || "";
-                        const estJusteLigne = repEtat.valide && valChoisie === sq.answer;
-                        const bordure = repEtat.valide ? (estJusteLigne ? '#16a34a' : '#dc2626') : '#cbd5e1';
-                        return `
-                          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f8fafc; padding:8px 10px; border-radius:8px; border-left:3px solid ${bordure};">
-                            <span style="font-size:0.86rem; font-weight:600; color:#1e293b; flex:1; min-width:180px;">${sq.question}</span>
-                            <select id="intro_match_${qIdx}_${sIdx}" style="padding:6px 10px; border-radius:6px; border:1px solid #94a3b8; font-size:0.84rem; max-width:100%;">
-                              <option value="">-- Choisir --</option>
-                              ${reponsesPossibles.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${valChoisie === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-                            </select>
-                          </div>
-                        `;
-                      }).join('')}
-                    </div>
-                    <div style="margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                      <button type="button" class="btn" style="background:#2563eb; color:#ffffff; margin:0; padding:6px 13px; font-size:0.82rem;" onclick="validerQuestionIntro(${qIdx})">Valider cette étape</button>
-                      ${repEtat.valide ? `<span style="font-size:0.83rem; font-weight:700; color:${repEtat.ok ? '#15803d' : '#b45309'};">${repEtat.feedback}</span>` : ''}
-                    </div>
-                  </div>
-                `;
-              } else {
-                const isMulti = aq.single === false;
-                const selList = Array.isArray(repEtat.choisis) ? repEtat.choisis : [];
-                return `
-                  <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
-                    <div style="font-weight:800; color:#0f172a; font-size:0.9rem; margin-bottom:8px;">Étape ${qIdx + 1} — ${aq.enonce}</div>
-                    <div style="display:flex; flex-direction:column; gap:6px;">
-                      ${(aq.answers || []).map((ans, aIdx) => {
-                        const checked = selList.includes(aIdx);
-                        let bgOpt = '#f8fafc';
-                        let borderOpt = '#cbd5e1';
-                        if (repEtat.valide) {
-                          if (ans.fraction > 0) { bgOpt = '#f0fdf4'; borderOpt = '#16a34a'; }
-                          else if (checked) { bgOpt = '#fef2f2'; borderOpt = '#dc2626'; }
-                        }
-                        return `
-                          <label style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border-radius:8px; border:1px solid ${borderOpt}; background:${bgOpt}; cursor:pointer; font-size:0.86rem; color:#1e293b;">
-                            <input type="${isMulti ? 'checkbox' : 'radio'}" name="intro_q_${qIdx}" value="${aIdx}" ${checked ? 'checked' : ''} style="margin-top:3px;">
-                            <span>${ans.text}</span>
-                          </label>
-                        `;
-                      }).join('')}
-                    </div>
-                    <div style="margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                      <button type="button" class="btn" style="background:#2563eb; color:#ffffff; margin:0; padding:6px 13px; font-size:0.82rem;" onclick="validerQuestionIntro(${qIdx})">Valider cette étape</button>
-                      ${repEtat.valide ? `<span style="font-size:0.83rem; font-weight:700; color:${repEtat.ok ? '#15803d' : '#b45309'};">${repEtat.feedback}</span>` : ''}
-                    </div>
-                  </div>
-                `;
-              }
-            }).join('')}
+          ${questionCouranteHtml}
+
+          <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn" style="background:#e2e8f0; color:#334155; margin:0; padding:7px 12px; font-size:0.82rem; ${qIdx === 0 ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${qIdx === 0 ? 'disabled' : ''} onclick="naviguerQuestionIntro(-1)">
+              ← Étape précédente
+            </button>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${!repEtat.valide ? `
+                <button type="button" class="btn" style="background:#2563eb; color:#ffffff; margin:0; padding:8px 16px; font-size:0.86rem; font-weight:700;" onclick="validerQuestionIntro(${qIdx})">
+                  Valider ma réponse
+                </button>
+              ` : (qIdx < totalEtapes - 1 ? `
+                <button type="button" class="btn btn-success" style="margin:0; padding:8px 16px; font-size:0.86rem; font-weight:700;" onclick="naviguerQuestionIntro(1)">
+                  Étape suivante (${qIdx + 2}/${totalEtapes}) →
+                </button>
+              ` : '')}
+            </div>
           </div>
 
           ${toutAnalyseOk && analyse.synthese_problematique ? `
-            <div style="margin-top:12px; background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; border-radius:8px; color:#14532d; font-size:0.88rem;">
+            <div style="margin-top:14px; background:#f0fdf4; border-left:4px solid #16a34a; padding:11px 14px; border-radius:8px; color:#14532d; font-size:0.89rem;">
               <strong>✅ Problématique retenue pour le parcours :</strong><br>${analyse.synthese_problematique}
             </div>
           ` : ''}
@@ -1162,7 +1193,16 @@ function naviguerSimuGrains(delta) {
   rendreInterfaceParcoursGrains();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-function ouvrirIntroductionParcours() { window.grainCourantId = null; window.etapeGrainCourante = 'introduction'; rendreInterfaceParcoursGrains(); }
+function ouvrirIntroductionParcours() { window.indexQuestionIntro = 0; window.grainCourantId = null; window.etapeGrainCourante = 'introduction'; rendreInterfaceParcoursGrains(); }
+
+function naviguerQuestionIntro(delta) {
+  const p = window.parcoursGrainsActif;
+  const qs = p && p.introduction && p.introduction.analyse_situation && p.introduction.analyse_situation.questions;
+  if (!Array.isArray(qs)) return;
+  if (typeof window.indexQuestionIntro !== "number") window.indexQuestionIntro = 0;
+  window.indexQuestionIntro = Math.max(0, Math.min(qs.length - 1, window.indexQuestionIntro + delta));
+  rendreInterfaceParcoursGrains();
+}
 
 function validerQuestionIntro(qIdx) {
   const p = window.parcoursGrainsActif;
@@ -1180,13 +1220,9 @@ function validerQuestionIntro(qIdx) {
       alert("Complète toutes les lignes avant de valider.");
       return;
     }
-    const bonnes = aq.subquestions.filter((sq, sIdx) => selections[sIdx] === sq.answer).length;
-    const ok = bonnes === aq.subquestions.length;
     window.etatAnalyseIntro[qIdx] = {
       valide: true,
-      ok,
-      selections,
-      feedback: ok ? "✅ Analyse exacte !" : `💡 ${bonnes}/${aq.subquestions.length} exact(s). Les lignes en vert sont justes, corrige celles en rouge.`
+      selections
     };
   } else {
     const inputs = Array.from(document.querySelectorAll(`input[name="intro_q_${qIdx}"]:checked`));
@@ -1195,13 +1231,9 @@ function validerQuestionIntro(qIdx) {
       return;
     }
     const choisis = inputs.map(el => Number(el.value));
-    const bonnesIdx = (aq.answers || []).map((a, i) => a.fraction > 0 ? i : -1).filter(i => i >= 0);
-    const ok = choisis.length === bonnesIdx.length && bonnesIdx.every(i => choisis.includes(i));
     window.etatAnalyseIntro[qIdx] = {
       valide: true,
-      ok,
-      choisis,
-      feedback: ok ? (aq.feedback_ok || "✅ Exact !") : (aq.feedback_erreur || "💡 Observe les propositions encadrées en vert pour corriger.")
+      choisis
     };
   }
   rendreInterfaceParcoursGrains();
