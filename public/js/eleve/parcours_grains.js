@@ -26,7 +26,7 @@ function chargerProgressionGrainsLocale(codeSession) {
 function sauvegarderProgressionGrainsLocale() {
   if (!window.parcoursGrainsActif) return;
   try {
-    localStorage.setItem(getCleStorageGrains(currentCode || "simu"), JSON.stringify(window.etatProgressionGrains));
+    localStorage.setItem(getCleStorageGrains((typeof currentCode !== "undefined" && currentCode) ? currentCode : "simu"), JSON.stringify(window.etatProgressionGrains));
   } catch (e) {}
 }
 
@@ -88,7 +88,7 @@ function calculerNotesParcoursGrains() {
 
 function demarrerLecteurParcoursGrains(data) {
   window.parcoursGrainsActif = data.parcours;
-  window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || currentCode || "simu");
+  window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu");
   window.grainCourantId = null;
   window.etapeGrainCourante = "sommaire";
 
@@ -842,8 +842,8 @@ function sauvegarderCopieGrainsSilencieuse(statutForce) {
         body: JSON.stringify({
           nom: nomEleve,
           prenom: codeEleve ? ("[Code: " + codeEleve + "]") : "",
-          session_code: currentCode || "",
-          seance_id: currentSeanceId || null,
+          session_code: (typeof currentCode !== "undefined" ? currentCode : "") || "",
+          seance_id: (typeof currentSeanceId !== "undefined" ? currentSeanceId : null) || null,
           nb_sorties: typeof compteurSortiesEleve !== "undefined" ? compteurSortiesEleve : 0,
           duree_sorties: typeof dureeCumuleeSortiesSec !== "undefined" ? dureeCumuleeSortiesSec : 0,
           note: bilan.noteGlobale20,
@@ -883,8 +883,8 @@ async function enregistrerEtTerminerSessionGrains() {
       body: JSON.stringify({
         nom: nomEleve,
         prenom: codeEleve ? ("[Code: " + codeEleve + "]") : "",
-        session_code: currentCode || "",
-        seance_id: currentSeanceId || null,
+        session_code: (typeof currentCode !== "undefined" ? currentCode : "") || "",
+        seance_id: (typeof currentSeanceId !== "undefined" ? currentSeanceId : null) || null,
         nb_sorties: typeof compteurSortiesEleve !== "undefined" ? compteurSortiesEleve : 0,
         duree_sorties: typeof dureeCumuleeSortiesSec !== "undefined" ? dureeCumuleeSortiesSec : 0,
         note: bilan.noteGlobale20,
@@ -936,6 +936,12 @@ function ouvrirCoursCompletParcours() {
       matiere: p.matiere_suggeree || "Document ressource",
       mode: "fiche"
     });
+  } else {
+    const w = window.open("", "_blank");
+    if (w) {
+      w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${p.titre || "Cours complet"}</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;line-height:1.6;color:#1e293b;}</style></head><body><h1>${p.titre || "Cours complet"}</h1>${htmlGlobal}</body></html>`);
+      w.document.close();
+    }
   }
 }
 function getEtapesLineairesSimuGrains() {
