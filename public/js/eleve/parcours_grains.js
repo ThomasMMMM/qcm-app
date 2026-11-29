@@ -162,6 +162,7 @@ function rendreInterfaceParcoursGrains() {
           <button type="button" class="btn" style="background:#0284c7; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="ouvrirCoursCompletParcours()">
             📖 Cours complet
           </button>
+          ${p.introduction ? '<button type="button" class="btn" style="background:#f59e0b; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="window.grainCourantId=null; window.etapeGrainCourante=''introduction''; rendreInterfaceParcoursGrains();">🎯 Départ</button>' : ''}
           <button type="button" class="btn btn-success" style="margin:0; padding:6px 12px; font-size:0.8rem; ${pos.index >= pos.total - 1 ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${pos.index >= pos.total - 1 ? 'disabled' : ''} onclick="naviguerSimuGrains(1)">
             Suivant ➡️
           </button>
@@ -177,6 +178,45 @@ function rendreInterfaceParcoursGrains() {
   if (barFill) barFill.style.width = (bilan.grainsActifsCount > 0 ? Math.round((bilan.grainsCompletesCount / bilan.grainsActifsCount) * 100) : 0) + '%';
   if (progEl) {
     progEl.innerHTML = `Séquence : <strong>${bilan.grainsCompletesCount} / ${bilan.grainsActifsCount}</strong> grain(s) ouvert(s) terminé(s) • Note actuelle : <strong>${bilan.noteGlobale20.toFixed(1)} / 20</strong>`;
+  }
+
+  // ==================== VUE 0 : SITUATION DÉCLENCHANTE (INTRODUCTION) ====================
+  if (window.etapeGrainCourante === "introduction" && p.introduction) {
+    const intro = p.introduction;
+    const objHtml = Array.isArray(intro.objectifs) && intro.objectifs.length > 0
+      ? `<ul style="margin:8px 0 0 0; padding-left:20px; color:#1e293b;">${intro.objectifs.map(o => `<li style="margin-bottom:6px;">${o}</li>`).join('')}</ul>`
+      : '';
+    zoneQuiz.innerHTML = barreSimuProfHtml + `
+      <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:14px; padding:18px; box-shadow:0 4px 14px rgba(15,23,42,0.05);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span style="background:#e0f2fe; color:#0369a1; padding:4px 11px; border-radius:99px; font-size:0.78rem; font-weight:800;">
+            🎯 Pourquoi ce parcours ? — Situation de départ
+          </span>
+          ${intro.duree_estimee ? `<span style="background:#f1f5f9; color:#475569; padding:4px 10px; border-radius:99px; font-size:0.76rem; font-weight:700;">⏱️ ${intro.duree_estimee}</span>` : ''}
+        </div>
+        <h2 style="margin:0 0 12px 0; font-size:1.18rem; color:#0f172a;">${p.titre}</h2>
+
+        <div style="background:#fffbeb; border-left:4px solid #f59e0b; padding:12px 14px; border-radius:8px; margin-bottom:14px; color:#78350f; line-height:1.6;">
+          <div style="font-weight:800; margin-bottom:4px; color:#92400e;">📌 La situation problème à résoudre :</div>
+          <div>${intro.situation_declenchante || ''}</div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
+          <div style="font-weight:800; color:#0f172a; font-size:0.92rem;">🧭 Ce que tu vas apprendre pour proposer des solutions :</div>
+          ${objHtml}
+        </div>
+
+        ${intro.enjeu_examen ? `
+        <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:0.88rem; color:#14532d;">
+          <strong>🎓 Objectif Bac Pro PSE :</strong> ${intro.enjeu_examen}
+        </div>` : ''}
+
+        <button type="button" class="btn btn-success" style="width:100%; justify-content:center; padding:12px 16px; font-size:0.96rem; font-weight:800;" onclick="window.etapeGrainCourante='sommaire'; rendreInterfaceParcoursGrains();">
+          J'ai compris le défi — Voir les étapes du parcours →
+        </button>
+      </div>
+    `;
+    return;
   }
 
   // ==================== VUE 1 : SOMMAIRE DES GRAINS ====================
