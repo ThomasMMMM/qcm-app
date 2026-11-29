@@ -236,14 +236,14 @@ function rendreInterfaceParcoursGrains() {
                   <div style="background:#f8fafc; padding:9px 11px; border-radius:8px; border:1px solid #e2e8f0;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                       <span style="font-size:0.86rem; font-weight:600; color:#1e293b; flex:1; min-width:180px;">${sq.question}</span>
-                      <select id="intro_match_${qIdx}_${sIdx}" ${repEtat.valide ? 'disabled' : ''} style="padding:6px 10px; border-radius:6px; border:1px solid #94a3b8; font-size:0.84rem; max-width:100%;">
+                      <select id="intro_match_${qIdx}_${sIdx}" ${repEtat.valide ? 'disabled' : ''} style="padding:6px 10px; border-radius:6px; border:1.5px solid ${repEtat.valide && valChoisie === sq.answer ? '#16a34a' : '#94a3b8'}; background:${repEtat.valide && valChoisie === sq.answer ? '#f0fdf4' : '#ffffff'}; color:${repEtat.valide && valChoisie === sq.answer ? '#15803d' : '#0f172a'}; font-weight:${repEtat.valide && valChoisie === sq.answer ? '700' : '400'}; font-size:0.84rem; max-width:100%;">
                         <option value="">-- Choisir --</option>
                         ${reponsesMelangees.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${valChoisie === opt ? 'selected' : ''}>${opt}</option>`).join('')}
                       </select>
                     </div>
-                    ${repEtat.valide ? `
-                      <div style="margin-top:6px; padding:5px 9px; background:#f0fdf4; border-left:3px solid #16a34a; border-radius:4px; font-size:0.82rem; color:#15803d; font-weight:700;">
-                        ✅ Réponse attendue : ${sq.answer}
+                    ${repEtat.valide && valChoisie !== sq.answer ? `
+                      <div style="margin-top:6px; padding:5px 9px; background:#eff6ff; border-left:3px solid #2563eb; border-radius:4px; font-size:0.82rem; color:#1e40af; font-weight:700;">
+                        💡 Réponse attendue : ${sq.answer}
                       </div>
                     ` : ''}
                   </div>
