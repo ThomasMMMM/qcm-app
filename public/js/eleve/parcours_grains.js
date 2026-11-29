@@ -99,7 +99,7 @@ function demarrerLecteurParcoursGrains(data) {
     const vSimuProf = document.getElementById('viewSimulateurProf');
     if (vProfDash) vProfDash.style.display = 'none';
     if (vSimuFin)  vSimuFin.style.display = 'none';
-    if (vSimuProf) vSimuProf.style.display = 'block';
+    if (vSimuProf) vSimuProf.style.display = 'block'; const pTxt = document.getElementById('simuProgressionText'); if (pTxt && pTxt.parentElement) pTxt.parentElement.style.display = 'none'; const bSuivS = document.getElementById('btnQuestionSuivanteSimu'); if (bSuivS) bSuivS.style.display = 'none';
     if (typeof appliquerEtatModeFocusProf === "function") appliquerEtatModeFocusProf();
   } else {
     const vElDash = document.getElementById('viewEleveDashboard');
@@ -126,7 +126,7 @@ function rendreInterfaceParcoursGrains() {
   if (!zoneQuiz || !window.parcoursGrainsActif) return;
 
   // Masquer les boutons standards de QCM linéaire pendant le mode grains
-  const btnVal = document.getElementById('btnValiderQuestion');
+  const btnVal = document.getElementById('btnValiderQuestion') || document.getElementById('btnValiderQuestionSimu');
   const btnSuiv = document.getElementById('btnQuestionSuivante');
   const fbCont = document.getElementById('feedbackContainer');
   if (btnVal) btnVal.style.display = 'none';

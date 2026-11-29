@@ -112,6 +112,7 @@ async function lancerSimulationSeance(seanceId) {
 }
 
 function demarrerSimulation(questions, titre, docHtml = null) {
+  window.parcoursGrainsActif = null; const bVal = document.getElementById("btnValiderQuestionSimu"); if (bVal) bVal.style.display = "inline-flex"; const pTxt = document.getElementById("simuProgressionText"); if (pTxt && pTxt.parentElement) pTxt.parentElement.style.display = "flex";
   currentDocumentHtml = docHtml;
   const boxDoc = document.getElementById('btnOuvrirDocBox');
   if (boxDoc) boxDoc.style.display = currentDocumentHtml ? 'block' : 'none';
@@ -131,7 +132,7 @@ function demarrerSimulation(questions, titre, docHtml = null) {
 }
 
 function quitterSimulation() {
-  window.parcoursGrainsActif = null; const bVal = document.getElementById("btnValiderQuestion"); if (bVal) bVal.style.display = "inline-flex";
+  window.parcoursGrainsActif = null; const bVal = document.getElementById("btnValiderQuestionSimu") || document.getElementById("btnValiderQuestion"); if (bVal) bVal.style.display = "inline-flex"; const pTxt = document.getElementById("simuProgressionText"); if (pTxt && pTxt.parentElement) pTxt.parentElement.style.display = "flex";
   isModeSimulation = false;
   const vSimu = document.getElementById('viewSimulateurProf');
   const vFin = document.getElementById('viewSimulateurFin');
