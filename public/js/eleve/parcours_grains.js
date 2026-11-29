@@ -162,7 +162,7 @@ function rendreInterfaceParcoursGrains() {
           <button type="button" class="btn" style="background:#0284c7; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="ouvrirCoursCompletParcours()">
             📖 Cours complet
           </button>
-          ${p.introduction ? '<button type="button" class="btn" style="background:#f59e0b; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="window.grainCourantId=null; window.etapeGrainCourante=''introduction''; rendreInterfaceParcoursGrains();">🎯 Départ</button>' : ''}
+          ${p.introduction ? '<button type="button" class="btn" style="background:#f59e0b; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="ouvrirIntroductionParcours()">🎯 Départ</button>' : ''}
           <button type="button" class="btn btn-success" style="margin:0; padding:6px 12px; font-size:0.8rem; ${pos.index >= pos.total - 1 ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${pos.index >= pos.total - 1 ? 'disabled' : ''} onclick="naviguerSimuGrains(1)">
             Suivant ➡️
           </button>
@@ -1041,3 +1041,4 @@ function naviguerSimuGrains(delta) {
   rendreInterfaceParcoursGrains();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+function ouvrirIntroductionParcours() { window.grainCourantId = null; window.etapeGrainCourante = 'introduction'; rendreInterfaceParcoursGrains(); }
