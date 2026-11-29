@@ -90,8 +90,12 @@ function demarrerLecteurParcoursGrains(data) {
   window.parcoursGrainsActif = data.parcours;
   window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu");
   window.grainCourantId = null;
+  const estSimuInit = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
+  if (estSimuInit) {
+    window.etatProgressionGrains = {};
+  }
   const aDejaProgression = Object.keys(window.etatProgressionGrains || {}).length > 0;
-  window.etapeGrainCourante = (data.parcours && data.parcours.introduction && !aDejaProgression) ? "introduction" : "sommaire";
+  window.etapeGrainCourante = (data.parcours && data.parcours.introduction && (!aDejaProgression || estSimuInit)) ? "introduction" : "sommaire";
 
   const estSimu = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
   if (estSimu) {
@@ -244,7 +248,7 @@ function rendreInterfaceParcoursGrains() {
           return `
             <div style="margin-top:14px; background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div>
-                <div style="font-weight:800; color:#15803d; font-size:0.9rem;">🎉 Parcours terminé ! Le document ressource global est débloqué.</div>
+                <div style="font-weight:800; color:#15803d; font-size:0.9rem;">🎉 Parcours terminé ! Tu as complété toutes les étapes.</div>
                 <div style="font-size:0.78rem; color:#166534;">Vous pouvez maintenant consulter et réviser l'intégralité du cours.</div>
               </div>
               <button type="button" class="btn" style="background:#0284c7; margin:0; padding:8px 14px; font-size:0.84rem;" onclick="ouvrirCoursCompletParcours()">
@@ -529,8 +533,12 @@ function consulterCapsuleSeule(grainId) {
 
 function retourSommaireGrains() {
   window.grainCourantId = null;
+  const estSimuInit = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
+  if (estSimuInit) {
+    window.etatProgressionGrains = {};
+  }
   const aDejaProgression = Object.keys(window.etatProgressionGrains || {}).length > 0;
-  window.etapeGrainCourante = (data.parcours && data.parcours.introduction && !aDejaProgression) ? "introduction" : "sommaire";
+  window.etapeGrainCourante = (data.parcours && data.parcours.introduction && (!aDejaProgression || estSimuInit)) ? "introduction" : "sommaire";
   rendreInterfaceParcoursGrains();
 }
 
