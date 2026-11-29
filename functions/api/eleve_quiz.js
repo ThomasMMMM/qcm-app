@@ -103,6 +103,9 @@ function preparerParcoursGrains(rawObj, configGrainsJson, estPap = false) {
     version: 2,
     type: "parcours_grains",
     titre: rawObj.titre || "",
+    matiere_suggeree: rawObj.matiere_suggeree || "",
+    niveau: rawObj.niveau || "",
+    introduction: rawObj.introduction || null,
     parametres: rawObj.parametres || {},
     grains: grainsPrepares
   };
