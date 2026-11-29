@@ -103,7 +103,7 @@ function calculerNotesParcoursGrains() {
 }
 
 function demarrerLecteurParcoursGrains(data) {
-  window.parcoursGrainsActif = data.parcours;
+  window.parcoursGrainsActif = data.parcours; window.etatAnalyseIntro = {}; window.indexQuestionIntro = 0; window.revoirAnalyseIntro = false;
   window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu");
   window.grainCourantId = null;
   const estSimuInit = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));

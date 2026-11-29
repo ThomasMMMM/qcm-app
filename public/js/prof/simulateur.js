@@ -82,7 +82,7 @@ function preparerQuestionClozeSimu(q) {
 
 async function lancerSimulationBanque(qcmId) {
   try {
-    const resDetail = await fetch(`/api/eleve_quiz?simulateur_qcm_id=${qcmId}`);
+    const resDetail = await fetch(`/api/eleve_quiz?simulateur_qcm_id=${qcmId}&_t=${Date.now()}`, { cache: "no-store" });
     const data = await resDetail.json();
     if (data && data.parcours) { isModeSimulation = true; currentDocumentHtml = data.document_html || null; demarrerLecteurParcoursGrains(data); return; } if (!resDetail.ok || !data.questions) {
       alert("Erreur simulateur : " + (data.error || "Questions introuvables"));
@@ -98,7 +98,7 @@ async function lancerSimulationSeance(seanceId) {
   try {
     const seance = listeSeancesMemoire.find(s => s.id === seanceId);
     if (!seance) return;
-    const res = await fetch(`/api/eleve_quiz?simulateur_seance_id=${seanceId}`);
+    const res = await fetch(`/api/eleve_quiz?simulateur_seance_id=${seanceId}&_t=${Date.now()}`, { cache: "no-store" });
     const data = await res.json();
     if (res.ok && data && data.parcours) { isModeSimulation = true; currentDocumentHtml = data.document_html || null; demarrerLecteurParcoursGrains(data); return; }
     if (!res.ok || !data.questions) {

@@ -149,7 +149,7 @@ export async function onRequestGet(context) {
         document_html: qcm.document_html || qcm.fiche_html || null,
         parcours: parcoursSimu,
         questions: parcoursSimu ? parcoursSimu.grains.flatMap(g => g.questions) : preparerQuestions(brute, false)
-      }), { headers: { "Content-Type": "application/json" } });
+      }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache, must-revalidate" } });
     }
 
     // 2. Simulation Séance
@@ -186,7 +186,7 @@ export async function onRequestGet(context) {
         fiche_liee_titre: seance.fiche_liee_titre || null,
         parcours: parcoursSimuSeance,
         questions: parcoursSimuSeance ? parcoursSimuSeance.grains.flatMap(g => g.questions) : preparerQuestions(brute, false)
-      }), { headers: { "Content-Type": "application/json" } });
+      }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache, must-revalidate" } });
     }
 
     // 3. Passation Élève
@@ -267,7 +267,7 @@ export async function onRequestGet(context) {
       competence_code: seance.competence_code || null,
       parcours: parcoursEleve,
       questions: parcoursEleve ? parcoursEleve.grains.flatMap(g => g.questions) : preparerQuestions(questionsBrutes, estPap)
-    }), { headers: { "Content-Type": "application/json" } });
+    }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache, must-revalidate" } });
 
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
