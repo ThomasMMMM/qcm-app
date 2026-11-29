@@ -201,26 +201,32 @@ function rendreInterfaceParcoursGrains() {
   if (window.etapeGrainCourante === "introduction" && p.introduction) {
     const intro = p.introduction;
     const objHtml = Array.isArray(intro.objectifs) && intro.objectifs.length > 0
-      ? `<ul style="margin:8px 0 0 0; padding-left:20px; color:#1e293b;">${intro.objectifs.map(o => `<li style="margin-bottom:6px;">${o}</li>`).join('')}</ul>`
+      ? `<ul style="margin:6px 0 0 0; padding-left:18px; color:#1e293b;">${intro.objectifs.map(o => `<li style="margin-bottom:6px;">${o}</li>`).join('')}</ul>`
       : '';
 
     const analyse = intro.analyse_situation;
     if (!window.etatAnalyseIntro) window.etatAnalyseIntro = {};
     if (typeof window.indexQuestionIntro !== "number") window.indexQuestionIntro = 0;
-    let analyseHtml = '';
-    let analyseTerminee = !(analyse && Array.isArray(analyse.questions) && analyse.questions.length > 0);
+    if (typeof window.revoirAnalyseIntro !== "boolean") window.revoirAnalyseIntro = false;
 
-    if (!analyseTerminee) {
-      const totalEtapes = analyse.questions.length;
+    const aDesQuestions = analyse && Array.isArray(analyse.questions) && analyse.questions.length > 0;
+    const totalEtapes = aDesQuestions ? analyse.questions.length : 0;
+    const nbValidees = aDesQuestions
+      ? analyse.questions.filter((_, i) => window.etatAnalyseIntro[i] && window.etatAnalyseIntro[i].valide).length
+      : 0;
+    const analyseTerminee = !aDesQuestions || nbValidees >= totalEtapes;
+
+    let analyseHtml = '';
+
+    // Tant que l'analyse n'est pas terminée (ou si l'élève demande à revoir les étapes), on affiche l'étape en cours
+    if (aDesQuestions && (!analyseTerminee || window.revoirAnalyseIntro)) {
       if (window.indexQuestionIntro < 0) window.indexQuestionIntro = 0;
       if (window.indexQuestionIntro >= totalEtapes) window.indexQuestionIntro = totalEtapes - 1;
 
       const qIdx = window.indexQuestionIntro;
       const aq = analyse.questions[qIdx];
       const repEtat = window.etatAnalyseIntro[qIdx] || {};
-      const nbValidees = analyse.questions.filter((_, i) => window.etatAnalyseIntro[i] && window.etatAnalyseIntro[i].valide).length;
       const pctProg = Math.round((nbValidees / totalEtapes) * 100);
-      analyseTerminee = nbValidees >= totalEtapes;
 
       let questionCouranteHtml = '';
       if (aq.type === "matching" && Array.isArray(aq.subquestions)) {
@@ -232,16 +238,17 @@ function rendreInterfaceParcoursGrains() {
             <div style="display:flex; flex-direction:column; gap:8px;">
               ${aq.subquestions.map((sq, sIdx) => {
                 const valChoisie = (repEtat.selections && repEtat.selections[sIdx]) || "";
+                const estJusteLigne = repEtat.valide && valChoisie === sq.answer;
                 return `
                   <div style="background:#f8fafc; padding:9px 11px; border-radius:8px; border:1px solid #e2e8f0;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                       <span style="font-size:0.86rem; font-weight:600; color:#1e293b; flex:1; min-width:180px;">${sq.question}</span>
-                      <select id="intro_match_${qIdx}_${sIdx}" ${repEtat.valide ? 'disabled' : ''} style="padding:6px 10px; border-radius:6px; border:1.5px solid ${repEtat.valide && valChoisie === sq.answer ? '#16a34a' : '#94a3b8'}; background:${repEtat.valide && valChoisie === sq.answer ? '#f0fdf4' : '#ffffff'}; color:${repEtat.valide && valChoisie === sq.answer ? '#15803d' : '#0f172a'}; font-weight:${repEtat.valide && valChoisie === sq.answer ? '700' : '400'}; font-size:0.84rem; max-width:100%;">
+                      <select id="intro_match_${qIdx}_${sIdx}" ${repEtat.valide ? 'disabled' : ''} style="padding:6px 10px; border-radius:6px; border:1.5px solid ${estJusteLigne ? '#16a34a' : '#94a3b8'}; background:${estJusteLigne ? '#f0fdf4' : '#ffffff'}; color:${estJusteLigne ? '#15803d' : '#0f172a'}; font-weight:${estJusteLigne ? '700' : '400'}; font-size:0.84rem; max-width:100%;">
                         <option value="">-- Choisir --</option>
                         ${reponsesMelangees.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${valChoisie === opt ? 'selected' : ''}>${opt}</option>`).join('')}
                       </select>
                     </div>
-                    ${repEtat.valide && valChoisie !== sq.answer ? `
+                    ${repEtat.valide && !estJusteLigne ? `
                       <div style="margin-top:6px; padding:5px 9px; background:#eff6ff; border-left:3px solid #2563eb; border-radius:4px; font-size:0.82rem; color:#1e40af; font-weight:700;">
                         💡 Réponse attendue : ${sq.answer}
                       </div>
@@ -301,27 +308,6 @@ function rendreInterfaceParcoursGrains() {
 
           ${analyse.consigne ? `<p style="margin:0 0 12px 0; font-size:0.85rem; color:#475569;">${analyse.consigne}</p>` : ''}
 
-          ${(analyse.outil && analyse.outil.toLowerCase().includes('ishikawa')) ? `
-            <div style="background:#ffffff; border:1px solid #ddd6fe; border-radius:10px; padding:10px; margin-bottom:12px; text-align:center;">
-              <div style="font-size:0.78rem; font-weight:800; color:#5b21b6; margin-bottom:4px;">🐟 Structure du diagramme d'Ishikawa (Déterminants → Effet)</div>
-              <svg viewBox="0 0 420 105" style="max-width:100%; height:auto;">
-                <line x1="25" y1="52" x2="295" y2="52" stroke="#7c3aed" stroke-width="3"/>
-                <polygon points="293,46 305,52 293,58" fill="#7c3aed"/>
-                <line x1="75" y1="16" x2="115" y2="52" stroke="#8b5cf6" stroke-width="2"/>
-                <line x1="165" y1="16" x2="205" y2="52" stroke="#8b5cf6" stroke-width="2"/>
-                <line x1="95" y1="88" x2="135" y2="52" stroke="#8b5cf6" stroke-width="2"/>
-                <line x1="185" y1="88" x2="225" y2="52" stroke="#8b5cf6" stroke-width="2"/>
-                <rect x="25" y="4" width="95" height="16" rx="4" fill="#ede9fe"/><text x="72" y="15" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5b21b6">Famille 1</text>
-                <rect x="130" y="4" width="95" height="16" rx="4" fill="#ede9fe"/><text x="177" y="15" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5b21b6">Famille 2</text>
-                <rect x="45" y="85" width="95" height="16" rx="4" fill="#ede9fe"/><text x="92" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5b21b6">Famille 3</text>
-                <rect x="150" y="85" width="95" height="16" rx="4" fill="#ede9fe"/><text x="197" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5b21b6">Famille 4</text>
-                <rect x="307" y="28" width="102" height="48" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
-                <text x="358" y="49" text-anchor="middle" font-size="9.5" font-weight="800" fill="#991b1b">EFFET</text>
-                <text x="358" y="63" text-anchor="middle" font-size="8.5" fill="#7f1d1d">(Problème constaté)</text>
-              </svg>
-            </div>
-          ` : ''}
-
           ${questionCouranteHtml}
 
           <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -338,29 +324,46 @@ function rendreInterfaceParcoursGrains() {
                 <button type="button" class="btn btn-success" style="margin:0; padding:8px 16px; font-size:0.86rem; font-weight:700;" onclick="naviguerQuestionIntro(1)">
                   Étape suivante (${qIdx + 2}/${totalEtapes}) →
                 </button>
-              ` : '')}
+              ` : `
+                <button type="button" class="btn btn-success" style="margin:0; padding:8px 16px; font-size:0.86rem; font-weight:700;" onclick="window.revoirAnalyseIntro=false; rendreInterfaceParcoursGrains();">
+                  Terminer l'analyse et voir la synthèse ✓
+                </button>
+              `)}
             </div>
           </div>
-
-          ${analyseTerminee && analyse.synthese_problematique ? `
-            <div style="margin-top:14px; background:#f0fdf4; border-left:4px solid #16a34a; padding:11px 14px; border-radius:8px; color:#14532d; font-size:0.89rem;">
-              <strong>✅ Problématique retenue pour le parcours :</strong><br>${analyse.synthese_problematique}
-            </div>
-          ` : ''}
         </div>
       `;
     }
 
-    const panneauxFinAnalyseHtml = analyseTerminee ? `
-      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
-        <div style="font-weight:800; color:#0f172a; font-size:0.92rem;">🧭 Ce que tu vas apprendre pour résoudre ce problème :</div>
-        ${objHtml}
+    // Une fois l'analyse terminée, la dernière étape disparaît et les 3 panneaux apparaissent au même niveau
+    const panneauxFinAnalyseHtml = (analyseTerminee && !window.revoirAnalyseIntro) ? `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <span style="background:#dcfce7; color:#15803d; padding:4px 11px; border-radius:99px; font-size:0.78rem; font-weight:800;">
+          ✅ Analyse de la situation terminée
+        </span>
+        ${aDesQuestions ? `<button type="button" class="btn" style="background:#e2e8f0; color:#334155; padding:4px 10px; font-size:0.76rem; font-weight:700; margin:0;" onclick="window.revoirAnalyseIntro=true; window.indexQuestionIntro=0; rendreInterfaceParcoursGrains();">Revoir les étapes</button>` : ''}
       </div>
 
-      ${intro.enjeu_examen ? `
-      <div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:0.88rem; color:#14532d;">
-        <strong>🎓 Objectif Bac Pro PSE :</strong> ${intro.enjeu_examen}
-      </div>` : ''}
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; align-items:stretch; margin-bottom:16px;">
+        ${aDesQuestions && analyse.synthese_problematique ? `
+          <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-top:4px solid #2563eb; padding:12px 14px; border-radius:10px; color:#1e3a8a; display:flex; flex-direction:column;">
+            <div style="font-weight:800; color:#1d4ed8; font-size:0.88rem; margin-bottom:6px;">💡 Problématique du parcours :</div>
+            <div style="font-size:0.87rem; font-weight:700; line-height:1.5; color:#0f172a;">« ${analyse.synthese_problematique} »</div>
+          </div>
+        ` : ''}
+
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-top:4px solid #475569; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column;">
+          <div style="font-weight:800; color:#0f172a; font-size:0.88rem; margin-bottom:4px;">🧭 Ce que tu vas apprendre pour résoudre ce problème :</div>
+          <div style="font-size:0.84rem; line-height:1.45;">${objHtml}</div>
+        </div>
+
+        ${intro.enjeu_examen ? `
+          <div style="background:#f0fdf4; border:1.5px solid #86efac; border-top:4px solid #16a34a; padding:12px 14px; border-radius:10px; color:#14532d; display:flex; flex-direction:column;">
+            <div style="font-weight:800; color:#15803d; font-size:0.88rem; margin-bottom:6px;">🎓 Objectif Bac Pro PSE :</div>
+            <div style="font-size:0.84rem; line-height:1.45;">${intro.enjeu_examen}</div>
+          </div>
+        ` : ''}
+      </div>
     ` : '';
 
     zoneQuiz.innerHTML = barreSimuProfHtml + `
