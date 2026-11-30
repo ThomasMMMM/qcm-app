@@ -8,7 +8,7 @@
     "mode_defaut": "apprentissage",
     "seuil_reussite_grain": 70,
     "autoriser_second_essai": true,
-    "coeff_second_essai": 1.0,
+    "coeff_second_essai": 1,
     "notation_par_grain": true,
     "noter_uniquement_grains_actifs": true,
     "notation_sur": 20
@@ -348,7 +348,7 @@
         "correct": 0,
         "explication": "La transpiration évacue la chaleur produite par le travail musculaire et stabilise la température interne."
       },
-      "capsule_html": "<h3>4. Les modifications physiologiques lors d'un travail musculaire</h3><p>Lors du travail musculaire, l'<strong>augmentation de la fréquence cardiaque</strong> (battements du cœur par minute) et de la <strong>fréquence respiratoire</strong> (cycles respiratoires par minute) permet aux muscles de <strong>satisfaire leurs besoins accrus en glucose et en dioxygène</strong>.</p><p>Par ailleurs, la <strong>transpiration est plus importante</strong> afin d'<strong>éviter une augmentation de la température interne</strong> du corps.</p>",
+      "capsule_html": "<h3>4. Les modifications physiologiques lors d'un travail musculaire</h3><p>Lors du travail musculaire, l'<strong>augmentation de la fréquence cardiaque</strong> (battements du cœur par minute) et de la <strong>fréquence respiratoire</strong> (cycles respiratoires par minute) permet aux muscles de <strong>satisfaire leurs besoins accrus en glucose et en dioxygène</strong>.</p><p>Par ailleurs, la <strong>transpiration est plus importante</strong> afin d'<strong>éviter une augmentation de la température interne</strong> du corps.</p>\n<div style=\"background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; margin:10px 0;\">\n  <div style=\"font-weight:800; color:#0f172a; font-size:0.86rem; margin-bottom:6px; text-align:center;\">\n    🧬 Schéma bilan : Du message nerveux aux besoins énergétiques du muscle en activité\n  </div>\n  <svg viewBox=\"0 0 760 215\" style=\"width:100%; height:auto; display:block;\" xmlns=\"http://www.w3.org/2000/svg\">\n    <rect x=\"4\" y=\"4\" width=\"752\" height=\"207\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <!-- Etape 1 : Cerveau & Nerf moteur -->\n    <rect x=\"20\" y=\"25\" width=\"165\" height=\"75\" rx=\"8\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.5\"/>\n    <text x=\"102\" y=\"48\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#5b21b6\">1. Commande nerveuse</text>\n    <text x=\"102\" y=\"66\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#1e293b\">Cerveau → Moelle épinière</text>\n    <text x=\"102\" y=\"82\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#1e293b\">→ Nerf moteur (influx)</text>\n\n    <line x1=\"185\" y1=\"62\" x2=\"225\" y2=\"62\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n\n    <!-- Etape 2 : Muscle strie squelettique -->\n    <rect x=\"228\" y=\"20\" width=\"235\" height=\"90\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <text x=\"345\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">2. Muscle strié squelettique</text>\n    <text x=\"345\" y=\"60\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#1e293b\">Propriétés : Excitabilité, Contractilité,</text>\n    <text x=\"345\" y=\"75\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#1e293b\">Élasticité, Tonicité</text>\n    <text x=\"345\" y=\"93\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#0f172a\">Raccourcissement → Mouvement</text>\n\n    <line x1=\"463\" y1=\"62\" x2=\"503\" y2=\"62\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n\n    <!-- Etape 3 : Adaptations cardio-respiratoires -->\n    <rect x=\"506\" y=\"25\" width=\"234\" height=\"75\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n    <text x=\"623\" y=\"47\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#15803d\">3. Adaptations à l'effort</text>\n    <text x=\"623\" y=\"65\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#1e293b\">↑ Fréquence cardiaque (FC) &amp; débit</text>\n    <text x=\"623\" y=\"81\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#1e293b\">↑ Fréquence respiratoire (FR) &amp; sudation</text>\n\n    <!-- Bandeau bas : Echanges sanguins dans le muscle -->\n    <rect x=\"20\" y=\"128\" width=\"720\" height=\"68\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/>\n    <text x=\"380\" y=\"148\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"bold\" fill=\"#92400e\">4. Réaction énergétique dans la fibre musculaire (approvisionnée par le sang)</text>\n    <text x=\"195\" y=\"172\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#15803d\">Entrées : Dioxygène (O₂) + Glucose (nutriments)</text>\n    <text x=\"380\" y=\"172\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#b45309\">⟹</text>\n    <text x=\"565\" y=\"172\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#b91c1c\">Sorties : Énergie mécanique + Chaleur + CO₂</text>\n    <defs>\n      <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/>\n      </marker>\n    </defs>\n  </svg>\n</div>",
       "questions": [
         {
           "type": "multichoice",
@@ -555,6 +555,187 @@
         }
       ],
       "synthese_flash": "À retenir : une activité physique régulière (1 h/jour pour un ado, 30 min 5 fois/semaine pour un adulte) améliore le bien-être physique, mental et social et réduit la sédentarité."
+    },
+    {
+      "id": "grain_6_pour_aller_plus_loin",
+      "titre": "🌟 Pour aller plus loin — Les choix citoyens et politiques face à la sédentarité (+2 pts bonus)",
+      "est_bonus": true,
+      "statut_initial": "pause",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Aujourd'hui, plus de 80 % des adolescents dans le monde n'atteignent pas les 60 minutes d'activité physique quotidienne recommandées par l'OMS. S'agit-il uniquement d'un manque de volonté individuelle ?",
+        "options": [
+          "Oui, chaque jeune peut courir partout même s'il n'existe ni piste cyclable ni équipement sportif gratuit",
+          "Non, nos modes de vie (écrans, transports motorisés, manque d'équipements accessibles) influencent fortement nos comportements",
+          "Non, car l'activité physique n'a aucun effet sur la santé avant l'âge de 60 ans"
+        ],
+        "correct": 1,
+        "explication": "La sédentarité est aussi un enjeu de santé publique et d'aménagement : l'accès aux pistes cyclables, aux stades de proximité et la lutte contre la captation de l'attention par les écrans relèvent de choix collectifs."
+      },
+      "capsule_html": "<h3>🌟 Pour aller plus loin : Lutter contre la sédentarité, un enjeu de santé publique et de société</h3>\n\n<div style=\"background:#fffbeb; border-left:4px solid #d97706; padding:11px 14px; border-radius:8px; margin-bottom:12px;\">\n  <strong>🏛️ Pourquoi la lutte contre la sédentarité est-elle un choix collectif ?</strong><br>\n  En France, la sédentarité et l'inactivité physique représentent un coût majeur pour la <strong>Sécurité sociale</strong> (augmentation du diabète de type 2, des maladies cardiovasculaires et des troubles musculo-squelettiques). Encourager le mouvement ne repose pas seulement sur des conseils individuels, mais sur des <strong>politiques publiques de santé, d'urbanisme et de travail</strong>.\n</div>\n\n<div style=\"display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:10px; margin-bottom:12px;\">\n  <div style=\"background:#eff6ff; border:1px solid #93c5fd; border-top:4px solid #2563eb; border-radius:8px; padding:10px 12px; font-size:0.86rem;\">\n    <strong style=\"color:#1d4ed8;\">1. Urbanisme et mobilités actives</strong><br>\n    Comment permettre à un lycéen ou un salarié de venir à pied ou à vélo en sécurité ? Les communes investissent dans des <strong>pistes cyclables protégées</strong>, des zones piétonnes, des stationnements vélos sécurisés et des parcs sportifs en accès libre.\n  </div>\n\n  <div style=\"background:#f0fdf4; border:1px solid #86efac; border-top:4px solid #16a34a; border-radius:8px; padding:10px 12px; font-size:0.86rem;\">\n    <strong style=\"color:#15803d;\">2. Le « Sport-Santé sur ordonnance »</strong><br>\n    Depuis la loi de modernisation du système de santé, un médecin peut prescrire une <strong>activité physique adaptée (APA)</strong> aux patients atteints d'une affection de longue durée (diabète, obésité, cancer, maladie cardiaque) pour prévenir les rechutes.\n  </div>\n\n  <div style=\"background:#f5f3ff; border:1px solid #c4b5fd; border-top:4px solid #7c3aed; border-radius:8px; padding:10px 12px; font-size:0.86rem;\">\n    <strong style=\"color:#6d28d9;\">3. Santé au travail et postes sédentaires</strong><br>\n    Dans les métiers du tertiaire, du numérique ou de l'accueil, rester assis 7 heures d'affilée nuit à la santé. Les entreprises et représentants du personnel mettent en place des <strong>bureaux assis-debout</strong>, des pauses actives et des aides aux trajets domicile-travail à vélo.\n  </div>\n\n  <div style=\"background:#fff7ed; border:1px solid #fed7aa; border-top:4px solid #ea580c; border-radius:8px; padding:10px 12px; font-size:0.86rem;\">\n    <strong style=\"color:#c2410c;\">4. Réduire les inégalités sociales d'accès au sport</strong><br>\n    Le coût d'une licence en club ou d'une salle de sport freine les jeunes de milieux modestes. Des aides publiques comme le <strong>Pass'Sport</strong> (allocation de rentrée sportive de l'État) et les associations de quartier favorisent l'égalité d'accès à la pratique physique.\n  </div>\n</div>\n\n<div style=\"overflow-x:auto; margin-bottom:12px;\">\n  <table style=\"width:100%; border-collapse:collapse; font-size:0.84rem;\">\n    <thead>\n      <tr style=\"background:#1e293b; color:#ffffff;\">\n        <th style=\"border:1px solid #334155; padding:7px 9px; text-align:left;\">Échelle d'action</th>\n        <th style=\"border:1px solid #334155; padding:7px 9px; text-align:left;\">Exemples concrets</th>\n        <th style=\"border:1px solid #334155; padding:7px 9px; text-align:left;\">Impact sur la santé</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr style=\"background:#ffffff;\">\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px; font-weight:700;\">🙋 Habitudes individuelles</td>\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px;\">Se lever 5 min toutes les heures, prendre les escaliers, marcher 30 min par jour, limiter les écrans le soir.</td>\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px;\">Rompt la sédentarité et améliore le sommeil et l'endurance cardiovasculaire.</td>\n      </tr>\n      <tr style=\"background:#f8fafc;\">\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px; font-weight:700;\">🏢 Lycée &amp; Entreprise</td>\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px;\">Association sportive (UNSS), ergonomes, bureaux réglables, ateliers d'éveil musculaire avant la prise de poste.</td>\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px;\">Prévient les troubles musculo-squelettiques (TMS) et la fatigue professionnelle.</td>\n      </tr>\n      <tr style=\"background:#ffffff;\">\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px; font-weight:700;\">🏛️ Politiques publiques</td>\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px;\">Pass'Sport, pistes cyclables, maisons Sport-Santé, campagnes nationales « Bouger 30 min par jour ».</td>\n        <td style=\"border:1px solid #cbd5e1; padding:7px 9px;\">Rend l'activité physique accessible financièrement et matériellement à toute la population.</td>\n      </tr>\n    </tbody>\n  </table>\n</div>\n\n<div style=\"background:#f8fafc; border-left:4px solid #475569; padding:10px 14px; border-radius:8px;\">\n  <strong>🧠 À retenir (Le rôle du citoyen éclairé) :</strong><br>\n  Préserver son capital santé combine <strong>des choix quotidiens actifs</strong> (bouger régulièrement, rompre le temps assis) et <strong>des environnements favorables</strong> construits collectivement (villes cyclables, accès équitable au sport, prévention au travail).\n</div>\n<div style=\"background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin-top:12px;\">\n  <div style=\"font-weight:800; color:#0f172a; font-size:0.92rem; margin-bottom:8px;\">\n    🎬💬📚 Pour explorer le sujet autrement — Sélection culturelle (CDI / Médiathèque)\n  </div>\n  <div style=\"display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; font-size:0.84rem;\">\n    <div style=\"background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:9px 11px;\">\n      <strong style=\"color:#1d4ed8;\">🎬 Filmographie</strong>\n      <ul style=\"margin:5px 0 0 0; padding-left:16px; color:#1e293b;\">\n        <li style=\"margin-bottom:4px;\"><em><strong>Free to Run</strong></em> (Pierre Morath, 2016) — L'histoire sociale et citoyenne de la course à pied, passée d'un sport réservé aux stades à une pratique populaire et mixte.</li>\n        <li style=\"margin-bottom:4px;\"><em><strong>De toutes nos forces</strong></em> (Nils Tavernier, 2013) — L'impact physique, mental et familial d'un défi sportif partagé face au handicap.</li>\n        <li><em><strong>Tous en selle ! / Why We Cycle</strong></em> (Arne Gielen, 2017) — Documentaire sur les effets de la mobilité active quotidienne sur la santé et la ville.</li>\n      </ul>\n    </div>\n    <div style=\"background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:9px 11px;\">\n      <strong style=\"color:#b45309;\">💬 BDgraphie</strong>\n      <ul style=\"margin:5px 0 0 0; padding-left:16px; color:#1e293b;\">\n        <li style=\"margin-bottom:4px;\"><em><strong>Dans la combi de Thomas Pesquet</strong></em> (Marion Montaigne, Dargaud, 2017) — Explique avec humour les effets de l'inactivité musculaire en apesanteur et la nécessité de 2 h de sport quotidien.</li>\n        <li><em><strong>Courir</strong></em> (Jean Echenoz / adaptation graphique, ou <em><strong>La Fabrique des corps</strong></em>, Héloïse Chochois, Delcourt, 2017) — Comprendre le fonctionnement du corps, du mouvement et de la rééducation.</li>\n      </ul>\n    </div>\n    <div style=\"background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:9px 11px;\">\n      <strong style=\"color:#15803d;\">📚 Bibliographie</strong>\n      <ul style=\"margin:5px 0 0 0; padding-left:16px; color:#1e293b;\">\n        <li style=\"margin-bottom:4px;\"><em><strong>Bouger plus pour vivre mieux</strong></em> (Pr François Carré, cardiologue du sport, Éd. du Cherche Midi) — Explique simplement les dangers de la sédentarité prolongée.</li>\n        <li><em><strong>L'Exercice physique, un médicament</strong></em> (Inserm — Expertise collective) — Synthèse accessible sur la prévention des maladies chroniques par l'activité physique.</li>\n      </ul>\n    </div>\n  </div>\n</div>",
+      "questions": [
+        {
+          "type": "matching",
+          "title": "",
+          "enonce": "<p><strong>1. Les politiques publiques de santé et d'urbanisme (Compétence C2) :</strong> Reliez chaque dispositif collectif à son objectif concret contre la sédentarité :</p>",
+          "points": 2,
+          "competence_code": "C2",
+          "est_essentielle": false,
+          "indice_etayage": "Relis les 4 axes de la capsule pour associer chaque mesure publique à son effet précis.",
+          "generalFeedback": "Les politiques publiques agissent sur le coût (Pass'Sport), le soin (Sport-Santé sur ordonnance), la sécurité des trajets (pistes cyclables) et les conditions de travail (postes assis-debout).",
+          "subquestions": [
+            {
+              "question": "Aide financière publique Pass'Sport à la rentrée",
+              "answer": "Réduire les inégalités sociales d'accès aux clubs et associations sportives"
+            },
+            {
+              "question": "Prescription d'une Activité Physique Adaptée (APA) par le médecin",
+              "answer": "Accompagner les patients atteints de maladies chroniques pour éviter les rechutes"
+            },
+            {
+              "question": "Aménagement de pistes cyclables protégées et zones piétonnes",
+              "answer": "Sécuriser les mobilités actives quotidiennes entre le domicile et le lycée"
+            },
+            {
+              "question": "Installation de bureaux réglables assis-debout en entreprise",
+              "answer": "Limiter les postures assises prolongées et les douleurs dorsales au travail"
+            }
+          ]
+        },
+        {
+          "type": "multichoice",
+          "title": "",
+          "enonce": "<p><strong>2. Santé au travail et prévention des TMS (Compétence C5) :</strong> Un jeune diplômé travaille comme technicien support informatique et reste assis 7 h 30 par jour devant son écran. Quelle mesure collective dans l'entreprise agit efficacement sur son poste de travail ?</p>",
+          "points": 1,
+          "single": true,
+          "competence_code": "C5",
+          "est_essentielle": false,
+          "indice_etayage": "Observe l'axe 3 (« Santé au travail et postes sédentaires ») : comment rompre la station assise prolongée au bureau ?",
+          "generalFeedback": "L'aménagement ergonomique du poste (bureau assis-debout) et l'organisation de pauses actives régulières réduisent la sédentarité professionnelle.",
+          "answers": [
+            {
+              "text": "Supprimer toutes les pauses de la journée afin que les salariés terminent leur travail assis plus rapidement.",
+              "fraction": 0,
+              "feedback": "Non : supprimer les pauses aggrave la sédentarité continue et la fatigue visuelle et musculaire."
+            },
+            {
+              "text": "Équiper les postes de bureaux réglables assis-debout et instaurer des pauses actives toutes les deux heures.",
+              "fraction": 100,
+              "feedback": "Exact : alterner posture assise et debout et bouger régulièrement prévient les troubles musculo-squelettiques."
+            },
+            {
+              "text": "Remplacer les parkings à vélos sécurisés de l'entreprise par des places réservées aux voitures thermiques.",
+              "fraction": 0,
+              "feedback": "Non : cela décourage les trajets domicile-travail actifs à vélo ou à pied."
+            },
+            {
+              "text": "Interdire aux salariés de se lever de leur fauteuil pendant toute la durée de leurs appels téléphoniques.",
+              "fraction": 0,
+              "feedback": "Non : marcher ou se tenir debout pendant un appel est au contraire un excellent moyen de rompre la sédentarité."
+            }
+          ]
+        },
+        {
+          "type": "multichoice",
+          "title": "",
+          "enonce": "<p><strong>3. Le dispositif « Sport-Santé sur ordonnance » (Compétence C3) :</strong> Pourquoi l'Assurance maladie et les pouvoirs publics encouragent-ils la prescription d'une activité physique adaptée (APA) aux patients atteints de diabète ou de maladie cardiovasculaire ?</p>",
+          "points": 1,
+          "single": true,
+          "competence_code": "C3",
+          "est_essentielle": false,
+          "indice_etayage": "Relis l'axe 2 : quel est l'effet de l'activité physique régulière sur les maladies chroniques et la Sécurité sociale ?",
+          "generalFeedback": "L'activité physique adaptée améliore la régulation du glucose et la santé cardiaque, réduisant les complications et les dépenses de soins.",
+          "answers": [
+            {
+              "text": "Parce que le sport permet de supprimer définitivement tout suivi médical et tout examen biologique.",
+              "fraction": 0,
+              "feedback": "Non : l'APA complète le suivi médical mais ne remplace jamais les consultations et bilans prescrits."
+            },
+            {
+              "text": "Parce qu'elle réduit les risques de rechute et diminue le coût des soins lourds pour la Sécurité sociale.",
+              "fraction": 100,
+              "feedback": "Exact : l'activité physique agit comme une prévention secondaire efficace et solidaire."
+            },
+            {
+              "text": "Parce que les patients atteints de maladies chroniques doivent obligatoirement préparer une compétition olympique.",
+              "fraction": 0,
+              "feedback": "Non : l'activité physique adaptée est encadrée et dosée selon les capacités de chaque personne."
+            },
+            {
+              "text": "Parce que l'activité physique augmente volontairement la sédentarité et le temps passé devant les écrans.",
+              "fraction": 0,
+              "feedback": "Non : l'activité physique combat directement les effets négatifs de la sédentarité."
+            }
+          ]
+        },
+        {
+          "type": "multichoice",
+          "title": "",
+          "enonce": "<p><strong>4. Gestes individuels vs choix collectifs (Compétence C4) :</strong> Parmi les actions suivantes, sélectionnez les DEUX leviers qui relèvent d'une décision publique ou collective :</p>",
+          "points": 1,
+          "single": false,
+          "competence_code": "C4",
+          "est_essentielle": false,
+          "indice_etayage": "Distingue ce qu'un individu décide seul de ce qui est mis en place par une mairie, un lycée ou l'État.",
+          "generalFeedback": "Le financement du Pass'Sport et l'aménagement de pistes cyclables sont des décisions collectives ; monter les escaliers et limiter son temps d'écran sont des choix individuels.",
+          "answers": [
+            {
+              "text": "Choisir de monter les trois étages de son immeuble par les escaliers plutôt que par l'ascenseur",
+              "fraction": -50,
+              "feedback": "Faux : prendre les escaliers est un comportement individuel au quotidien."
+            },
+            {
+              "text": "Financer l'allocation nationale Pass'Sport pour aider les jeunes à s'inscrire dans un club sportif",
+              "fraction": 50,
+              "feedback": "Exact : le Pass'Sport est un dispositif public financé par l'État."
+            },
+            {
+              "text": "Éteindre son smartphone trente minutes avant de dormir pour améliorer la qualité de son sommeil",
+              "fraction": -50,
+              "feedback": "Faux : gérer son usage personnel des écrans le soir est une habitude individuelle."
+            },
+            {
+              "text": "Construire un réseau municipal de pistes cyclables sécurisées reliant les quartiers aux lycées",
+              "fraction": 50,
+              "feedback": "Exact : l'aménagement de la voirie relève d'un choix politique local."
+            }
+          ]
+        },
+        {
+          "type": "multichoice",
+          "title": "",
+          "enonce": "<p><strong>5. Synthèse citoyenne (Compétence C5) :</strong> Pourquoi l'action des collectivités (mairies, lycées, État) est-elle indispensable pour que chaque citoyen puisse appliquer la recommandation « bouger 30 minutes par jour » ?</p>",
+          "points": 1,
+          "single": true,
+          "competence_code": "C5",
+          "est_essentielle": false,
+          "indice_etayage": "Relis la synthèse « À retenir » : que faut-il autour de nous pour pouvoir marcher, pédaler ou faire du sport facilement ?",
+          "generalFeedback": "Les aménagements urbains sûrs et les équipements accessibles permettent à chacun de pratiquer une activité physique quel que soit son quartier ou son budget.",
+          "answers": [
+            {
+              "text": "Parce que les aménagements sûrs et les aides publiques rendent la pratique physique accessible à tous.",
+              "fraction": 100,
+              "feedback": "Exact : sans trottoirs sûrs, pistes cyclables ni équipements abordables, les recommandations restent difficiles à suivre."
+            },
+            {
+              "text": "Parce que la construction d'une piste cyclable dispense les habitants de faire le moindre effort musculaire.",
+              "fraction": 0,
+              "feedback": "Non : l'infrastructure facilite le déplacement à vélo, mais c'est bien le citoyen qui pédale."
+            },
+            {
+              "text": "Parce que l'activité physique n'est bénéfique que si elle est pratiquée dans un stade professionnel payant.",
+              "fraction": 0,
+              "feedback": "Non : la marche rapide, le vélo ou la course en plein air sont tout aussi bénéfiques pour la santé."
+            },
+            {
+              "text": "Parce que les jeunes de moins de 25 ans n'ont besoin d'aucune dépense énergétique pour rester en bonne santé.",
+              "fraction": 0,
+              "feedback": "Non : l'OMS recommande au contraire 60 minutes d'activité physique par jour chez les jeunes."
+            }
+          ]
+        }
+      ],
+      "synthese_flash": "Félicitations pour ce parcours complet sur le Module A3 ! Tu maîtrises désormais le fonctionnement du muscle, les adaptations physiologiques à l'effort et les leviers individuels et collectifs pour lutter contre la sédentarité."
     }
   ]
 }
