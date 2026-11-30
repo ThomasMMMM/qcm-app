@@ -274,7 +274,79 @@
           "indice_etayage": "Distingue bien ce qui déclenche la contraction, les deux filaments qui glissent et le gaz rejeté comme déchet.",
           "feedback_erreur": "Sous l'effet d'une excitation nerveuse, l'actine et la myosine glissent ; le muscle consomme glucose et dioxygène et rejette du dioxyde de carbone.",
           "generalFeedback": "Sous l'effet d'une excitation nerveuse, l'actine et la myosine glissent ; le muscle consomme glucose et dioxygène et rejette du dioxyde de carbone.",
-          "title": ""
+          "title": "",
+          "enonce_template": "<p><strong>Situation :</strong> Lors d'une manutention en atelier, les muscles des bras d'un opérateur se contractent pour soulever une caisse. Complétez les trois étapes du mécanisme musculaire :</p><p><strong>Étape 1 — Déclenchement :</strong> La contraction est déclenchée par une [[CLOZE_STEP_0]].</p><p><strong>Étape 2 — Mécanisme interne :</strong> Elle correspond au glissement des filaments d'[[CLOZE_STEP_1]].</p><p><strong>Étape 3 — Échanges sanguins :</strong> Le muscle consomme du glucose et du dioxygène puis rejette des déchets, dont le [[CLOZE_STEP_2]].</p>",
+          "etapes": [
+            {
+              "index": 0,
+              "mode": "select",
+              "poids": 1,
+              "bonne_reponse": "excitation nerveuse",
+              "options": [
+                {
+                  "text": "excitation nerveuse",
+                  "correct": true,
+                  "feedback": "Exact : l'influx nerveux commande la fibre musculaire."
+                },
+                {
+                  "text": "augmentation de sueur",
+                  "correct": false,
+                  "feedback": "Non : la transpiration régule la température mais ne déclenche pas le muscle."
+                },
+                {
+                  "text": "diminution du rythme cardiaque",
+                  "correct": false,
+                  "feedback": "Non : le cœur accélère à l'effort."
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "mode": "select",
+              "poids": 1,
+              "bonne_reponse": "actine et de myosine",
+              "options": [
+                {
+                  "text": "actine et de myosine",
+                  "correct": true,
+                  "feedback": "Exact : ce sont les deux protéines contractiles de la fibre musculaire."
+                },
+                {
+                  "text": "glucose et de dioxygène",
+                  "correct": false,
+                  "feedback": "Non : ce sont les éléments consommés pour produire l'énergie."
+                },
+                {
+                  "text": "calcium et de carbone",
+                  "correct": false,
+                  "feedback": "Non : le dioxyde de carbone est un déchet rejeté."
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "mode": "select",
+              "poids": 1,
+              "bonne_reponse": "dioxyde de carbone",
+              "options": [
+                {
+                  "text": "dioxyde de carbone",
+                  "correct": true,
+                  "feedback": "Exact : ce gaz est un déchet produit par l'activité du muscle."
+                },
+                {
+                  "text": "dioxygène pur",
+                  "correct": false,
+                  "feedback": "Non : le dioxygène est consommé par le muscle."
+                },
+                {
+                  "text": "glucose sanguin",
+                  "correct": false,
+                  "feedback": "Non : le glucose est consommé comme nutriment énergétique."
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "multichoice",
@@ -525,7 +597,56 @@
           "indice_etayage": "Attention à ne pas inverser la durée quotidienne de l'adolescent et celle de l'adulte.",
           "feedback_erreur": "L'OMS recommande 1 heure par jour pour un adolescent et 30 minutes par jour, 5 fois par semaine pour un adulte.",
           "generalFeedback": "L'OMS recommande 1 heure par jour pour un adolescent et 30 minutes par jour, 5 fois par semaine pour un adulte.",
-          "title": ""
+          "title": "",
+          "enonce_template": "<p><strong>Repères de l'Organisation mondiale de la santé (OMS) :</strong> Complétez les durées d'activité physique recommandées selon l'âge :</p><p><strong>1. Pour un adolescent :</strong> la durée favorable à la santé est de [[CLOZE_STEP_0]].</p><p><strong>2. Pour un adulte :</strong> la durée recommandée est de [[CLOZE_STEP_1]].</p>",
+          "etapes": [
+            {
+              "index": 0,
+              "mode": "select",
+              "poids": 1,
+              "bonne_reponse": "1 heure par jour",
+              "options": [
+                {
+                  "text": "1 heure par jour",
+                  "correct": true,
+                  "feedback": "Exact : les adolescents en croissance ont besoin d'au moins 60 minutes par jour."
+                },
+                {
+                  "text": "30 minutes une fois par semaine",
+                  "correct": false,
+                  "feedback": "Non : cette durée est très insuffisante pour un adolescent."
+                },
+                {
+                  "text": "15 minutes par jour",
+                  "correct": false,
+                  "feedback": "Non : l'OMS recommande 1 heure quotidienne pour les jeunes."
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "mode": "select",
+              "poids": 1,
+              "bonne_reponse": "30 minutes par jour, 5 fois par semaine",
+              "options": [
+                {
+                  "text": "30 minutes par jour, 5 fois par semaine",
+                  "correct": true,
+                  "feedback": "Exact : c'est le repère officiel de l'OMS pour l'adulte."
+                },
+                {
+                  "text": "2 heures par jour, 7 fois par semaine",
+                  "correct": false,
+                  "feedback": "Non : ce volume correspond à un entraînement sportif intensif."
+                },
+                {
+                  "text": "10 minutes par semaine",
+                  "correct": false,
+                  "feedback": "Non : cette durée ne permet pas de prévenir les effets de la sédentarité."
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "multichoice",
