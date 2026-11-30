@@ -99,3 +99,7 @@ Le dernier grain du parcours ramène obligatoirement à la **situation déclench
 ### 7.6 Cartographie SVG et Fiche « Cours complet » (`document_html`)
 - **Cartographie détaillée :** lorsque le référentiel demande l'analyse d'un planisphère ou d'une carte, tracer des contours continentaux détaillés (péninsules, mers intérieures, archipels, lignes de latitude) avec une légende claire et contrastée.
 - **Cours complet accessible depuis le lecteur :** chaque parcours doit être accompagné de sa fiche de synthèse structurée (`document_html` en base D1), consultable à tout moment par l'élève via le bouton **📘 Cours complet** du lecteur.
+### 7.7 Grain final « 🌟 Pour aller plus loin » (`est_bonus: true`, +2 pts bonus)
+- **Structure et visibilité :** placé à la suite des grains du tronc commun dans le tableau `grains` avec `"est_bonus": true`, affiché dans une carte ambrée/dorée aussi visible que les autres étapes.
+- **Déblocage et barème :** automatiquement débloqué dès que tous les grains principaux sont terminés ; il rapporte jusqu'à **+2 points bonus** (plafonnés à 20/20) sans pénaliser les élèves qui s'arrêtent au tronc commun.
+- **Contenu citoyen :** ouvre la réflexion sur les choix collectifs, les politiques publiques, la justice sociale/climatique et le rôle du citoyen éclairé (dans le respect de la neutralité du service public).
