@@ -316,37 +316,47 @@
           "competence_code": "C3",
           "est_essentielle": false,
           "enonce": "<p>Un élève schématise la commande d'un mouvement volontaire du bras. <strong>Reconstituez dans l'ordre chronologique les 3 étapes de la contraction musculaire (laissez les 2 propositions erronées dans la réserve du bas) :</strong></p>",
-          "etapes": [
-            {
-              "texte": "Arrivée d'une excitation nerveuse jusqu'à la fibre musculaire.",
-              "est_intrus": false,
-              "feedback": "Étape 1 : le message nerveux déclenche le processus."
-            },
-            {
-              "texte": "Glissement des filaments d'actine et de myosine entraînant le raccourcissement.",
-              "est_intrus": false,
-              "feedback": "Étape 2 : le glissement des filaments réalise la contraction."
-            },
-            {
-              "texte": "Consommation de glucose et de dioxygène avec rejet de dioxyde de carbone.",
-              "est_intrus": false,
-              "feedback": "Étape 3 : le fonctionnement du muscle entraîne cette consommation et ce rejet de déchets."
-            },
-            {
-              "texte": "Production de dioxygène par les filaments de myosine pour refroidir le muscle.",
-              "est_intrus": true,
-              "feedback": "Intrus : le muscle consomme du dioxygène, il n'en produit pas."
-            },
-            {
-              "texte": "Arrêt complet de la circulation sanguine dans le muscle pendant toute la durée du geste.",
-              "est_intrus": true,
-              "feedback": "Intrus : le sang doit au contraire approvisionner le muscle en glucose et dioxygène."
-            }
-          ],
           "indice_etayage": "Commence par le signal nerveux, poursuis avec le mouvement des filaments et termine par les échanges chimiques.",
           "feedback_erreur": "L'excitation nerveuse déclenche le glissement de l'actine et de la myosine, ce qui consomme glucose et dioxygène et rejette du dioxyde de carbone.",
           "generalFeedback": "L'excitation nerveuse déclenche le glissement de l'actine et de la myosine, ce qui consomme glucose et dioxygène et rejette du dioxyde de carbone.",
-          "title": ""
+          "title": "",
+          "items": [
+            {
+              "id": 0,
+              "text": "Arrivée d'une excitation nerveuse jusqu'à la fibre musculaire.",
+              "ordre": 1,
+              "distracteur": false,
+              "feedback": "Étape 1 : le message nerveux déclenche le processus."
+            },
+            {
+              "id": 1,
+              "text": "Glissement des filaments d'actine et de myosine entraînant le raccourcissement.",
+              "ordre": 2,
+              "distracteur": false,
+              "feedback": "Étape 2 : le glissement des filaments réalise la contraction."
+            },
+            {
+              "id": 2,
+              "text": "Consommation de glucose et de dioxygène avec rejet de dioxyde de carbone.",
+              "ordre": 3,
+              "distracteur": false,
+              "feedback": "Étape 3 : le fonctionnement du muscle entraîne cette consommation et ce rejet de déchets."
+            },
+            {
+              "id": 3,
+              "text": "Production de dioxygène par les filaments de myosine pour refroidir le muscle.",
+              "ordre": 0,
+              "distracteur": true,
+              "feedback": "Intrus : le muscle consomme du dioxygène, il n'en produit pas."
+            },
+            {
+              "id": 4,
+              "text": "Arrêt complet de la circulation sanguine dans le muscle pendant toute la durée du geste.",
+              "ordre": 0,
+              "distracteur": true,
+              "feedback": "Intrus : le sang doit au contraire approvisionner le muscle en glucose et dioxygène."
+            }
+          ]
         }
       ],
       "synthese_flash": "À retenir : sous l'action d'une excitation nerveuse, le glissement de l'actine et de la myosine consomme du glucose et du dioxygène et rejette du dioxyde de carbone."
