@@ -769,5 +769,77 @@
       ],
       "synthese_flash": "Félicitations pour ce parcours complet sur le Module A3 ! Tu maîtrises désormais le fonctionnement du muscle, les adaptations physiologiques à l'effort et les leviers individuels et collectifs pour lutter contre la sédentarité."
     }
-  ]
+  ],
+  "introduction": {
+    "situation_html": "\n    <div style=\"background:#eff6ff; border-left:4px solid #2563eb; padding:12px 15px; border-radius:8px; margin-bottom:10px;\">\n      <strong style=\"color:#1d4ed8; font-size:0.95rem;\">📋 Situation de départ — Le quotidien de Mehdi :</strong><br>\n      <p style=\"margin:6px 0 0 0; line-height:1.55; color:#1e293b;\">\n        <strong>Mehdi, 17 ans</strong>, est élève en Bac Pro. En période de formation en milieu professionnel (PFMP), il effectue des tâches administratives et numériques devant un poste informatique : il reste assis près de <strong>7 h 30 par jour</strong>. Le soir, il rentre en bus et passe encore <strong>3 heures assis</strong> à jouer en ligne ou regarder des vidéos sur son smartphone. Depuis quelques mois, il se sent rapidement essoufflé dès qu'il monte deux étages, souffre de raideurs dans le bas du dos et met plus de temps à s'endormir.\n      </p>\n    </div>\n  ",
+    "objectifs": [
+      "Distinguer l'activité physique de la sédentarité et mesurer leurs effets sur l'organisme.",
+      "Expliquer le déclenchement du mouvement volontaire et les propriétés du muscle strié squelettique.",
+      "Décrire le mécanisme énergétique de la contraction musculaire et les adaptations cardio-respiratoires à l'effort.",
+      "Proposer des mesures individuelles et collectives pour lutter contre la sédentarité au quotidien et au travail."
+    ],
+    "analyse_situation": {
+      "consigne": "Analyse la situation de Mehdi à l'aide de la méthode QQOQCP avant de démarrer les grains d'apprentissage :",
+      "synthese_problematique": "Comment l'activité physique régulière permet-elle de préserver le fonctionnement de l'organisme et de prévenir les effets néfastes de la sédentarité ?",
+      "questions": [
+        {
+          "enonce": "<strong>1. QUI est concerné et QUEL est le problème constaté ?</strong>",
+          "single": true,
+          "answers": [
+            {
+              "text": "Mehdi, un lycéen en stage, qui souffre d'essoufflement rapide, de raideurs lombaires et de troubles du sommeil.",
+              "fraction": 100
+            },
+            {
+              "text": "Un sportif professionnel de haut niveau qui subit une blessure musculaire lors d'une compétition d'athlétisme.",
+              "fraction": 0
+            },
+            {
+              "text": "Un salarié travaillant sur un chantier extérieur qui souffre d'un coup de chaleur en période de canicule estivale.",
+              "fraction": 0
+            }
+          ],
+          "explication": "Mehdi cumule plus de 10 heures par jour en position assise (stage + écrans le soir), ce qui entraîne un déconditionnement physique."
+        },
+        {
+          "enonce": "<strong>2. OÙ et QUAND cette situation se produit-elle ?</strong>",
+          "single": true,
+          "answers": [
+            {
+              "text": "Uniquement le week-end lors de ses déplacements en bus entre son domicile et le centre-ville.",
+              "fraction": 0
+            },
+            {
+              "text": "En entreprise (7 h 30 assis au poste informatique) puis le soir à son domicile devant ses écrans.",
+              "fraction": 100
+            },
+            {
+              "text": "Durant ses séances d'éducation physique et sportive au lycée chaque mardi matin pendant deux heures.",
+              "fraction": 0
+            }
+          ],
+          "explication": "La sédentarité s'accumule à la fois sur le lieu de stage (temps professionnel) et à la maison (temps de loisirs)."
+        },
+        {
+          "enonce": "<strong>3. POURQUOI est-il nécessaire d'agir dès maintenant sur le mode de vie de Mehdi ?</strong>",
+          "single": true,
+          "answers": [
+            {
+              "text": "Parce que la sédentarité prolongée augmente à terme le risque de maladies cardiovasculaires, de diabète et de douleurs dorsales.",
+              "fraction": 100
+            },
+            {
+              "text": "Parce que rester assis toute la journée développe excessivement la masse musculaire et la capacité respiratoire.",
+              "fraction": 0
+            },
+            {
+              "text": "Parce que le manque d'activité physique n'a aucune conséquence sur la santé avant l'âge de la retraite.",
+              "fraction": 0
+            }
+          ],
+          "explication": "La sédentarité est un facteur de risque majeur de maladies chroniques et de troubles musculo-squelettiques dès le plus jeune âge."
+        }
+      ]
+    }
+  }
 }
