@@ -42,22 +42,22 @@
           "feedback_erreur": "L'activité physique se définit par tout mouvement corporel entraînant une dépense énergétique supérieure à celle du repos.",
           "answers": [
             {
-              "text": "",
+              "text": "Une dépense énergétique supérieure à celle du repos liée à un mouvement corporel.",
               "fraction": 100,
               "feedback": "Exact : tout mouvement augmentant la dépense d'énergie au-dessus du niveau de repos constitue une activité physique."
             },
             {
-              "text": "",
+              "text": "Une pratique encadrée dans un club sportif avec un équipement réglementaire.",
               "fraction": 0,
               "feedback": "Non : marcher, jardiner ou monter des escaliers sont des activités physiques même sans cadre sportif."
             },
             {
-              "text": "",
+              "text": "Une position assise prolongée maintenue pendant la journée en période d'éveil.",
               "fraction": 0,
               "feedback": "Non : cette définition correspond précisément à la sédentarité et non à l'activité physique."
             },
             {
-              "text": "",
+              "text": "Une augmentation durable de la masse musculaire mesurée après plusieurs mois.",
               "fraction": 0,
               "feedback": "Non : l'activité physique se définit immédiatement par la dépense énergétique produite lors du mouvement."
             }
@@ -76,19 +76,19 @@
           "subquestions": [
             {
               "question": "Monter les trois étages de l'entreprise par les escaliers le matin",
-              "answer": ""
+              "answer": "Activité physique"
             },
             {
               "question": "Saisir des bons de commande assis devant un poste informatique",
-              "answer": ""
+              "answer": "Sédentarité"
             },
             {
               "question": "Regarder des vidéos sur son téléphone allongé sur son lit le soir",
-              "answer": ""
+              "answer": "Sédentarité"
             },
             {
               "question": "Déplacer des cartons légers à pied dans la réserve du magasin",
-              "answer": ""
+              "answer": "Activité physique"
             }
           ],
           "generalFeedback": "La saisie assise et le temps allongé éveillé relèvent de la sédentarité ; la marche et la manutention relèvent de l'activité physique.",
@@ -105,22 +105,22 @@
           "feedback_erreur": "Une personne peut être à la fois active le soir et sédentaire la journée si elle reste assise de longues heures.",
           "answers": [
             {
-              "text": "",
+              "text": "Elle présente un niveau élevé de sédentarité durant sa journée de travail.",
               "fraction": 50,
               "feedback": "Exact : 7 heures passées assise en période d'éveil constituent une forte sédentarité."
             },
             {
-              "text": "",
+              "text": "Elle pratique une activité physique régulière en dehors de ses horaires de bureau.",
               "fraction": 50,
               "feedback": "Exact : la course à pied entraîne une dépense énergétique supérieure au repos."
             },
             {
-              "text": "",
+              "text": "Sa course du soir annule totalement le temps passé assise durant la journée.",
               "fraction": -50,
               "feedback": "Faux : activité physique et sédentarité sont deux comportements distincts qui peuvent coexister."
             },
             {
-              "text": "",
+              "text": "Son travail sur ordinateur est une activité physique grâce aux mouvements des doigts.",
               "fraction": -50,
               "feedback": "Faux : en position assise devant un écran, la dépense énergétique reste très proche du repos."
             }
@@ -159,19 +159,19 @@
           "subquestions": [
             {
               "question": "Excitabilité",
-              "answer": ""
+              "answer": "Capacité à réagir à une stimulation"
             },
             {
               "question": "Contractilité",
-              "answer": ""
+              "answer": "Capacité à se raccourcir pour produire un mouvement"
             },
             {
               "question": "Élasticité",
-              "answer": ""
+              "answer": "Aptitude à retrouver sa forme initiale après étirement"
             },
             {
               "question": "Tonicité",
-              "answer": ""
+              "answer": "Maintien d'un certain degré de contraction même au repos"
             }
           ],
           "generalFeedback": "Les quatre propriétés du muscle strié squelettique sont l'excitabilité, la contractilité, l'élasticité et la tonicité.",
@@ -188,22 +188,22 @@
           "feedback_erreur": "C'est l'élasticité qui permet au muscle de retrouver sa longueur initiale après un étirement.",
           "answers": [
             {
-              "text": "",
+              "text": "L'élasticité du muscle strié squelettique après un allongement.",
               "fraction": 100,
               "feedback": "Exact : l'élasticité permet au muscle de retrouver sa forme initiale après avoir été étiré."
             },
             {
-              "text": "",
+              "text": "La tonicité du muscle assurant le maintien de la posture debout.",
               "fraction": 0,
               "feedback": "Non : la tonicité désigne le maintien d'une légère contraction au repos."
             },
             {
-              "text": "",
+              "text": "L'excitabilité du muscle déclenchée par une stimulation nerveuse.",
               "fraction": 0,
               "feedback": "Non : l'excitabilité correspond à la réaction à un signal nerveux."
             },
             {
-              "text": "",
+              "text": "La contractilité du muscle provoquant le raccourcissement des fibres.",
               "fraction": 0,
               "feedback": "Non : la contractilité désigne le raccourcissement actif du muscle et non son retour après étirement."
             }
@@ -222,22 +222,22 @@
           "feedback_erreur": "La tonicité correspond au maintien d'un certain degré de contraction même au repos.",
           "answers": [
             {
-              "text": "",
+              "text": "La tonicité musculaire qui maintient une contraction légère au repos.",
               "fraction": 100,
               "feedback": "Exact : la tonicité correspond au tonus de base maintenant la posture même au repos."
             },
             {
-              "text": "",
+              "text": "La contractilité musculaire qui raccourcit brutalement le muscle.",
               "fraction": 0,
               "feedback": "Non : la contractilité produit un mouvement en raccourcissant le muscle."
             },
             {
-              "text": "",
+              "text": "L'élasticité musculaire qui allonge le tendon lors d'un mouvement.",
               "fraction": 0,
               "feedback": "Non : l'élasticité est le retour à la forme initiale après étirement."
             },
             {
-              "text": "",
+              "text": "L'excitabilité musculaire qui interrompt la commande du cerveau.",
               "fraction": 0,
               "feedback": "Non : l'excitabilité est la capacité à répondre à une stimulation."
             }
@@ -287,22 +287,22 @@
           "feedback_erreur": "En se contractant, le muscle consomme du glucose et du dioxygène et rejette des déchets, dont le dioxyde de carbone.",
           "answers": [
             {
-              "text": "",
+              "text": "Le muscle utilise le glucose pour produire son énergie et rejette du dioxyde de carbone.",
               "fraction": 100,
               "feedback": "Exact : le muscle prélève le glucose dans le sang et y rejette ses déchets."
             },
             {
-              "text": "",
+              "text": "Le muscle fabrique du dioxyde de carbone afin de stimuler l'arrivée de l'influx nerveux.",
               "fraction": 0,
               "feedback": "Non : le dioxyde de carbone est un déchet issu de l'activité musculaire et non un stimulant nerveux."
             },
             {
-              "text": "",
+              "text": "Le muscle stocke le dioxyde de carbone dans ses filaments d'actine pendant l'effort.",
               "fraction": 0,
               "feedback": "Non : les déchets produits par le muscle sont rejetés dans la circulation sanguine."
             },
             {
-              "text": "",
+              "text": "Le muscle transforme directement le dioxyde de carbone en glucose pour prolonger l'effort.",
               "fraction": 0,
               "feedback": "Non : le muscle humain consomme le glucose et rejette le dioxyde de carbone."
             }
@@ -379,22 +379,22 @@
           "feedback_erreur": "L'augmentation des fréquences cardiaque et respiratoire permet d'apporter davantage de glucose et de dioxygène aux muscles.",
           "answers": [
             {
-              "text": "",
+              "text": "Approvisionner plus rapidement les muscles en glucose et en dioxygène.",
               "fraction": 100,
               "feedback": "Exact : l'accélération respiratoire et cardiaque augmente l'apport en dioxygène et nutriments aux muscles actifs."
             },
             {
-              "text": "",
+              "text": "Évacuer directement la sueur produite à la surface de la peau.",
               "fraction": 0,
               "feedback": "Non : c'est la transpiration qui régule la température interne."
             },
             {
-              "text": "",
+              "text": "Réduire la quantité de filaments d'actine sollicités dans les jambes.",
               "fraction": 0,
               "feedback": "Non : le nombre de filaments musculaires ne diminue pas pendant l'effort."
             },
             {
-              "text": "",
+              "text": "Bloquer la production de dioxyde de carbone dans les fibres musculaires.",
               "fraction": 0,
               "feedback": "Non : l'effort augmente la production de déchets qui doivent être évacués plus vite."
             }
@@ -413,15 +413,15 @@
           "subquestions": [
             {
               "question": "Augmentation de la fréquence respiratoire",
-              "answer": ""
+              "answer": "Faire entrer davantage de dioxygène dans l'organisme"
             },
             {
               "question": "Augmentation de la fréquence cardiaque",
-              "answer": ""
+              "answer": "Accélérer le transport sanguin du glucose et du dioxygène vers les muscles"
             },
             {
               "question": "Augmentation de la transpiration",
-              "answer": ""
+              "answer": "Éviter une élévation excessive de la température interne"
             }
           ],
           "generalFeedback": "La respiration capte le dioxygène, le cœur accélère son transport avec le glucose, et la transpiration limite la hausse de température.",
@@ -438,22 +438,22 @@
           "feedback_erreur": "La transpiration entraîne une perte d'eau qu'il faut compenser en buvant régulièrement pendant l'effort.",
           "answers": [
             {
-              "text": "",
+              "text": "Boire de l'eau régulièrement par petites quantités tout au long de l'activité.",
               "fraction": 100,
               "feedback": "Exact : l'hydratation régulière compense l'eau perdue par la transpiration et maintient la régulation thermique."
             },
             {
-              "text": "",
+              "text": "Porter un vêtement imperméable fermé pour stopper l'évaporation de la sueur.",
               "fraction": 0,
               "feedback": "Non : empêcher l'évaporation de la sueur bloque le refroidissement et expose au coup de chaleur."
             },
             {
-              "text": "",
+              "text": "Attendre la fin de la journée de travail pour boire une grande quantité d'eau froide.",
               "fraction": 0,
               "feedback": "Non : attendre la fin de journée expose à la déshydratation pendant l'effort."
             },
             {
-              "text": "",
+              "text": "Accélérer la cadence des tâches pour réduire la durée totale de la respiration.",
               "fraction": 0,
               "feedback": "Non : accélérer la cadence augmente encore la production de chaleur et les besoins en eau."
             }
@@ -492,15 +492,15 @@
           "subquestions": [
             {
               "question": "Obtenir une meilleure ventilation pulmonaire",
-              "answer": ""
+              "answer": "Bien-être physique"
             },
             {
               "question": "Favoriser la régulation du stress avant un examen",
-              "answer": ""
+              "answer": "Bien-être mental"
             },
             {
               "question": "Développer une bonne intégration sociale au sein d'un groupe",
-              "answer": ""
+              "answer": "Bien-être social"
             }
           ],
           "generalFeedback": "L'activité physique agit sur la ventilation pulmonaire (physique), la régulation du stress (mental) et l'intégration sociale (social).",
@@ -528,22 +528,22 @@
           "feedback_erreur": "Pour un adolescent, il faut viser 1 heure d'activité physique par jour tout en limitant les périodes assises prolongées.",
           "answers": [
             {
-              "text": "",
+              "text": "Effectuer le trajet à pied, prendre les escaliers et interrompre ses écrans toutes les heures.",
               "fraction": 100,
               "feedback": "Exact : cumuler déplacements actifs et pauses actives réduit la sédentarité et aide à atteindre 1 heure par jour."
             },
             {
-              "text": "",
+              "text": "Rester assis toute la semaine et pratiquer une seule séance intense de deux heures le dimanche.",
               "fraction": 0,
               "feedback": "Non : une pratique concentrée le week-end ne supprime pas la sédentarité quotidienne ni n'atteint 1 h par jour."
             },
             {
-              "text": "",
+              "text": "Conserver ses trajets en bus et remplacer la console par la télévision en position allongée.",
               "fraction": 0,
               "feedback": "Non : passer de la console à la télévision maintient la même sédentarité en période d'éveil."
             },
             {
-              "text": "",
+              "text": "Limiter son activité physique à trente minutes deux fois par semaine pour éviter la fatigue.",
               "fraction": 0,
               "feedback": "Non : pour un adolescent, la recommandation de l'OMS est de 1 heure par jour."
             }
@@ -562,22 +562,22 @@
           "feedback_erreur": "Une activité physique régulière favorise à la fois le bien-être physique (ventilation pulmonaire), mental (régulation du stress) et social (intégration).",
           "answers": [
             {
-              "text": "",
+              "text": "Cette pratique améliore la ventilation pulmonaire tout en renforçant la cohésion entre collègues.",
               "fraction": 100,
               "feedback": "Exact : cet argument relie un bénéfice physique (ventilation pulmonaire) et un bénéfice social (intégration/cohésion)."
             },
             {
-              "text": "",
+              "text": "Cette pratique supprime définitivement le besoin de sommeil tout en augmentant le stress.",
               "fraction": 0,
               "feedback": "Non : l'activité physique régule au contraire le stress et ne remplace pas le sommeil."
             },
             {
-              "text": "",
+              "text": "Cette pratique permet de dépasser la recommandation adulte de cinq heures par jour.",
               "fraction": 0,
               "feedback": "Non : la recommandation adulte de l'OMS est de 30 minutes par jour, 5 fois par semaine."
             },
             {
-              "text": "",
+              "text": "Cette pratique remplace la contraction des muscles squelettiques par une sédentarité active.",
               "fraction": 0,
               "feedback": "Non : la marche mobilise les muscles striés squelettiques et s'oppose à la sédentarité."
             }
