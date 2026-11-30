@@ -303,7 +303,7 @@ function rendrePanneauPilotageGrains(data) {
     const bgCard = g.statut === 'ouvert' ? '#ecfdf5' : (g.statut === 'cloture' ? '#eff6ff' : '#f8fafc');
     const borderCard = g.statut === 'ouvert' ? '#6ee7b7' : (g.statut === 'cloture' ? '#93c5fd' : '#cbd5e1');
     return `
-      <div style="background:${bgCard}; border:1.5px solid ${borderCard}; border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+      <div style="background:${bgCard}; border:1.5px solid ${borderCard}; border-radius:8px; padding:5px 8px; display:flex; flex-direction:column; gap:4px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <strong style="font-size:0.82rem; color:#0f172a;">${g.titre}</strong>
           <span style="font-size:0.72rem; color:#475569; white-space:nowrap;">${g.nb_questions} Q</span>
@@ -338,21 +338,21 @@ function rendreSuiviDirect(data) {
   const kpiEl = document.getElementById('liveDirectKpis');
   if (kpiEl) {
     kpiEl.innerHTML = `
-      <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px; text-align:center;">
-        <div style="font-size:0.75rem; color:#0369a1; font-weight:700; text-transform:uppercase;">Connectés</div>
-        <div style="font-size:1.3rem; font-weight:800; color:#0f172a;">${r.connectes || 0} / ${r.effectif_total || 0}</div>
+      <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:5px 8px; text-align:center;">
+        <div style="font-size:0.66rem; color:#0369a1; font-weight:700; text-transform:uppercase; line-height:1.1;">Connectés</div>
+        <div style="font-size:1.05rem; font-weight:800; line-height:1.2; color:#0f172a;">${r.connectes || 0} / ${r.effectif_total || 0}</div>
       </div>
-      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px; text-align:center;">
-        <div style="font-size:0.75rem; color:#15803d; font-weight:700; text-transform:uppercase;">Terminés / En cours</div>
-        <div style="font-size:1.3rem; font-weight:800; color:#15803d;">${r.termines || 0} <span style="font-size:0.9rem; color:#0284c7;">(${r.en_cours || 0} en cours)</span></div>
+      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:5px 8px; text-align:center;">
+        <div style="font-size:0.66rem; color:#15803d; font-weight:700; text-transform:uppercase; line-height:1.1;">Terminés / En cours</div>
+        <div style="font-size:1.05rem; font-weight:800; line-height:1.2; color:#15803d;">${r.termines || 0} <span style="font-size:0.9rem; color:#0284c7;">(${r.en_cours || 0} en cours)</span></div>
       </div>
-      <div style="background:#fefce8; border:1px solid #fef08a; border-radius:8px; padding:10px; text-align:center;">
-        <div style="font-size:0.75rem; color:#a16207; font-weight:700; text-transform:uppercase;">Moyenne provisoire</div>
-        <div style="font-size:1.3rem; font-weight:800; color:#854d0e;">${r.moyenne_provisoire !== null ? r.moyenne_provisoire.toFixed(1) + ' / 20' : '—'}</div>
+      <div style="background:#fefce8; border:1px solid #fef08a; border-radius:8px; padding:5px 8px; text-align:center;">
+        <div style="font-size:0.66rem; color:#a16207; font-weight:700; text-transform:uppercase; line-height:1.1;">Moyenne provisoire</div>
+        <div style="font-size:1.05rem; font-weight:800; line-height:1.2; color:#854d0e;">${r.moyenne_provisoire !== null ? r.moyenne_provisoire.toFixed(1) + ' / 20' : '—'}</div>
       </div>
-      <div style="background:${(r.hors_ecran_actuel > 0 || r.total_alertes_sorties > 0) ? '#fef2f2' : '#f8fafc'}; border:1px solid ${(r.hors_ecran_actuel > 0 || r.total_alertes_sorties > 0) ? '#fecaca' : '#e2e8f0'}; border-radius:8px; padding:10px; text-align:center;">
-        <div style="font-size:0.75rem; color:#b91c1c; font-weight:700; text-transform:uppercase;">Sorties d'application</div>
-        <div style="font-size:1.3rem; font-weight:800; color:${r.hors_ecran_actuel > 0 ? '#dc2626' : '#334155'};">
+      <div style="background:${(r.hors_ecran_actuel > 0 || r.total_alertes_sorties > 0) ? '#fef2f2' : '#f8fafc'}; border:1px solid ${(r.hors_ecran_actuel > 0 || r.total_alertes_sorties > 0) ? '#fecaca' : '#e2e8f0'}; border-radius:8px; padding:5px 8px; text-align:center;">
+        <div style="font-size:0.66rem; color:#b91c1c; font-weight:700; text-transform:uppercase; line-height:1.1;">Sorties d'application</div>
+        <div style="font-size:1.05rem; font-weight:800; line-height:1.2; color:${r.hors_ecran_actuel > 0 ? '#dc2626' : '#334155'};">
           ${r.hors_ecran_actuel > 0 ? `🚨 ${r.hors_ecran_actuel} dehors !` : `${r.total_alertes_sorties || 0} sortie(s)`}
         </div>
       </div>

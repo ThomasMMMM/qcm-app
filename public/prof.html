@@ -1141,7 +1141,7 @@
   <script src="/js/prof/fiches.js?v=20261124a"></script>
   <script src="/js/prof/classes.js?v=20261119b"></script>
   <script src="/js/prof/banque.js?v=20261129b"></script>
-  <script src="/js/prof/seances.js?v=20261128c"></script>
+  <script src="/js/prof/seances.js?v=20261130d"></script>
   <script src="/js/prof/resultats.js?v=20261120c"></script>
   <script src="/js/prof/export_pronote.js?v=20261120c"></script>
   <script src="/js/eleve/parcours_grains.js?v=20261130d"></script>
@@ -1170,9 +1170,9 @@
     </div>
   </div>
     <!-- MODALE SUIVI EN DIRECT DE LA CLASSE (LIVE CLASS MONITOR) -->
-  <div id="modalSuiviDirectClasse" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; align-items:center; justify-content:center; padding:14px;">
-    <div class="modal-content" style="background:#ffffff; width:96%; max-width:1220px; max-height:92vh; border-radius:12px; padding:18px; box-shadow:0 20px 45px rgba(15,23,42,0.35); display:flex; flex-direction:column; margin:auto;">
-      <div class="modal-header" style="border-bottom:2px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+  <div id="modalSuiviDirectClasse" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; align-items:center; justify-content:center; padding:8px;">
+    <div class="modal-content" style="background:#ffffff; width:98vw; max-width:1480px; height:95vh; max-height:95vh; border-radius:10px; padding:12px 14px; box-shadow:0 20px 45px rgba(15,23,42,0.35); display:flex; flex-direction:column; margin:auto;">
+      <div class="modal-header" style="border-bottom:1.5px solid #e2e8f0; padding-bottom:6px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; flex-shrink:0;">
         <div id="liveDirectTitreSeance" style="font-size:1.05rem; color:#0f172a;">📡 Suivi en direct de la classe</div>
         <div style="display:flex; gap:8px; align-items:center;">
           <span style="font-size:0.75rem; color:#16a34a; font-weight:700; background:#f0fdf4; padding:4px 8px; border-radius:99px; border:1px solid #bbf7d0;">● Actualisation auto (8s)</span>
@@ -1181,18 +1181,18 @@
         </div>
       </div>
 
-      <div id="liveDirectKpis" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:12px;"></div>
+      <div id="liveDirectKpis" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:8px; flex-shrink:0;"></div>
 
       <!-- Panneau de pilotage multi-séances des grains (visible uniquement pour les parcours v2) -->
-      <div id="liveDirectPilotageGrainsBox" style="display:none; background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:10px; padding:10px 14px; margin-bottom:12px;">
+      <div id="liveDirectPilotageGrainsBox" style="display:none; background:#f5f3ff; border:1px solid #c4b5fd; border-radius:8px; padding:6px 10px; margin-bottom:8px; flex-shrink:0;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <strong style="color:#5b21b6; font-size:0.9rem;">🎛️ Pilotage des Grains de la séquence (Multi-séances)</strong>
           <span style="font-size:0.76rem; color:#6d28d9;">Seuls les grains <strong>Ouverts</strong> ou <strong>Clôturés</strong> comptent dans la note finale.</span>
         </div>
-        <div id="liveDirectGrainsList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:8px;"></div>
+        <div id="liveDirectGrainsList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px;"></div>
       </div>
 
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 10px; margin-bottom:8px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; flex-shrink:0;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span style="font-size:0.78rem; font-weight:700; color:#475569;">Réussite par question :</span>
           <div id="liveDirectRadarQuestions" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
