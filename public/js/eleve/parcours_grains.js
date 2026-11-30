@@ -102,6 +102,75 @@ function calculerNotesParcoursGrains() {
   };
 }
 
+async function verifierEtOuvrirGrain(grainId) {
+  const codeSess = (typeof currentCode !== "undefined" && currentCode) ? currentCode : "";
+  const codeEl = (typeof currentEleveCode !== "undefined" && currentEleveCode) ? currentEleveCode : "";
+  if (!codeSess || !codeEl) {
+    alert("Session élève non identifiée.");
+    return;
+  }
+
+  const btn = document.getElementById("btn_acces_" + grainId);
+  const texteOrig = btn ? btn.innerHTML : "🔑 Accès";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = "⏳ Vérification...";
+  }
+
+  try {
+    const url = `/api/eleve_quiz?code=${encodeURIComponent(codeSess)}&code_eleve=${encodeURIComponent(codeEl)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: "no-store" });
+    const data = await res.json();
+
+    if (!res.ok || !data || !data.parcours || !Array.isArray(data.parcours.grains)) {
+      window.messageVerrouillageGrain = "⚠️ Impossible de joindre le serveur. Vérifie ta connexion puis réessaie.";
+      rendreInterfaceParcoursGrains();
+      return;
+    }
+
+    // Mettre a jour les statuts de tous les grains depuis la base D1
+    const anciensGrains = (window.parcoursGrainsActif && window.parcoursGrainsActif.grains) || [];
+    window.parcoursGrainsActif.grains = data.parcours.grains.map(ng => {
+      const ancien = anciensGrains.find(ag => ag.id === ng.id);
+      return ancien ? Object.assign({}, ancien, { statut: ng.statut, refaire_autorise: ng.refaire_autorise }) : ng;
+    });
+
+    const cible = window.parcoursGrainsActif.grains.find(g => g.id === grainId);
+    const estBonus = cible && Boolean(cible.est_bonus);
+    const principaux = window.parcoursGrainsActif.grains.filter(gr => !gr.est_bonus);
+    const tousPrincipauxTermines = principaux.length > 0 && principaux.every(gr => (window.etatProgressionGrains[gr.id] || {}).termine);
+
+    if (estBonus && !tousPrincipauxTermines) {
+      window.messageVerrouillageGrain = "🌟 Cette étape bonus se débloquera automatiquement dès que tu auras terminé toutes les étapes précédentes.";
+      rendreInterfaceParcoursGrains();
+      return;
+    }
+
+    if (cible && (cible.statut === "ouvert" || (estBonus && tousPrincipauxTermines))) {
+      window.messageVerrouillageGrain = "";
+      const dejaFait = Boolean((window.etatProgressionGrains[grainId] || {}).termine);
+      ouvrirGrainEleve(grainId, dejaFait);
+      return;
+    }
+
+    if (cible && cible.statut === "cloture") {
+      window.messageVerrouillageGrain = "✅ Cette étape est désormais clôturée par l'enseignant. Tu peux relire le cours.";
+      rendreInterfaceParcoursGrains();
+      return;
+    }
+
+    window.messageVerrouillageGrain = "🔒 Cette étape est encore verrouillée par l'enseignant. Patiente qu'il l'ouvre puis clique à nouveau sur « Accès ».";
+    rendreInterfaceParcoursGrains();
+  } catch (err) {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = texteOrig;
+    }
+    window.messageVerrouillageGrain = "⚠️ Erreur réseau lors de la vérification. Réessaie dans un instant.";
+    rendreInterfaceParcoursGrains();
+  }
+}
+
 function demarrerLecteurParcoursGrains(data) {
   window.parcoursGrainsActif = data.parcours; window.etatAnalyseIntro = {}; window.indexQuestionIntro = 0; window.revoirAnalyseIntro = false;
   window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu");
@@ -424,14 +493,30 @@ function rendreInterfaceParcoursGrains() {
               ? `<span style="background:#fef9c3; color:#854d0e; border:1px solid #fde047; padding:3px 9px; border-radius:8px; font-size:0.8rem; font-weight:800;">Note : ${etatG.note_grain.toFixed(1)} / 20</span>`
               : ``;
 
+            const estBonus = Boolean(g.est_bonus);
+            const principauxSommaire = (p.grains || []).filter(gr => !gr.est_bonus);
+            const tousPrincipauxOk = principauxSommaire.length > 0 && principauxSommaire.every(gr => (window.etatProgressionGrains[gr.id] || {}).termine);
+            const bonusDebloque = estBonus && tousPrincipauxOk;
+
+            if (estBonus && !bonusDebloque) {
+              badgeStatut = `<span style="background:#fef3c7; color:#92400e; padding:3px 9px; border-radius:99px; font-size:0.75rem; font-weight:800;">🌟 Bonus (+2 pts) — À débloquer</span>`;
+            } else if (bonusDebloque && !estCloture) {
+              badgeStatut = `<span style="background:#fef3c7; color:#b45309; padding:3px 9px; border-radius:99px; font-size:0.75rem; font-weight:800;">🌟 Bonus débloqué (+2 pts)</span>`;
+            }
+
             let boutonAction = ``;
-            if (estPause && !estSimuProf) {
-              boutonAction = `<button type="button" class="btn" disabled style="background:#cbd5e1; color:#64748b; cursor:not-allowed; margin:0; padding:7px 12px; font-size:0.82rem;">🔒 Verrouillé</button>`;
-            } else if (estPause && estSimuProf) {
+            if ((estPause && !bonusDebloque) && !estSimuProf) {
+              boutonAction = `<button id="btn_acces_${g.id}" type="button" class="btn" style="background:#f59e0b; color:#ffffff; border:1px solid #d97706; margin:0; padding:8px 14px; font-size:0.84rem; font-weight:700;" onclick="verifierEtOuvrirGrain('${g.id}')">🔑 Accès</button>`;
+            } else if (estPause && !bonusDebloque && estSimuProf) {
               boutonAction = `<button type="button" class="btn" style="background:#7c3aed; color:#ffffff; margin:0; padding:8px 14px; font-size:0.84rem;" onclick="ouvrirGrainEleve('${g.id}', false)">👁️ Tester (en pause)</button>`;
-            } else if (estOuvert && (!etatG.termine || g.refaire_autorise)) {
-              const labelBtn = etatG.termine ? "🔄 Refaire ce grain" : "▶️ Commencer ce grain";
-              boutonAction = `<button type="button" class="btn btn-success" style="margin:0; padding:8px 14px; font-size:0.84rem;" onclick="ouvrirGrainEleve('${g.id}', ${etatG.termine ? 'true' : 'false'})">${labelBtn}</button>`;
+            } else if ((estOuvert || bonusDebloque) && (!etatG.termine || g.refaire_autorise)) {
+              if (estBonus) {
+                const labelBonus = etatG.termine ? "🌟 Revoir ce bonus" : "🌟 Découvrir ce bonus (optionnel)";
+                boutonAction = `<button type="button" class="btn" style="background:#d97706; color:#ffffff; border:1px solid #b45309; margin:0; padding:8px 14px; font-size:0.84rem; font-weight:700;" onclick="ouvrirGrainEleve('${g.id}', ${etatG.termine ? 'true' : 'false'})">${labelBonus}</button>`;
+              } else {
+                const labelBtn = etatG.termine ? "🔄 Refaire ce grain" : "▶️ Commencer ce grain";
+                boutonAction = `<button type="button" class="btn btn-success" style="margin:0; padding:8px 14px; font-size:0.84rem;" onclick="ouvrirGrainEleve('${g.id}', ${etatG.termine ? 'true' : 'false'})">${labelBtn}</button>`;
+              }
             } else {
               boutonAction = `<button type="button" class="btn" style="background:#0284c7; margin:0; padding:7px 12px; font-size:0.82rem;" onclick="consulterCapsuleSeule('${g.id}')">📖 Relire le cours</button>`;
             }
@@ -440,7 +525,7 @@ function rendreInterfaceParcoursGrains() {
               ? (g.refaire_autorise ? ' • 🔄 Entraînement libre (refaire autorisé)' : ' • 📝 1 seule tentative évaluée')
               : '';
             return `
-              <div style="background:#ffffff; border:1.5px solid ${estOuvert ? '#86efac' : '#e2e8f0'}; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; ${estPause ? 'opacity:0.72;' : ''}">
+              <div style="background:${estBonus ? '#fffbeb' : '#ffffff'}; border:1.5px solid ${estBonus ? '#f59e0b' : (estOuvert ? '#86efac' : '#e2e8f0')}; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                 <div style="flex:1; min-width:220px;">
                   <div style="font-size:0.96rem; font-weight:700; color:#0f172a; margin-bottom:6px;">${g.titre}</div>
                   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.78rem; color:#64748b;">
