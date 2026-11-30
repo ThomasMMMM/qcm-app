@@ -731,7 +731,7 @@ function rendreInterfaceParcoursGrains() {
           </div>
         </div>
 
-        <div style="font-size:0.96rem; color:#0f172a; line-height:1.55;">${q.enonce}</div>
+        ${q.type === "cloze" && Array.isArray(q.etapes) ? "" : `<div style="font-size:0.96rem; color:#0f172a; line-height:1.55;">${q.enonce}</div>`}
         ${zoneReponseHtml}
 
         <div id="grainQuestionFeedback" style="margin-top:12px;"></div>
