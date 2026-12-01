@@ -144,10 +144,13 @@ function ouvrirRubriqueProf(idRubrique) {
 }
 
 function actualiserCompteursTuiles() {
-  // 1. Banque QCM
-  const nbQ = (typeof listeBanqueQcmMemoire !== 'undefined') ? listeBanqueQcmMemoire.length : 0;
+  // 1. Banque QCM & Banque Parcours
+  const listeB = (typeof listeBanqueQcmMemoire !== 'undefined') ? listeBanqueQcmMemoire : [];
+  const nbParcours = listeB.filter(item => Number(item.est_parcours_grains) === 1).length;
+  const nbQ = listeB.filter(item => Number(item.est_parcours_grains) !== 1).length;
   setText('kpiNbQcm', nbQ);
   setText('navBadgeBanque', nbQ);
+  setText('navBadgeBanqueParcours', nbParcours);
   setText('kpiSubQcm', nbQ > 1 ? 'Questionnaires disponibles' : 'Questionnaire disponible');
 
   // 2. Classes & Élèves

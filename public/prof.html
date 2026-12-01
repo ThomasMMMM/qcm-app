@@ -355,6 +355,11 @@
           <span>Banque QCM</span>
           <span class="sidebar-badge" id="navBadgeBanque">0</span>
         </button>
+        <button type="button" class="sidebar-link" data-target="rubriqueBanqueParcours" onclick="ouvrirRubriqueProf('rubriqueBanqueParcours')">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>Banque Parcours</span>
+          <span class="sidebar-badge" style="background:#ede9fe; color:#6d28d9;" id="navBadgeBanqueParcours">0</span>
+        </button>
         <button type="button" class="sidebar-link" data-target="rubriqueFiches" onclick="ouvrirRubriqueProf('rubriqueFiches')">
           <i class="fa-solid fa-book-open"></i>
           <span>Fiches Synthèse</span>
@@ -715,6 +720,56 @@
                 </tr>
               </thead>
               <tbody id="tableBanqueQcmBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      
+      <!-- RUBRIQUE 4B : BANQUE DE PARCOURS -->
+      <div id="rubriqueBanqueParcours" class="rubrique-contenu-prof" style="display:none;">
+        <div class="card">
+          <h3><i class="fa-solid fa-graduation-cap" style="color:#7c3aed;"></i> Banque de Parcours (Séquences d'apprentissage en grains)</h3>
+          <p style="color:#64748b; font-size:0.88rem; margin-bottom:12px;">
+            Importez vos parcours d'apprentissage au format JSON v2, modifiez leurs grains, liez une fiche synthèse ou testez-les en mode élève.
+          </p>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; align-items:flex-end; margin-bottom:16px; background:#faf5ff; border:1px solid #e9d5ff; border-radius:8px; padding:12px;">
+            <div>
+              <label style="font-weight:bold; font-size:0.85rem; color:#581c87;">Fichier Parcours JSON v2 * :</label>
+              <input type="file" id="jsonParcoursInput" accept=".json" class="input-field" style="margin-bottom:0;">
+            </div>
+            <div>
+              <label style="font-weight:bold; font-size:0.85rem; color:#581c87;">Matière associée :</label>
+              <select id="selectParcoursMatiereImport" class="input-field" style="margin-bottom:0;" onchange="majSelectCompetencesImportParcours()">
+                <option value="">-- Aucune matière --</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-weight:bold; font-size:0.85rem; color:#581c87;">Compétence évaluée :</label>
+              <select id="selectParcoursCompetenceImport" class="input-field" style="margin-bottom:0;">
+                <option value="">-- Sélectionner une matière d'abord --</option>
+              </select>
+            </div>
+            <div>
+              <button type="button" class="btn" style="width:100%; justify-content:center; margin:0; padding:10px 18px; background:#7c3aed;" onclick="importerDansBanqueParcours()">
+                <i class="fa-solid fa-plus"></i> Ajouter le parcours
+              </button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Titre du Parcours</th>
+                  <th style="text-align:left; width:265px;">Matière & Compétence</th>
+                  <th style="text-align:left; width:210px;">Fiche synthèse liée</th>
+                  <th style="text-align:center; width:92px;">Date</th>
+                  <th style="text-align:center; width:225px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBanqueParcoursBody"></tbody>
             </table>
           </div>
         </div>
@@ -1138,10 +1193,10 @@
   </div>
 
   <!-- CHARGEMENT DES MODULES JS PROFESSEUR -->
-  <script src="/js/prof/auth.js?v=20261118a"></script>
+  <script src="/js/prof/auth.js?v=569345"></script>
   <script src="/js/prof/fiches.js?v=20261124a"></script>
   <script src="/js/prof/classes.js?v=20261119b"></script>
-  <script src="/js/prof/banque.js?v=20261129b"></script>
+  <script src="/js/prof/banque.js?v=569345"></script>
   <script src="/js/prof/seances.js?v=390701"></script>
   <script src="/js/prof/resultats.js?v=858016"></script>
   <script src="/js/prof/export_pronote.js?v=858016"></script>
