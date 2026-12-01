@@ -2331,9 +2331,15 @@
       document.getElementById('dashEleveClasse').innerText = el.classe_nom;
       const avatarEl = document.getElementById('dashEleveAvatar');
       if (avatarEl && el.prenom) avatarEl.innerText = el.prenom.trim().charAt(0).toUpperCase();
-      document.getElementById('dashEleveBadgePap').innerHTML = el.est_pap 
-        ? '<span class="badge" style="background:#fdf4ff; color:#7e22ce; border:1px solid #e9d5ff; font-size:0.75rem;">Aménagement PAP</span>' 
-        : '';
+      const soldeBonus = Number(el.solde_bonus || 0);
+      const pctBonus = Math.min(100, Math.round(soldeBonus % 100));
+      const paliersDispo = Math.floor(soldeBonus / 100);
+      document.getElementById('dashEleveBadgePap').innerHTML = (el.est_pap
+        ? '<span class="badge" style="background:#fdf4ff; color:#7e22ce; border:1px solid #e9d5ff; font-size:0.75rem; margin-right:6px;">Aménagement PAP</span>'
+        : '') +
+        `<span class="badge" title="Réussissez des grains bonus (+25 bonus) et échangez 100 bonus contre +1 point sur n'importe quel QCM !" style="background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e; border:1px solid #f59e0b; font-size:0.78rem; font-weight:800; padding:4px 10px;">
+          ⭐ Cagnotte : ${soldeBonus} bonus ${paliersDispo > 0 ? '(' + paliersDispo + ' pt disponible !)' : '(' + pctBonus + '/100)'}
+        </span>`;
 
             const contParcours = document.getElementById('conteneurParcoursAFaire');
       const contAFaire = document.getElementById('conteneurQcmAFaire');
@@ -2431,7 +2437,11 @@
                   <td>${new Date(p.date_soumission).toLocaleDateString()} à ${new Date(p.date_soumission).toLocaleTimeString()}</td>
                   <td style="text-align:center;">
                     <strong style="color:var(--pronote-blue); font-size:1.05rem;">${p.note} / ${p.total}</strong>
-                    </td>
+                    ${Number(p.bonus_points_utilises) > 0 ? '<div style="font-size:0.72rem; color:#b45309; font-weight:700;">⭐ +1 pt bonus appliqué</div>' : ''}
+                    ${(Number(el.solde_bonus || 0) >= 100 && Number(p.note) < Number(p.total || 20) && Number(p.exporte_pronote) !== 1 && Number(p.bonus_points_utilises || 0) === 0)
+                      ? `<div style="margin-top:4px;"><button type="button" onclick="utiliserCagnotteBonusSurCopie(${p.id})" style="background:#f59e0b; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.74rem; font-weight:800; cursor:pointer;">⭐ +1 pt (100 bonus)</button></div>`
+                      : ''}
+                  </td>
                     <td style="text-align:center;">
                       ${Number(p.exporte_pronote) === 1
                         ? '<span class="badge" style="background:#dcfce7; color:#15803d; font-weight:700;">✓ Sur Pronote</span>'
@@ -2442,6 +2452,32 @@
             </tbody>
           </table>
         `;
+      }
+    }
+
+    
+    async function utiliserCagnotteBonusSurCopie(resultatId) {
+      if (!sessionEleve || !sessionEleve.eleve) return;
+      if (!confirm("Utiliser 100 points de votre cagnotte bonus pour gagner +1 point sur cette note ?")) return;
+      try {
+        const res = await fetch('/api/eleve_espace', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'utiliser_bonus',
+            code_eleve: sessionEleve.eleve.code_eleve,
+            resultat_id: resultatId
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Impossible d'utiliser les bonus.");
+          return;
+        }
+        alert("⭐ Bravo ! +1 point ajouté (nouvelle note : " + data.nouvelle_note + "/20). Solde restant : " + data.solde_bonus + " bonus.");
+        actualiserEspaceEleve();
+      } catch (e) {
+        alert("Erreur réseau lors de l'utilisation du bonus.");
       }
     }
 
@@ -4988,6 +5024,6 @@
       });
     })();
   </script>
-  <script src="/js/eleve/parcours_grains.js?v=752477"></script>
+  <script src="/js/eleve/parcours_grains.js?v=334970"></script>
 </body>
 </html>
