@@ -175,7 +175,7 @@ export async function onRequestGet(context) {
     let queryNotes = `
       SELECT r.id, r.nom, r.prenom, r.classe, r.qcm_titre, r.note, r.total, r.session_code, r.seance_id, r.date_soumission,
              r.nb_sorties, COALESCE(r.duree_sorties, 0) AS duree_sorties, r.questions_traitees, r.questions_totales,
-             r.note_proportionnelle, r.note_eval_finale, COALESCE(r.exporte_pronote, 0) AS exporte_pronote,
+             r.note_proportionnelle, r.note_eval_finale, COALESCE(r.bonus_points_utilises, 0) AS bonus_points_utilises, COALESCE(r.exporte_pronote, 0) AS exporte_pronote,
              s.code_session, c.nom AS classe_nom, q.titre AS qcm_nom
       FROM resultats_qcm r
       LEFT JOIN seances s ON r.seance_id = s.id

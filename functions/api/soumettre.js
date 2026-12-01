@@ -15,6 +15,7 @@ export async function onRequestPost(context) {
       questions_totales,
       note_proportionnelle,
       note_eval_finale,
+      bonus_grains_valides,
       reponses_detaillees
     } = body;
 
@@ -131,7 +132,49 @@ export async function onRequestPost(context) {
       console.error("Erreur insertion resultats_qcm :", e1);
     }
 
-    return new Response(JSON.stringify({ success: true }), {
+    
+    // Attribution des points bonus (25 bonus par grain bonus validé, 1 seule fois par grain/séance)
+    try {
+      await env.DB.prepare("ALTER TABLE eleves ADD COLUMN solde_bonus INTEGER DEFAULT 0").run();
+    } catch (eColB) {}
+    try {
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS eleves_bonus_gains (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          code_eleve TEXT NOT NULL,
+          seance_id INTEGER NOT NULL,
+          grain_id TEXT NOT NULL,
+          points_gagnes INTEGER DEFAULT 25,
+          date_gain DATETIME DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE(code_eleve, seance_id, grain_id)
+        )
+      `).run();
+    } catch (eTabB) {}
+
+    let nouveauxBonusCredites = 0;
+    if (Array.isArray(bonus_grains_valides) && bonus_grains_valides.length > 0 && seance_id) {
+      const mCodeB = String(prenom || "").match(/\[(?:CODE:\s*)?([A-Z0-9_-]+)\]/i);
+      if (mCodeB) {
+        const cUpB = mCodeB[1].toUpperCase();
+        for (const gIdRaw of bonus_grains_valides) {
+          const gId = String(gIdRaw || "").trim();
+          if (!gId) continue;
+          try {
+            const insB = await env.DB.prepare(
+              "INSERT OR IGNORE INTO eleves_bonus_gains (code_eleve, seance_id, grain_id, points_gagnes) VALUES (?, ?, ?, 25)"
+            ).bind(cUpB, seance_id, gId).run();
+            if (insB && insB.meta && Number(insB.meta.changes || 0) > 0) {
+              await env.DB.prepare(
+                "UPDATE eleves SET solde_bonus = COALESCE(solde_bonus, 0) + 25 WHERE UPPER(TRIM(code_eleve)) = ?"
+              ).bind(cUpB).run();
+              nouveauxBonusCredites += 25;
+            }
+          } catch (eGain) {}
+        }
+      }
+    }
+
+    return new Response(JSON.stringify({ success: true, nouveaux_bonus_credites: nouveauxBonusCredites }), {
       headers: { "Content-Type": "application/json" }
     });
   } catch (err) {

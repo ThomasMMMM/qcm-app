@@ -55,6 +55,7 @@ function calculerNotesParcoursGrains() {
   let totalPointsObtenus = 0;
   let totalPointsBonusMax = 0;
   let totalPointsBonusObtenus = 0;
+  const bonusGrainsValides = [];
   let totalPointsEvalMax = 0;
   let totalPointsEvalObtenus = 0;
   let nbQuestionsEvalRepondues = 0;
@@ -71,6 +72,19 @@ function calculerNotesParcoursGrains() {
 
     if (!estBonus && !estEvalFinale && estActif) grainsActifsCount++;
     if (!estBonus && !estEvalFinale && estActif && etatG.termine) grainsCompletesCount++;
+
+    if (estBonus) {
+      let gMax = 0, gObt = 0, gRep = 0;
+      (g.questions || []).forEach((q, qIdx) => {
+        const pm = Number(q.points) || 1;
+        gMax += pm;
+        const ri = etatG.reponses_q ? etatG.reponses_q[qIdx] : null;
+        if (ri && ri.etat) { gRep++; gObt += Number(ri.score || 0); }
+      });
+      if (gMax > 0 && gRep === (g.questions || []).length && (gObt / gMax) >= 0.75) {
+        bonusGrainsValides.push(g.id);
+      }
+    }
 
     (g.questions || []).forEach((q, qIdx) => {
       const ptsMax = Number(q.points) || 1;
@@ -112,11 +126,8 @@ function calculerNotesParcoursGrains() {
   const noteBase20 = totalPointsTraites > 0
     ? (totalPointsObtenus / totalPointsTraites) * 20
     : 0;
-  const bonus20 = totalPointsBonusMax > 0
-    ? (totalPointsBonusObtenus / totalPointsBonusMax) * 2
-    : 0;
   const noteGlobale20 = totalPointsTraites > 0
-    ? Math.min(20, Math.round((noteBase20 + bonus20) * 10) / 10)
+    ? Math.min(20, Math.round(noteBase20 * 10) / 10)
     : 0;
   const noteEvalFinale20 = (nbQuestionsEvalRepondues > 0 && totalPointsEvalMax > 0)
     ? Math.round(((totalPointsEvalObtenus / totalPointsEvalMax) * 20) * 10) / 10
@@ -125,6 +136,7 @@ function calculerNotesParcoursGrains() {
   return {
     noteGlobale20,
     noteEvalFinale20,
+    bonusGrainsValides,
     totalPointsObtenus,
     totalPointsActifs: totalPointsTraites,
     grainsActifsCount,
@@ -1270,6 +1282,7 @@ function sauvegarderCopieGrainsSilencieuse(statutForce) {
           questions_totales: bilan.suiviReponses.length,
           note_proportionnelle: bilan.noteGlobale20,
           note_eval_finale: bilan.noteEvalFinale20,
+          bonus_grains_valides: bilan.bonusGrainsValides,
           reponses_detaillees: bilan.detailsReponses
         })
       });
@@ -1312,6 +1325,7 @@ async function enregistrerEtTerminerSessionGrains() {
         questions_totales: bilan.suiviReponses.length,
         note_proportionnelle: bilan.noteGlobale20,
           note_eval_finale: bilan.noteEvalFinale20,
+          bonus_grains_valides: bilan.bonusGrainsValides,
         reponses_detaillees: bilan.detailsReponses
       })
     });

@@ -32,6 +32,58 @@ export async function onRequestPost(context) {
   try {
     const { request, env } = context;
     const body = await request.json();
+    
+    // Migration colonnes bonus si absentes
+    try { await env.DB.prepare("ALTER TABLE eleves ADD COLUMN solde_bonus INTEGER DEFAULT 0").run(); } catch (e) {}
+    try { await env.DB.prepare("ALTER TABLE resultats_qcm ADD COLUMN bonus_points_utilises INTEGER DEFAULT 0").run(); } catch (e) {}
+
+    // Action dédiée : dépenser 100 bonus pour gagner +1 point sur une copie
+    if (body.action === "utiliser_bonus") {
+      const cleanCodeB = String(body.code_eleve || "").trim().toUpperCase();
+      const resultatId = parseInt(body.resultat_id, 10);
+      if (!cleanCodeB || isNaN(resultatId)) {
+        return new Response(JSON.stringify({ error: "Paramètres invalides" }), { status: 400 });
+      }
+      const elRow = await env.DB.prepare(
+        "SELECT id, COALESCE(solde_bonus, 0) AS solde_bonus FROM eleves WHERE UPPER(TRIM(code_eleve)) = ? LIMIT 1"
+      ).bind(cleanCodeB).first();
+      if (!elRow || Number(elRow.solde_bonus) < 100) {
+        return new Response(JSON.stringify({ error: "Il faut au moins 100 bonus pour gagner +1 point." }), { status: 400 });
+      }
+
+      const copieRow = await env.DB.prepare(
+        "SELECT id, note, total, COALESCE(exporte_pronote, 0) AS exporte_pronote, COALESCE(bonus_points_utilises, 0) AS bonus_points_utilises FROM resultats_qcm WHERE id = ? AND UPPER(prenom) LIKE ?"
+      ).bind(resultatId, `%${cleanCodeB}%`).first();
+
+      if (!copieRow) {
+        return new Response(JSON.stringify({ error: "Copie introuvable." }), { status: 404 });
+      }
+      if (Number(copieRow.exporte_pronote) === 1) {
+        return new Response(JSON.stringify({ error: "Cette note a déjà été exportée vers Pronote." }), { status: 400 });
+      }
+      if (Number(copieRow.bonus_points_utilises) >= 1) {
+        return new Response(JSON.stringify({ error: "Vous avez déjà utilisé un bonus (+1 pt) sur cette copie." }), { status: 400 });
+      }
+      const maxNote = Number(copieRow.total || 20);
+      if (Number(copieRow.note) >= maxNote) {
+        return new Response(JSON.stringify({ error: "Votre note est déjà au maximum (" + maxNote + "/" + maxNote + ")." }), { status: 400 });
+      }
+
+      const nouvelleNote = Math.min(maxNote, Math.round((Number(copieRow.note) + 1) * 100) / 100);
+      const nouveauSolde = Number(elRow.solde_bonus) - 100;
+
+      await env.DB.prepare("UPDATE eleves SET solde_bonus = ? WHERE id = ?").bind(nouveauSolde, elRow.id).run();
+      await env.DB.prepare(
+        "UPDATE resultats_qcm SET note = ?, note_proportionnelle = CASE WHEN note_proportionnelle IS NOT NULL THEN MIN(?, note_proportionnelle + 1) ELSE NULL END, bonus_points_utilises = 1 WHERE id = ?"
+      ).bind(nouvelleNote, maxNote, copieRow.id).run();
+
+      return new Response(JSON.stringify({
+        success: true,
+        nouvelle_note: nouvelleNote,
+        solde_bonus: nouveauSolde
+      }), { headers: { "Content-Type": "application/json" } });
+    }
+
     const { prenom, date_naissance, code_eleve } = body;
 
     if (!prenom || !code_eleve) {
@@ -43,7 +95,7 @@ export async function onRequestPost(context) {
     const cleanDate = (date_naissance || "").trim();
 
     const queryEleve = `
-      SELECT e.id, e.prenom, e.date_naissance, e.code_eleve, e.classe_id, COALESCE(e.est_pap, 0) AS est_pap,
+      SELECT e.id, e.prenom, e.date_naissance, e.code_eleve, e.classe_id, COALESCE(e.est_pap, 0) AS est_pap, COALESCE(e.solde_bonus, 0) AS solde_bonus,
              c.nom AS classe_nom
       FROM eleves e
       INNER JOIN classes c ON e.classe_id = c.id
@@ -114,7 +166,7 @@ export async function onRequestPost(context) {
     try {
       const prenomBase = cleanPrenom.split(/\s+/)[0];
       const resCopies = await env.DB.prepare(`
-        SELECT DISTINCT r.id, COALESCE(r.seance_id, s.id) AS seance_id, r.note, r.total, r.note_proportionnelle, r.questions_traitees, r.questions_totales, COALESCE(r.exporte_pronote, 0) AS exporte_pronote,
+        SELECT DISTINCT r.id, COALESCE(r.seance_id, s.id) AS seance_id, r.note, r.total, r.note_proportionnelle, r.questions_traitees, r.questions_totales, COALESCE(r.exporte_pronote, 0) AS exporte_pronote, COALESCE(r.bonus_points_utilises, 0) AS bonus_points_utilises,
                r.date_soumission, COALESCE(s.code_session, r.session_code) AS code_session, COALESCE(s.actif, 1) AS seance_actif,
                COALESCE(q.titre, r.qcm_titre) AS qcm_titre, q.matiere_id, q.competence_code, CASE WHEN q.data_json LIKE '%"parcours_grains"%' THEN 1 ELSE 0 END AS est_parcours_grains
         FROM resultats_qcm r
@@ -306,7 +358,8 @@ export async function onRequestPost(context) {
         classe_id: eleve.classe_id,
         classe_nom: eleve.classe_nom,
         code_eleve: eleve.code_eleve,
-        est_pap: eleve.est_pap === 1
+        est_pap: eleve.est_pap === 1,
+        solde_bonus: Number(eleve.solde_bonus || 0)
       },
       a_faire: aFaire,
       passes: passes,
