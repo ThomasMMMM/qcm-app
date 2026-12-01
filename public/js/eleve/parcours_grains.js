@@ -277,6 +277,8 @@ function demarrerLecteurParcoursGrains(data) {
   const estSimuInit = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
   if (estSimuInit) {
     window.etatProgressionGrains = {};
+  } else {
+    rehydraterProgressionGrainsDepuisServeur(data);
   }
   const aDejaProgression = Object.keys(window.etatProgressionGrains || {}).length > 0;
   window.etapeGrainCourante = (data.parcours && data.parcours.introduction && (!aDejaProgression || estSimuInit)) ? "introduction" : "sommaire";
@@ -1449,4 +1451,81 @@ function validerQuestionIntro(qIdx) {
     };
   }
   rendreInterfaceParcoursGrains();
+}
+
+
+async function rehydraterProgressionGrainsDepuisServeur(data) {
+  try {
+    if (!window.parcoursGrainsActif || !Array.isArray(window.parcoursGrainsActif.grains)) return;
+    const seanceId = data.seance_id || (typeof currentSeanceId !== "undefined" ? currentSeanceId : null);
+    const el = (typeof sessionEleve !== "undefined" && sessionEleve && sessionEleve.eleve) ? sessionEleve.eleve : null;
+    const codeEl = el ? (el.code_eleve || el.code_perso || "") : "";
+    if (!seanceId || !codeEl) return;
+
+    const res = await fetch(`/api/suivi_direct?seance_id=${encodeURIComponent(seanceId)}&code_eleve=${encodeURIComponent(codeEl)}&t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const payload = await res.json();
+    if (!payload || !payload.found || !payload.suivi || !payload.suivi.reponses_json) return;
+
+    let repServeur = [];
+    try { repServeur = JSON.parse(payload.suivi.reponses_json || "[]"); } catch (e) {}
+    if (!Array.isArray(repServeur) || repServeur.every(r => !r)) return;
+
+    let offsetQ = 0;
+    let modifie = false;
+
+    window.parcoursGrainsActif.grains.forEach((g) => {
+      const qsG = Array.isArray(g.questions) ? g.questions : [];
+      const etatActuel = window.etatProgressionGrains[g.id] || {};
+      let ptsObt = 0;
+      let ptsMax = 0;
+      let nbRep = 0;
+      const reponsesQ = Object.assign({}, etatActuel.reponses_q || {});
+      const essaisParQ = Object.assign({}, etatActuel.essais_par_q || {});
+
+      qsG.forEach((q, idxQ) => {
+        const rep = repServeur[offsetQ + idxQ];
+        const maxQ = Number(q.points || (rep && rep.max) || 1);
+        ptsMax += maxQ;
+        if (rep && rep.etat) {
+          nbRep++;
+          ptsObt += Number(rep.score || 0);
+          if (!reponsesQ[idxQ]) {
+            reponsesQ[idxQ] = {
+              etat: rep.etat,
+              score: Number(rep.score || 0),
+              max: maxQ,
+              restaure_serveur: true
+            };
+          }
+          if (!essaisParQ[idxQ]) essaisParQ[idxQ] = 1;
+        }
+      });
+
+      if (nbRep > 0 && !etatActuel.termine) {
+        const toutFait = (nbRep >= qsG.length);
+        window.etatProgressionGrains[g.id] = {
+          amorce_ok: true,
+          note_grain: ptsMax > 0 ? Math.round(((ptsObt / ptsMax) * 20) * 100) / 100 : 0,
+          score_obtenu: ptsObt,
+          score_max: ptsMax,
+          essais_par_q: essaisParQ,
+          reponses_q: reponsesQ,
+          termine: toutFait
+        };
+        modifie = true;
+      }
+      offsetQ += qsG.length;
+    });
+
+    if (modifie) {
+      sauvegarderProgressionGrainsLocale();
+      if (window.etapeGrainCourante === "introduction" || window.etapeGrainCourante === "sommaire") {
+        window.etapeGrainCourante = "sommaire";
+      }
+      if (typeof rendreInterfaceParcoursGrains === "function") {
+        rendreInterfaceParcoursGrains();
+      }
+    }
+  } catch (e) {}
 }
