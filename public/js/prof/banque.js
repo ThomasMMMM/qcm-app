@@ -70,6 +70,14 @@ function parserQuestionClozeMoodle(enonceHtml, pointsDefaut) {
 }
 
 function alimenterSelectMatieresBanque() {
+  const selMatParcours = document.getElementById('selectParcoursMatiereImport');
+  if (selMatParcours) {
+    const valP = selMatParcours.value;
+    const matsP = (typeof listeMatieresMemoire !== 'undefined') ? listeMatieresMemoire : [];
+    selMatParcours.innerHTML = '<option value="">-- Aucune matière --</option>' +
+      matsP.map(m => `<option value="${m.id}">${m.nom}</option>`).join('');
+    if (valP) selMatParcours.value = valP;
+  }
   const selMat = document.getElementById('selectBanqueMatiereImport');
   if (!selMat) return;
   const matieres = (typeof listeMatieresMemoire !== 'undefined') ? listeMatieresMemoire : [];
@@ -179,14 +187,13 @@ async function modifierCompetenceQcmInline(qcmId, nouvelleMatiereId, nouvelleCom
 
 function afficherTableauBanqueQcm() {
   const tbody = document.getElementById('tableBanqueQcmBody');
-  if (!tbody) return;
+  const tbodyParcours = document.getElementById('tableBanqueParcoursBody');
+  if (!tbody && !tbodyParcours) return;
 
   const matieres = (typeof listeMatieresMemoire !== 'undefined') ? listeMatieresMemoire : [];
   const fiches = (typeof listeFichesMemoire !== 'undefined') ? listeFichesMemoire : [];
 
-  tbody.innerHTML = listeBanqueQcmMemoire.length === 0
-    ? "<tr><td colspan='5' style='text-align:center; color:#94a3b8; padding:14px;'>Aucun QCM enregistré.</td></tr>"
-    : listeBanqueQcmMemoire.map(q => {
+  const genererLigneBanque = (q) => {
       const mat = matieres.find(m => Number(m.id) === Number(q.matiere_id));
       const comps = (mat && Array.isArray(mat.competences)) ? mat.competences : [];
 
@@ -241,7 +248,24 @@ function afficherTableauBanqueQcm() {
           </td>
         </tr>
       `;
-    }).join('');
+    };
+
+  const listeQcmClassiques = listeBanqueQcmMemoire.filter(q => Number(q.est_parcours_grains) !== 1);
+  const listeParcours = listeBanqueQcmMemoire.filter(q => Number(q.est_parcours_grains) === 1);
+
+  if (tbody) {
+    tbody.innerHTML = listeQcmClassiques.length === 0
+      ? "<tr><td colspan='5' style='text-align:center; color:#94a3b8; padding:14px;'>Aucun QCM enregistré.</td></tr>"
+      : listeQcmClassiques.map(genererLigneBanque).join('');
+  }
+
+  if (tbodyParcours) {
+    tbodyParcours.innerHTML = listeParcours.length === 0
+      ? "<tr><td colspan='5' style='text-align:center; color:#94a3b8; padding:14px;'>Aucun parcours en grains enregistré. Importez un fichier JSON v2 ci-dessus.</td></tr>"
+      : listeParcours.map(genererLigneBanque).join('');
+  }
+
+  if (typeof actualiserCompteursTuiles === 'function') actualiserCompteursTuiles();
 }
 
 async function chargerBanqueProf() {
@@ -987,5 +1011,78 @@ async function enregistrerModificationsQcm() {
     alert("✓ Modifications enregistrées avec succès !");
   } catch (e) {
     alert("Erreur réseau lors de l'enregistrement.");
+  }
+}
+
+function majSelectCompetencesImportParcours() {
+  const selMat = document.getElementById('selectParcoursMatiereImport');
+  const selComp = document.getElementById('selectParcoursCompetenceImport');
+  if (!selMat || !selComp) return;
+  const matId = selMat.value;
+  if (!matId) {
+    selComp.innerHTML = '<option value="">-- Sélectionner une matière d\'abord --</option>';
+    return;
+  }
+  const matieres = (typeof listeMatieresMemoire !== 'undefined') ? listeMatieresMemoire : [];
+  const mat = matieres.find(m => String(m.id) === String(matId));
+  const comps = (mat && Array.isArray(mat.competences)) ? mat.competences : [];
+  selComp.innerHTML = '<option value="">-- Aucune compétence --</option>' +
+    comps.map(c => `<option value="${c.code}">${c.code} — ${c.libelle}</option>`).join('');
+}
+
+async function importerDansBanqueParcours() {
+  const fileInput = document.getElementById('jsonParcoursInput');
+  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+  if (!file) {
+    alert("Veuillez sélectionner un fichier Parcours JSON v2 (.json).");
+    return;
+  }
+  const text = await file.text();
+  let parsedJson = null;
+  try {
+    parsedJson = JSON.parse(text);
+  } catch (e) {
+    alert("Le fichier JSON est invalide (erreur de syntaxe) : " + e.message);
+    return;
+  }
+  const parcours = normaliserParcoursJsonV2(parsedJson, file.name);
+  if (!parcours) {
+    alert("Ce fichier JSON ne correspond pas au schéma attendu (version: 2, type: 'parcours_grains', grains: [...]).");
+    return;
+  }
+
+  let matiereId = document.getElementById('selectParcoursMatiereImport')?.value || null;
+  if (!matiereId && parcours.matiere_suggeree && Array.isArray(listeMatieresMemoire)) {
+    const matMatch = listeMatieresMemoire.find(m => m.nom.toLowerCase().includes(parcours.matiere_suggeree.toLowerCase().slice(0, 10)));
+    if (matMatch) matiereId = matMatch.id;
+  }
+
+  const docHtml = parcours.grains.map(g => `
+    <section style="margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid #e2e8f0;">
+      ${g.capsule_html}
+      ${g.synthese_flash ? `<p style="background:#f0f9ff; border-left:4px solid #0284c7; padding:8px 12px; border-radius:6px; margin-top:8px;"><strong>💡 ${g.synthese_flash}</strong></p>` : ''}
+    </section>
+  `).join('');
+
+  const res = await fetch('/api/banque', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      titre: parcours.titre,
+      questions: parcours,
+      prof_id: currentProf.id,
+      document_html: docHtml,
+      matiere_id: matiereId,
+      competence_code: document.getElementById('selectParcoursCompetenceImport')?.value || null,
+      fiche_id: null
+    })
+  });
+
+  if (res.ok) {
+    alert(`✓ Parcours "${parcours.titre}" ajouté dans Banque Parcours (${parcours.grains.length} grains) !`);
+    fileInput.value = '';
+    await chargerBanqueProf();
+  } else {
+    alert("Erreur lors de l'import du parcours.");
   }
 }
