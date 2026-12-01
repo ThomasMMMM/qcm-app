@@ -175,7 +175,7 @@ export async function onRequestGet(context) {
     let queryNotes = `
       SELECT r.id, r.nom, r.prenom, r.classe, r.qcm_titre, r.note, r.total, r.session_code, r.seance_id, r.date_soumission,
              r.nb_sorties, COALESCE(r.duree_sorties, 0) AS duree_sorties, r.questions_traitees, r.questions_totales,
-             r.note_proportionnelle, r.note_eval_finale, COALESCE(r.bonus_points_utilises, 0) AS bonus_points_utilises, COALESCE(r.exporte_pronote, 0) AS exporte_pronote,
+             r.note_proportionnelle, r.note_eval_finale, COALESCE(r.bonus_points_utilises, 0) AS bonus_points_utilises, COALESCE(r.bonus_notif_prof, 0) AS bonus_notif_prof, COALESCE(r.exporte_pronote, 0) AS exporte_pronote,
              s.code_session, c.nom AS classe_nom, q.titre AS qcm_nom
       FROM resultats_qcm r
       LEFT JOIN seances s ON r.seance_id = s.id
@@ -215,6 +215,22 @@ export async function onRequestPost(context) {
   try {
     const { request, env } = context;
     const body = await request.json();
+
+    if (body.action === "acquitter_alerte_bonus") {
+      try { await env.DB.prepare("ALTER TABLE resultats_qcm ADD COLUMN bonus_notif_prof INTEGER DEFAULT 0").run(); } catch (e) {}
+      const ids = Array.isArray(body.copie_ids)
+        ? body.copie_ids.map(id => parseInt(id, 10)).filter(id => !isNaN(id))
+        : [];
+      if (ids.length > 0) {
+        const placeholders = ids.map(() => "?").join(",");
+        await env.DB.prepare(`UPDATE resultats_qcm SET bonus_notif_prof = 0 WHERE id IN (${placeholders})`)
+          .bind(...ids)
+          .run();
+      }
+      return new Response(JSON.stringify({ ok: true, count: ids.length }), {
+        headers: { "Content-Type": "application/json" }
+      });
+    }
 
     if (body.action === "marquer_export_pronote") {
       const ids = Array.isArray(body.copie_ids)

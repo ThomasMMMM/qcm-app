@@ -179,6 +179,11 @@ function copierNotesPressePapier() {
     return `${col1}\t${valEval}`;
   }).join('\r\n');
 
+  const cbAuto1 = document.getElementById('checkboxImportPronoteFait');
+  if (cbAuto1 && !cbAuto1.checked && copiesIdsDansExportCourant.length > 0) {
+    cbAuto1.checked = true;
+    basculerStatutImportPronote(true);
+  }
   navigator.clipboard.writeText(colonneTexte).then(() => {
     alert(aEvalFinale
       ? "✓ Les 2 colonnes de notes (Apprentissage + Évaluation) sont copiées !\n\nDans Pronote, créez deux devoirs côte à côte puis collez (Ctrl + V) dans la première case de la première colonne : les deux colonnes se rempliront simultanément."
@@ -225,4 +230,9 @@ function telechargerCsvPronote() {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  const cbAuto2 = document.getElementById('checkboxImportPronoteFait');
+  if (cbAuto2 && !cbAuto2.checked && copiesIdsDansExportCourant.length > 0) {
+    cbAuto2.checked = true;
+    basculerStatutImportPronote(true);
+  }
 }

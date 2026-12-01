@@ -49,6 +49,7 @@ async function chargerResultatsProf() {
     memoireToutesLesNotes = data.notes || [];
     mettreAJourOptionsSeancesSelonClasse();
     filtrerResultats();
+    actualiserBandeauAlerteBonusProf();
     if (typeof actualiserCompteursTuiles === 'function') actualiserCompteursTuiles();
 
     const sorties = data.sorties || [];
@@ -174,4 +175,57 @@ async function purgerJournalAlertes() {
   } catch (e) {
     alert("Erreur réseau : " + e.message);
   }
+}
+
+function actualiserBandeauAlerteBonusProf() {
+  const zone = document.getElementById('alerteBonusElevesZone');
+  if (!zone) return;
+  const copiesAlerte = (memoireToutesLesNotes || []).filter(n => Number(n.bonus_notif_prof) === 1);
+  if (copiesAlerte.length === 0) {
+    zone.style.display = 'none';
+    zone.innerHTML = '';
+    return;
+  }
+  const listeDetails = copiesAlerte.slice(0, 5).map(n => {
+    const nomAff = [n.nom, String(n.prenom || '').replace(/\[Code:[^\]]+\]/i, '').trim()].filter(Boolean).join(' ');
+    return `<strong>${nomAff}</strong> (${n.classe_nom || n.classe || 'Classe'} — ${n.note}/${n.total})`;
+  }).join(', ');
+  const reste = copiesAlerte.length > 5 ? ` et ${copiesAlerte.length - 5} autre(s)` : '';
+
+  zone.style.display = 'flex';
+  zone.innerHTML = `
+    <div style="flex:1; min-width:240px;">
+      <div style="font-weight:800; color:#92400e; font-size:0.92rem;">
+        ⭐ Alerte bonus élève : ${copiesAlerte.length} note(s) augmentée(s) de +1 point
+      </div>
+      <div style="font-size:0.82rem; color:#78350f; margin-top:3px;">
+        ${listeDetails}${reste} — Pensez à vérifier/reporter la nouvelle note sur Pronote.
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" onclick="acquitterAlerteBonusProf()" style="background:#d97706; color:#fff; border:none; border-radius:6px; padding:7px 12px; font-size:0.82rem; font-weight:700; cursor:pointer;">
+        ✓ Vu / Mis à jour sur Pronote
+      </button>
+    </div>
+  `;
+}
+
+async function acquitterAlerteBonusProf() {
+  const copiesAlerte = (memoireToutesLesNotes || []).filter(n => Number(n.bonus_notif_prof) === 1);
+  const ids = copiesAlerte.map(n => n.id);
+  if (!ids.length) return;
+  try {
+    const res = await fetch('/api/resultats', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'acquitter_alerte_bonus', copie_ids: ids })
+    });
+    if (res.ok) {
+      memoireToutesLesNotes.forEach(n => {
+        if (ids.includes(n.id)) n.bonus_notif_prof = 0;
+      });
+      actualiserBandeauAlerteBonusProf();
+      if (typeof actualiserCompteursTuiles === 'function') actualiserCompteursTuiles();
+    }
+  } catch (e) {}
 }

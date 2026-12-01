@@ -36,6 +36,7 @@ export async function onRequestPost(context) {
     // Migration colonnes bonus si absentes
     try { await env.DB.prepare("ALTER TABLE eleves ADD COLUMN solde_bonus INTEGER DEFAULT 0").run(); } catch (e) {}
     try { await env.DB.prepare("ALTER TABLE resultats_qcm ADD COLUMN bonus_points_utilises INTEGER DEFAULT 0").run(); } catch (e) {}
+    try { await env.DB.prepare("ALTER TABLE resultats_qcm ADD COLUMN bonus_notif_prof INTEGER DEFAULT 0").run(); } catch (e) {}
 
     // Action dédiée : dépenser 100 bonus pour gagner +1 point sur une copie
     if (body.action === "utiliser_bonus") {
@@ -74,7 +75,7 @@ export async function onRequestPost(context) {
 
       await env.DB.prepare("UPDATE eleves SET solde_bonus = ? WHERE id = ?").bind(nouveauSolde, elRow.id).run();
       await env.DB.prepare(
-        "UPDATE resultats_qcm SET note = ?, note_proportionnelle = CASE WHEN note_proportionnelle IS NOT NULL THEN MIN(?, note_proportionnelle + 1) ELSE NULL END, bonus_points_utilises = 1 WHERE id = ?"
+        "UPDATE resultats_qcm SET note = ?, note_proportionnelle = CASE WHEN note_proportionnelle IS NOT NULL THEN MIN(?, note_proportionnelle + 1) ELSE NULL END, bonus_points_utilises = 1, bonus_notif_prof = 1 WHERE id = ?"
       ).bind(nouvelleNote, maxNote, copieRow.id).run();
 
       return new Response(JSON.stringify({
