@@ -161,11 +161,17 @@ function afficherPlanningSemaine() {
       cartesHtml = "<div style='font-size:0.75rem; color:#94a3b8; font-style:italic; padding:10px 0;'>Aucun devoir</div>";
     } else {
       cartesHtml = seancesDuJour.map(s => `
-        <div class="seance-item" style="border-left:3px solid ${s.actif ? '#22c55e' : '#94a3b8'};">
-          <div style="font-weight:bold; font-size:0.8rem; color:#1e293b;">${s.horaire_seance || ''}</div>
+        <div class="seance-item" onclick="ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, false)" title="Cliquer pour voir toutes les copies de cette séance et importer dans Pronote" style="border-left:3px solid ${s.actif ? '#22c55e' : '#94a3b8'}; cursor:pointer; transition:transform 0.12s ease, box-shadow 0.12s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 3px 8px rgba(15,23,42,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+            <span style="font-weight:bold; font-size:0.8rem; color:#1e293b;">${s.horaire_seance || ''}</span>
+            <span class="badge-session" style="font-size:0.65rem; padding:1px 5px;">${s.code_session || ''}</span>
+          </div>
           <div style="font-weight:bold; font-size:0.85rem; color:var(--pronote-blue);">${s.classe_nom}</div>
           <div style="font-size:0.75rem; color:#475569; margin:2px 0;">${s.qcm_titre}</div>
-          <div style="font-size:0.7rem; color:#64748b;">${s.nb_copies || 0} copie(s)</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-top:5px; padding-top:4px; border-top:1px dashed #e2e8f0;">
+            <span style="font-size:0.72rem; font-weight:700; color:#0369a1;">📄 ${s.nb_copies || 0} copie(s)</span>
+            <button type="button" onclick="event.stopPropagation(); ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, true);" style="background:#0284c7; color:#ffffff; border:none; border-radius:5px; padding:2px 6px; font-size:0.68rem; font-weight:700; cursor:pointer;" title="Ouvrir directement l'export Pronote pour cette séance">📤 Pronote</button>
+          </div>
         </div>
       `).join('');
     }
@@ -528,5 +534,66 @@ async function reproposerQcmEleveDirect(eleveId, nomComplet) {
     if (typeof chargerSeancesProf === 'function') chargerSeancesProf();
   } catch (e) {
     alert("Erreur réseau lors de la réinitialisation.");
+  }
+}
+
+async function ouvrirCopiesSeanceDepuisPlanning(seanceId, classeId, ouvrirPronoteDirect = false) {
+  const seance = (listeSeancesMemoire || []).find(item => String(item.id) === String(seanceId));
+  const idClasseCible = classeId || (seance ? seance.classe_id : "");
+
+  // 1. Si l'interface fonctionne par onglets/sections masquées, activer l'onglet Résultats / Copies
+  const ongletResultats = document.querySelector('[data-tab="resultats"], [data-target="sectionResultats"], [onclick*="resultats" i]');
+  if (ongletResultats && typeof ongletResultats.click === 'function') {
+    const cibleSec = document.getElementById('filtreSeanceSelect');
+    if (cibleSec && cibleSec.offsetParent === null) {
+      ongletResultats.click();
+    }
+  }
+
+  // 2. Actualiser les copies depuis la base D1
+  if (typeof chargerResultatsProf === 'function') {
+    await chargerResultatsProf();
+  }
+
+  // 3. Sélectionner la classe puis la séance exacte
+  const selClasse = document.getElementById('filtreClasseSelect');
+  const selSeance = document.getElementById('filtreSeanceSelect');
+
+  if (selClasse) {
+    if (idClasseCible) {
+      selClasse.value = String(idClasseCible);
+    } else if (seance && seance.classe_nom) {
+      const optCl = Array.from(selClasse.options).find(o => o.text.trim() === seance.classe_nom.trim());
+      if (optCl) selClasse.value = optCl.value;
+    }
+  }
+
+  if (typeof mettreAJourOptionsSeancesSelonClasse === 'function') {
+    mettreAJourOptionsSeancesSelonClasse();
+  }
+
+  if (selSeance) {
+    if (!Array.from(selSeance.options).some(o => String(o.value) === String(seanceId)) && seance) {
+      const opt = document.createElement('option');
+      opt.value = String(seance.id);
+      opt.textContent = `${seance.code_session} (${seance.classe_nom})`;
+      selSeance.appendChild(opt);
+    }
+    selSeance.value = String(seanceId);
+  }
+
+  if (typeof filtrerResultats === 'function') {
+    filtrerResultats();
+  }
+
+  // 4. Faire défiler jusqu'aux copies de la séance
+  const zoneCopies = document.getElementById('filtreSeanceSelect') || document.getElementById('tableResultatsBody');
+  if (zoneCopies && typeof zoneCopies.scrollIntoView === 'function') {
+    zoneCopies.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // 5. Si clic sur le bouton "Pronote" de la carte planning, ouvrir directement la modale d'export Pronote
+  if (ouvrirPronoteDirect && typeof ouvrirModalExportPronote === 'function') {
+    await ouvrirModalExportPronote();
   }
 }
