@@ -196,15 +196,156 @@ Le dernier grain du parcours ramène obligatoirement à la **situation déclench
 - **Déblocage et barème :** automatiquement débloqué dès que tous les grains principaux sont terminés ; il rapporte jusqu'à **+2 points bonus** (plafonnés à 20/20) sans pénaliser les élèves qui s'arrêtent au tronc commun.
 - **Contenu citoyen et ouverture culturelle :** ouvre la réflexion sur les choix collectifs, les politiques publiques, la justice sociale/climatique et le rôle du citoyen éclairé (dans le respect de la neutralité du service public), et s'achève par une **Sélection culturelle (Filmographie, BDgraphie, Bibliographie)** adaptée au niveau Bac Pro.
 
-## 8. Contrôle qualité automatique obligatoire avant déploiement D1
+## 8. Schéma exact de la base de données Cloudflare D1 (`qcm_banque`)
 
-Avant toute insertion ou mise à jour dans `qcm_banque`, exécuter un script Node de validation vérifiant :
-1. **Zéro balise parasite** (`[cite...]`) dans l'ensemble du JSON et du `document_html`.
-2. **Calibration sans biais de longueur** : sur chaque `multichoice` (et dans chaque entrée de `variantes`), l'écart entre la bonne réponse et les distracteurs reste équilibré, et la position de la bonne réponse est variée.
-3. **Schéma strict par type de question** :
-   - `multichoice` → `answers.length >= 2` avec `text` non vide ;
-   - `matching` → `subquestions.length >= 2` avec `question` et `answer` non vides ;
-   - `cloze` → `etapes.length >= 1` et chaque `[[CLOZE_STEP_i]]` présent dans `enonce_template` ;
-   - `ordering` → `items.length >= 2` avec `ordre` et `distracteur` renseignés ;
-   - `variantes` (si présent) → chaque variante respecte exactement le même `type` et le même barème.
-4. **Complétude pédagogique** : présence de `introduction` (situation + QQOQCP), du grain final bonus (`est_bonus: true`, +2 pts), de la sélection culturelle (*Filmographie / BDgraphie / Bibliographie*) et du `document_html` (*Cours complet*).
+> **Interdiction absolue :** Ne jamais inventer de colonnes comme `matiere` ou `niveau` dans `INSERT INTO qcm_banque`.
+
+| Colonne SQL | Type | Obligatoire | Valeur / Règle |
+| :--- | :--- | :--- | :--- |
+| `prof_id` | INTEGER | Oui | `1` (ou l'ID du prof ciblé) |
+| `titre` | TEXT | Oui | Titre complet du module (ex. `Entretien des locaux (Bloc 3) — ...`) |
+| `matiere_id` | INTEGER | Oui | Identifiant numérique de la matière (ex. `1` pour Entretien des locaux / PSE selon la base) |
+| `data_json` | TEXT | Oui | Chaîne JSON sérialisée du parcours (`version: 2`, `type: "parcours_grains"`) |
+| `document_html` | TEXT | Oui | Fiche de synthèse autonome « Cours complet » (HTML mobile-friendly, sans liens externes) |
+
+---
+
+## 9. Matrice anti-erreurs (clés exactes attendues par `parcours_grains.js`)
+
+Toute déviation sur l'un de ces noms de clés provoque un affichage vide ou un blocage dans le lecteur élève :
+
+| Emplacement | Clé JSON obligatoire | Clés interdites (anciens formats) | Structure minimale exigée |
+| :--- | :--- | :--- | :--- |
+| **Accueil situation** | `introduction.situation_declenchante` | `situation`, `situation_html`, `contexte` | Chaîne HTML non vide décrivant le contexte professionnel |
+| **Analyse QQOQCP** | `introduction.analyse_situation.questions` | `etapes`, `items` | Tableau d'objets `{ enonce, single: true, answers: [...], explication }` |
+| **QCM (`multichoice`)** | `answers` | `options`, `choices`, `reponses` | **5 objets** `{ text, fraction, feedback }` équilibrés en longueur (jamais 3) |
+| **Appariement (`matching`)** | `subquestions` | `paires`, `pairs`, `items` | Tableau d'objets `{ question, answer }` (3 à 5 paires) |
+| **Texte à trous (`cloze`)** | `enonce_template` + `etapes` | `enonce` seul sans `enonce_template` | `enonce_template` avec `[[CLOZE_STEP_0]]`... + `etapes: [{ index, mode: "select", poids, bonne_reponse, options: [{ text, correct, feedback }] }]` |
+| **Chronologie (`ordering`)** | `items` | `etapes`, `steps` | Tableau d'objets `{ id, text, ordre, distracteur, feedback }` (avec 1 intrus `distracteur: true, ordre: 0`) |
+| **Anti-triche élève** | `variantes` (optionnel sur chaque question) | `variants` | Tableau de 2 à 3 variantes de même `type`, `points` et `competence_code` |
+| **Grain final bonus** | `est_bonus: true` | `bonus: true` | Dernier grain du tableau `grains`, `statut_initial: "ouvert"`, +2 points max + Sélection culturelle |
+
+---
+
+## 10. Contrôle qualité bloquant avant déploiement D1 (Script de pré-vol Node.js)
+
+Lors de la création d'un nouveau module, **exécuter systématiquement ce validateur** avant toute requête SQL `INSERT` ou `UPDATE` :
+
+```javascript
+function validerParcoursAvantD1(parcours, documentHtml) {
+  const erreurs = [];
+  const brut = JSON.stringify(parcours) + (documentHtml || "");
+
+  // 1. Zéro balise parasite ou lien externe
+  if (/\[cite/i.test(brut)) erreurs.push("Balise parasite [cite...] détectée.");
+  if (/<a\s+href=/i.test(brut)) erreurs.push("Lien externe <a href=...> interdit.");
+
+  // 2. Introduction et situation déclenchante
+  if (!parcours.introduction || typeof parcours.introduction.situation_declenchante !== "string" || parcours.introduction.situation_declenchante.trim().length < 30) {
+    erreurs.push("introduction.situation_declenchante manquante ou trop courte.");
+  }
+  const introQs = parcours.introduction?.analyse_situation?.questions || [];
+  if (introQs.length < 2) erreurs.push("introduction.analyse_situation.questions doit contenir au moins 2 questions QQOQCP.");
+  introQs.forEach((q, idx) => {
+    if (!Array.isArray(q.answers) || q.answers.length < 5) {
+      erreurs.push(`Intro Q${idx + 1} : doit comporter 5 propositions dans 'answers' (actuel : ${q.answers?.length || 0}).`);
+    }
+  });
+
+  // 3. Vérification grain par grain
+  if (!Array.isArray(parcours.grains) || parcours.grains.length < 3) {
+    erreurs.push("Le parcours doit comporter au moins 3 grains.");
+  }
+
+  parcours.grains.forEach((g, gIdx) => {
+    if (!g.id || !g.titre || !g.capsule_html) erreurs.push(`Grain ${gIdx + 1} : id, titre ou capsule_html manquant.`);
+    if (!Array.isArray(g.questions) || g.questions.length === 0) erreurs.push(`Grain ${g.id} : aucune question.`);
+
+    g.questions.forEach((q, qIdx) => {
+      const prefix = `${g.id} Q${qIdx + 1} (${q.type})`;
+      if (!q.competence_code || typeof q.points !== "number") erreurs.push(`${prefix} : competence_code ou points manquant.`);
+
+      const verifierBlocQuestion = (bloc, label) => {
+        if (bloc.type === "multichoice") {
+          if (!Array.isArray(bloc.answers) || bloc.answers.length < 5) {
+            erreurs.push(`${label} : multichoice doit avoir 5 réponses dans 'answers' (actuel : ${bloc.answers?.length || 0}).`);
+          } else {
+            const bonnes = bloc.answers.filter(a => Number(a.fraction) > 0);
+            if (bonnes.length === 0) erreurs.push(`${label} : aucune bonne réponse (fraction > 0).`);
+            const lens = bloc.answers.map(a => String(a.text || "").length);
+            const ratio = Math.max(...lens) / Math.max(1, Math.min(...lens));
+            if (ratio > 2.4) erreurs.push(`${label} : déséquilibre de longueur détecté entre réponses (ratio ${ratio.toFixed(1)}).`);
+          }
+        } else if (bloc.type === "matching") {
+          if (!Array.isArray(bloc.subquestions) || bloc.subquestions.length < 3) {
+            erreurs.push(`${label} : matching doit utiliser 'subquestions' avec au moins 3 paires.`);
+          }
+        } else if (bloc.type === "cloze") {
+          if (!bloc.enonce_template || !Array.isArray(bloc.etapes) || bloc.etapes.length < 1) {
+            erreurs.push(`${label} : cloze doit utiliser 'enonce_template' et 'etapes'.`);
+          } else {
+            bloc.etapes.forEach((_, eIdx) => {
+              if (!bloc.enonce_template.includes(`[[CLOZE_STEP_${eIdx}]]`)) {
+                erreurs.push(`${label} : marqueur [[CLOZE_STEP_${eIdx}]] absent de enonce_template.`);
+              }
+            });
+          }
+        } else if (bloc.type === "ordering") {
+          if (!Array.isArray(bloc.items) || bloc.items.length < 4) {
+            erreurs.push(`${label} : ordering doit utiliser 'items' avec au moins 4 éléments (dont 1 distracteur).`);
+          }
+        } else {
+          erreurs.push(`${label} : type inconnu '${bloc.type}'.`);
+        }
+      };
+
+      verifierBlocQuestion(q, prefix);
+      if (Array.isArray(q.variantes)) {
+        q.variantes.forEach((v, vIdx) => {
+          verifierBlocQuestion(Object.assign({}, q, v), `${prefix} variante ${vIdx + 1}`);
+        });
+      }
+    });
+  });
+
+  // 4. Grain bonus obligatoire en fin de parcours
+  const dernier = parcours.grains[parcours.grains.length - 1];
+  if (!dernier || dernier.est_bonus !== true) {
+    erreurs.push("Le dernier grain doit être un grain bonus avec 'est_bonus: true'.");
+  }
+
+  // 5. Fiche Cours complet
+  if (!documentHtml || documentHtml.trim().length < 200) {
+    erreurs.push("document_html (Cours complet) manquant ou trop court.");
+  }
+
+  if (erreurs.length > 0) {
+    throw new Error("ÉCHEC DU CONTRÔLE QUALITÉ :\n - " + erreurs.join("\n - "));
+  }
+  console.log("✅ AUDIT QUALITÉ RÉUSSI : 0 erreur détectée.");
+}
+```
+
+---
+
+## 11. Prompt d'amorçage prêt à copier-coller (pour une nouvelle discussion ou une autre IA)
+
+> Copie-colle le bloc ci-dessous au début d'une nouvelle conversation, accompagné de tes captures d'écran de manuel et du présent fichier `CADRAGE_CREATION_COURS_GRAINS.md` :
+
+```text
+Tu es un concepteur pédagogique expert en Bac Pro (PSE / ASSP / Entretien des locaux) et développeur full-stack pour mon application qcm-app (lecteur public/js/eleve/parcours_grains.js + base Cloudflare D1 qcm-db).
+
+RÈGLES IMPÉRATIVES À RESPECTER STRICTEMENT :
+1. Lis intégralement le fichier de cadrage joint (CADRAGE_CREATION_COURS_GRAINS.md) avant de produire le moindre code.
+2. Ne modifie JAMAIS les modules existants en base D1 (crée uniquement un nouveau module via INSERT INTO qcm_banque).
+3. Utilise exclusivement les colonnes SQL existantes de qcm_banque : (prof_id, titre, matiere_id, data_json, document_html).
+4. Respecte les clés exactes du schéma JSON v2.1 :
+   - Accueil : introduction.situation_declenchante + introduction.analyse_situation.questions (QQOQCP).
+   - QCM (multichoice) : clé "answers" avec OBLIGATOIREMENT 5 propositions calibrées en longueur (jamais 3), niveau Bac Pro exigeant, et des variantes anti-triche dans "variantes: [...]".
+   - Appariement (matching) : clé "subquestions".
+   - Texte à trous (cloze) : clés "enonce_template" (avec [[CLOZE_STEP_0]]...) + "etapes".
+   - Chronologie (ordering) : clé "items" (avec 1 intrus distracteur: true, ordre: 0).
+   - Grain final bonus : dernier grain avec "est_bonus: true" (+2 pts max) et une sélection culturelle (Filmographie, BDgraphie, Bibliographie).
+5. Intègre si pertinent un schéma ou une animation SVG CSS (@keyframes) autonome dans la capsule du grain concerné et dans document_html.
+6. Génère un script Node.js autonome qui exécute la fonction validerParcoursAvantD1(parcours, documentHtml) avant toute exécution de npx wrangler d1 execute qcm-db --remote.
+```
