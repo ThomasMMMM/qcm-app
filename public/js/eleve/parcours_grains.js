@@ -191,8 +191,87 @@ async function verifierEtOuvrirGrain(grainId) {
   }
 }
 
+
+function hashFnv1a(str) {
+  let h = 2166136261;
+  const s = String(str || "seed");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function getCodeEleveActifGrains() {
+  if (typeof window.varianteTestProfForcee === "string" && window.varianteTestProfForcee) return window.varianteTestProfForcee;
+  if (typeof currentEleveCode !== "undefined" && currentEleveCode) return String(currentEleveCode);
+  const el = (typeof sessionEleve !== "undefined" && sessionEleve && sessionEleve.eleve) ? sessionEleve.eleve : null;
+  if (el && (el.code_eleve || el.code_perso)) return String(el.code_eleve || el.code_perso);
+  return "ELEVE_DEMO";
+}
+
+function individualiserParcoursPourEleve(parcours) {
+  if (!parcours || !Array.isArray(parcours.grains)) return parcours;
+  const codeEl = getCodeEleveActifGrains();
+  const clone = JSON.parse(JSON.stringify(parcours));
+
+  if (clone.introduction && clone.introduction.analyse_situation && Array.isArray(clone.introduction.analyse_situation.questions)) {
+    clone.introduction.analyse_situation.questions.forEach((iq, idx) => {
+      if (Array.isArray(iq.answers) && iq.answers.length > 1) {
+        iq.answers = melangerAvecCle(iq.answers, codeEl + "_intro_" + idx);
+      }
+    });
+  }
+
+  clone.grains.forEach((g) => {
+    if (Array.isArray(g.amorces) && g.amorces.length > 0) {
+      const idxAm = hashFnv1a(codeEl + "_" + g.id + "_amorce") % g.amorces.length;
+      g.amorce = Object.assign({}, g.amorces[idxAm]);
+    }
+    if (g.amorce && Array.isArray(g.amorce.options) && typeof g.amorce.correct === "number") {
+      const texteCorrect = g.amorce.options[g.amorce.correct];
+      g.amorce.options = melangerAvecCle(g.amorce.options, codeEl + "_" + g.id + "_amorce_opt");
+      g.amorce.correct = g.amorce.options.indexOf(texteCorrect);
+    }
+    if (Array.isArray(g.questions)) {
+      g.questions = g.questions.map((qBase, qIdx) => {
+        let q = qBase;
+        if (Array.isArray(qBase.variantes) && qBase.variantes.length > 0) {
+          const idxVar = hashFnv1a(codeEl + "_" + g.id + "_q" + qIdx) % qBase.variantes.length;
+          q = Object.assign({}, qBase, qBase.variantes[idxVar]);
+          delete q.variantes;
+        }
+        const cleQ = codeEl + "_" + g.id + "_q" + qIdx;
+        if (q.type === "multichoice" && Array.isArray(q.answers)) {
+          q.answers = melangerAvecCle(q.answers, cleQ + "_ans");
+        } else if (q.type === "matching" && Array.isArray(q.subquestions)) {
+          q.subquestions = melangerAvecCle(q.subquestions, cleQ + "_sub");
+        } else if (q.type === "cloze" && Array.isArray(q.etapes)) {
+          q.etapes = q.etapes.map((et, eIdx) => Array.isArray(et.options)
+            ? Object.assign({}, et, { options: melangerAvecCle(et.options, cleQ + "_clz_" + eIdx) })
+            : et);
+        }
+        return q;
+      });
+    }
+  });
+  return clone;
+}
+
+window.changerVarianteTestProf = function(seedCode) {
+  if (!window.parcoursGrainsBrut) return;
+  window.varianteTestProfForcee = seedCode || "";
+  window.parcoursGrainsActif = individualiserParcoursPourEleve(window.parcoursGrainsBrut);
+  window.etatProgressionGrains = {};
+  window.etatAnalyseIntro = {};
+  window.indexQuestionIntro = 0;
+  window.grainOrderingReserve = null;
+  rendreInterfaceParcoursGrains();
+};
+
 function demarrerLecteurParcoursGrains(data) {
-  window.parcoursGrainsActif = data.parcours; window.etatAnalyseIntro = {}; window.indexQuestionIntro = 0; window.revoirAnalyseIntro = false;
+  window.parcoursGrainsBrut = JSON.parse(JSON.stringify(data.parcours));
+  window.parcoursGrainsActif = individualiserParcoursPourEleve(window.parcoursGrainsBrut); window.etatAnalyseIntro = {}; window.indexQuestionIntro = 0; window.revoirAnalyseIntro = false;
   window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu");
   window.grainCourantId = null;
   const estSimuInit = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
@@ -703,7 +782,7 @@ function rendreInterfaceParcoursGrains() {
       if (!window.grainOrderingReserve || window.grainOrderingQIdx !== window.indexQuestionDansGrain) {
         window.grainOrderingQIdx = window.indexQuestionDansGrain;
         window.grainOrderingSelected = [];
-        window.grainOrderingReserve = [...q.items].sort(() => Math.random() - 0.5);
+        window.grainOrderingReserve = melangerAvecCle(q.items, getCodeEleveActifGrains() + "_" + grain.id + "_ord_" + window.indexQuestionDansGrain);
       }
       zoneReponseHtml = `
         <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
