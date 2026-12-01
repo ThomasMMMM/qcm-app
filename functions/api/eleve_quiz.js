@@ -35,6 +35,7 @@ function preparerQuestions(questions, estPap = false) {
         points: points,
         single: q.single,
         generalFeedback: q.generalFeedback || "",
+        variantes: Array.isArray(q.variantes) ? q.variantes : [],
         answers: melangerTableau(reponsesFormatees)
       };
 
@@ -49,6 +50,7 @@ function preparerQuestions(questions, estPap = false) {
         image: q.image || null,
         points: points,
         generalFeedback: q.generalFeedback || "",
+        variantes: Array.isArray(q.variantes) ? q.variantes : [],
         subquestions: subqs,
         choices: tousLesChoix
       };
@@ -90,6 +92,8 @@ function preparerParcoursGrains(rawObj, configGrainsJson, estPap = false) {
     return {
       id: gid,
       titre: g.titre || `Grain ${gIdx + 1}`,
+      est_bonus: Boolean(g.est_bonus),
+      est_evaluation_finale: Boolean(g.est_evaluation_finale),
       statut,
       refaire_autorise,
       amorce: g.amorce || null,
