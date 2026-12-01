@@ -21,15 +21,107 @@ Chaque séquence découpée en grains repose sur une **boucle cognitive en 4 tem
 - **Différenciation PAP :** `est_essentielle: true` sur les questions fondamentales (70-75 % du total), `false` sur l'approfondissement.
 - **Compétences & étayage :** `competence_code` (`C1` à `C5`) et `indice_etayage` guidant sans donner la réponse.
 
-## 3. Schema JSON v2 attendu
-Structure racine : version=2, type='parcours_grains', titre, matiere_suggeree, niveau, parametres (mode_defaut, seuil_reussite_grain, autoriser_second_essai, coeff_second_essai, notation_par_grain, noter_uniquement_grains_actifs, notation_sur=20), grains (id, titre, statut_initial, refaire_autorise, amorce, capsule_html, questions, synthese_flash).
+## 3. Schéma JSON v2.1 exact attendu par le lecteur (`parcours_grains.js`)
 
-## 4. Les 5 formats de questions
-1. multichoice (single: true/false, options: texte/fraction/feedback)
-2. matching (paires: item/cible)
-3. cloze (syntaxe Moodle {1:MC:=Bonne#Ok~Fausse#Non})
-4. ordering (etapes: texte/est_intrus/feedback)
-5. Chaque question porte competence_code (C1..C5), est_essentielle (true/false), indice_etayage et feedback_erreur.
+> **Règle critique :** Le lecteur élève (`public/js/eleve/parcours_grains.js`) attend strictement les noms de clés ci-dessous. Ne jamais utiliser d'anciens alias (`options`, `paires`, `etapes` sur `ordering`).
+
+```json
+{
+  "version": 2,
+  "type": "parcours_grains",
+  "titre": "Module XX — Titre du module",
+  "matiere_suggeree": "PSE",
+  "niveau": "Bac Pro",
+  "parametres": {
+    "mode_defaut": "apprentissage",
+    "seuil_reussite_grain": 60,
+    "autoriser_second_essai": true,
+    "coeff_second_essai": 1.0,
+    "notation_par_grain": true,
+    "noter_uniquement_grains_actifs": true,
+    "notation_sur": 20
+  },
+  "introduction": {
+    "situation_html": "<div style=\"...\">Situation déclenchante...</div>",
+    "objectifs": ["Objectif 1", "Objectif 2", "Objectif 3"],
+    "analyse_situation": {
+      "consigne": "Analyse la situation à l'aide de la méthode QQOQCP :",
+      "synthese_problematique": "Question problématique centrale ?",
+      "questions": [
+        {
+          "enonce": "<strong>1. QUI et QUOI ?</strong>",
+          "single": true,
+          "answers": [
+            { "text": "Distracteur plausible A", "fraction": 0 },
+            { "text": "Bonne réponse", "fraction": 100 },
+            { "text": "Distracteur plausible B", "fraction": 0 }
+          ],
+          "explication": "Justification pédagogique."
+        }
+      ]
+    }
+  },
+  "grains": [
+    {
+      "id": "grain_1",
+      "titre": "1. Titre interrogatif du grain ?",
+      "est_bonus": false,
+      "statut_initial": "ouvert",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Question flash d'accroche ?",
+        "options": ["Choix A", "Choix B", "Choix C"],
+        "correct": 1,
+        "explication": "Explication courte."
+      },
+      "capsule_html": "<h3>Mini-cours structuré...</h3>",
+      "questions": [],
+      "synthese_flash": "À retenir + lien vers le grain suivant."
+    }
+  ]
+}
+```
+
+## 4. Les 4 formats de questions et variantes anti-triche par élève
+
+Chaque objet de `grain.questions` porte obligatoirement : `type`, `title` (`""`), `enonce`, `points`, `competence_code` (`C1`..`C5`), `est_essentielle` (`true`/`false`), `indice_etayage`, `generalFeedback`.
+
+1. **`multichoice` (QCM simple `single: true` ou multiple `single: false`) :**
+   - Utiliser impérativement le tableau **`answers`** (jamais `options`) :
+   ```json
+   {
+     "type": "multichoice",
+     "title": "",
+     "single": true,
+     "points": 1,
+     "competence_code": "C1",
+     "est_essentielle": true,
+     "enonce": "<p>Question...</p>",
+     "indice_etayage": "Indice...",
+     "generalFeedback": "Bilan...",
+     "answers": [
+       { "text": "Distracteur 1 (longueur équilibrée)", "fraction": 0, "feedback": "Pourquoi faux" },
+       { "text": "Bonne réponse (longueur équilibrée)", "fraction": 100, "feedback": "Pourquoi exact" }
+     ]
+   }
+   ```
+   *(En choix multiple `single: false` à deux bonnes réponses : `fraction: 50` pour les bonnes et `fraction: -50` pour les mauvaises.)*
+
+2. **`matching` (Appariement) :**
+   - Utiliser impérativement le tableau **`subquestions`** avec `{ "question": "...", "answer": "..." }` (jamais `paires`).
+
+3. **`cloze` (Texte à trous avec menus déroulants) :**
+   - Utiliser impérativement **`enonce_template`** contenant les marqueurs `[[CLOZE_STEP_0]]`, `[[CLOZE_STEP_1]]`... **ET** le tableau **`etapes`** (ne jamais répéter `enonce` au-dessus des menus).
+
+4. **`ordering` (Remise en ordre chronologique avec intrus) :**
+   - Utiliser impérativement le tableau **`items`** (`{ "id": 0, "text": "...", "ordre": 1, "distracteur": false, "feedback": "..." }`, jamais `etapes`).
+
+5. **Dispositif anti-triche déterministe par élève (`variantes` + `code_eleve`) :**
+   - Le moteur (`individualiserParcoursPourEleve` dans `parcours_grains.js`) calcule un hachage FNV-1a sur `code_eleve + grain.id + indexQuestion`.
+   - Chaque question peut intégrer un tableau optionnel **`"variantes": [ { "enonce": "...", "answers": [...], "indice_etayage": "...", "generalFeedback": "..." }, ... ]`** proposant 2 à 3 contextes professionnels ou valeurs différentes à compétences et points strictement identiques (ainsi que `amorces: [...]` pour varier l'accroche).
+   - Le moteur mélange automatiquement et de manière reproductible par `code_eleve` l'ordre des réponses (`answers`, `subquestions`, `etapes[].options`, `items`).
+   - En mode test enseignant, le bandeau **Aperçu anti-triche (Élève A / Élève B / Élève C)** permet de contrôler chaque variante d'un clic.
+
 ## 5. Design pédagogique des capsules (`capsule_html`), schémas animés et repères mnémotechniques
 
 ### 5.1 Principe de sobriété de l'interface
@@ -103,3 +195,16 @@ Le dernier grain du parcours ramène obligatoirement à la **situation déclench
 - **Structure et visibilité :** placé à la suite des grains du tronc commun dans le tableau `grains` avec `"est_bonus": true`, affiché dans une carte ambrée/dorée aussi visible que les autres étapes.
 - **Déblocage et barème :** automatiquement débloqué dès que tous les grains principaux sont terminés ; il rapporte jusqu'à **+2 points bonus** (plafonnés à 20/20) sans pénaliser les élèves qui s'arrêtent au tronc commun.
 - **Contenu citoyen et ouverture culturelle :** ouvre la réflexion sur les choix collectifs, les politiques publiques, la justice sociale/climatique et le rôle du citoyen éclairé (dans le respect de la neutralité du service public), et s'achève par une **Sélection culturelle (Filmographie, BDgraphie, Bibliographie)** adaptée au niveau Bac Pro.
+
+## 8. Contrôle qualité automatique obligatoire avant déploiement D1
+
+Avant toute insertion ou mise à jour dans `qcm_banque`, exécuter un script Node de validation vérifiant :
+1. **Zéro balise parasite** (`[cite...]`) dans l'ensemble du JSON et du `document_html`.
+2. **Calibration sans biais de longueur** : sur chaque `multichoice` (et dans chaque entrée de `variantes`), l'écart entre la bonne réponse et les distracteurs reste équilibré, et la position de la bonne réponse est variée.
+3. **Schéma strict par type de question** :
+   - `multichoice` → `answers.length >= 2` avec `text` non vide ;
+   - `matching` → `subquestions.length >= 2` avec `question` et `answer` non vides ;
+   - `cloze` → `etapes.length >= 1` et chaque `[[CLOZE_STEP_i]]` présent dans `enonce_template` ;
+   - `ordering` → `items.length >= 2` avec `ordre` et `distracteur` renseignés ;
+   - `variantes` (si présent) → chaque variante respecte exactement le même `type` et le même barème.
+4. **Complétude pédagogique** : présence de `introduction` (situation + QQOQCP), du grain final bonus (`est_bonus: true`, +2 pts), de la sélection culturelle (*Filmographie / BDgraphie / Bibliographie*) et du `document_html` (*Cours complet*).
