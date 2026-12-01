@@ -52,8 +52,22 @@ export async function onRequestPost(context) {
         await env.DB.prepare(`ALTER TABLE resultats_qcm ADD COLUMN reponses_json TEXT DEFAULT NULL`).run();
       } catch (eCol) {}
 
+      let nomOfficiel = nom;
+      let prenomOfficiel = prenom;
       let copieExistanteId = null;
       const mCodeSoum = String(prenom || "").match(/\[(?:CODE:\s*)?([A-Z0-9_-]+)\]/i);
+      if (mCodeSoum) {
+        const cUp = mCodeSoum[1].toUpperCase();
+        try {
+          const elDb = await env.DB.prepare(
+            "SELECT nom, prenom FROM eleves WHERE UPPER(TRIM(code_eleve)) = ? LIMIT 1"
+          ).bind(cUp).first();
+          if (elDb) {
+            if (elDb.nom) nomOfficiel = elDb.nom;
+            if (elDb.prenom) prenomOfficiel = `${elDb.prenom} [Code: ${cUp}]`;
+          }
+        } catch (eEl) {}
+      }
       if (seance_id && mCodeSoum) {
         const cUp = mCodeSoum[1].toUpperCase();
         const ex = await env.DB.prepare(
