@@ -14,6 +14,7 @@ export async function onRequestPost(context) {
       questions_traitees,
       questions_totales,
       note_proportionnelle,
+      note_eval_finale,
       reponses_detaillees
     } = body;
 
@@ -24,6 +25,7 @@ export async function onRequestPost(context) {
     const qTraitees = (questions_traitees !== undefined && questions_traitees !== null) ? parseInt(questions_traitees) : null;
     const qTotales = (questions_totales !== undefined && questions_totales !== null) ? parseInt(questions_totales) : null;
     const noteProp = (note_proportionnelle !== undefined && note_proportionnelle !== null) ? parseFloat(note_proportionnelle) : null;
+    const noteEvalFinale = (note_eval_finale !== undefined && note_eval_finale !== null && note_eval_finale !== "") ? parseFloat(note_eval_finale) : null;
     const reponsesJsonStr = Array.isArray(reponses_detaillees) ? JSON.stringify(reponses_detaillees) : null;
 
     try {
@@ -50,6 +52,9 @@ export async function onRequestPost(context) {
 
       try {
         await env.DB.prepare(`ALTER TABLE resultats_qcm ADD COLUMN reponses_json TEXT DEFAULT NULL`).run();
+      } catch (eCol) {}
+      try {
+        await env.DB.prepare(`ALTER TABLE resultats_qcm ADD COLUMN note_eval_finale REAL DEFAULT NULL`).run();
       } catch (eCol) {}
 
       let nomOfficiel = nom;
@@ -81,11 +86,12 @@ export async function onRequestPost(context) {
           UPDATE resultats_qcm
           SET nom = ?, prenom = ?, session_code = ?, note = ?, total = ?, nb_sorties = ?, duree_sorties = ?,
               questions_traitees = ?, questions_totales = ?, note_proportionnelle = ?,
+              note_eval_finale = COALESCE(?, note_eval_finale),
               reponses_json = COALESCE(?, reponses_json)
           WHERE id = ?
         `).bind(
-          nom || "",
-          prenom || "",
+          nomOfficiel || "",
+          prenomOfficiel || "",
           session_code || "",
           noteFinale,
           totalMax,
@@ -94,6 +100,7 @@ export async function onRequestPost(context) {
           qTraitees,
           qTotales,
           noteProp,
+          noteEvalFinale,
           reponsesJsonStr,
           copieExistanteId
         ).run();
@@ -101,13 +108,13 @@ export async function onRequestPost(context) {
         await env.DB.prepare(`
           INSERT INTO resultats_qcm (
             seance_id, nom, prenom, session_code, note, total, nb_sorties, duree_sorties,
-            questions_traitees, questions_totales, note_proportionnelle, reponses_json
+            questions_traitees, questions_totales, note_proportionnelle, note_eval_finale, reponses_json
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(
           seance_id || null,
-          nom || "",
-          prenom || "",
+          nomOfficiel || "",
+          prenomOfficiel || "",
           session_code || "",
           noteFinale,
           totalMax,
@@ -116,6 +123,7 @@ export async function onRequestPost(context) {
           qTraitees,
           qTotales,
           noteProp,
+          noteEvalFinale,
           reponsesJsonStr
         ).run();
       }

@@ -27,6 +27,10 @@ function obtenirNotesTrieesPourExport() {
   return notesSelection.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
 }
 
+function selectionContientEvalFinale(notesTriees) {
+  return notesTriees.some(n => n.note_eval_finale !== null && n.note_eval_finale !== undefined && n.note_eval_finale !== "");
+}
+
 function trouverCopieEleve(notesTriees, el) {
   const nomEleve = (el.nom || el.prenom || "").trim().toUpperCase();
   return notesTriees.find(n =>
@@ -54,6 +58,7 @@ function fermerModalExportPronote() {
 
 function afficherApercuExport() {
   const notesTriees = obtenirNotesTrieesPourExport();
+  const aEvalFinale = selectionContientEvalFinale(notesTriees);
   copiesIdsDansExportCourant = [];
   let copiesDejaExportees = 0;
 
@@ -62,6 +67,8 @@ function afficherApercuExport() {
     const noteFound = trouverCopieEleve(notesTriees, el);
 
     let noteStr = '<span style="color:#94a3b8; font-style:italic;">Absent / Non fait</span>';
+    let evalStr = '<span style="color:#94a3b8; font-style:italic;">—</span>';
+
     if (noteFound) {
       copiesIdsDansExportCourant.push(noteFound.id);
       if (Number(noteFound.exporte_pronote) === 1) {
@@ -76,10 +83,18 @@ function afficherApercuExport() {
       );
       noteStr = estProrata
         ? `<strong>${noteExport} / ${noteFound.total}</strong> <span style="display:block; font-size:0.72rem; color:#b45309;">Moy. brute ${noteFound.note} & prorata ${Number(noteFound.note_proportionnelle).toFixed(2)} (${noteFound.questions_traitees}/${noteFound.questions_totales} Q.)</span>`
-        : `${noteExport} / ${noteFound.total}`;
+        : `<strong>${noteExport} / ${noteFound.total}</strong>`;
+
+      if (noteFound.note_eval_finale !== null && noteFound.note_eval_finale !== undefined && noteFound.note_eval_finale !== "") {
+        evalStr = `<strong style="color:#1d4ed8;">${Number(noteFound.note_eval_finale)} / 20</strong>`;
+      } else {
+        evalStr = '<span style="color:#94a3b8; font-style:italic;">Non passée</span>';
+      }
     }
 
-    return `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${nomComplet || el.prenom}</strong></td><td style="text-align:center;">${noteStr}</td></tr>`;
+    return aEvalFinale
+      ? `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${nomComplet || el.prenom}</strong></td><td style="text-align:center;">${noteStr}</td><td style="text-align:center;">${evalStr}</td></tr>`
+      : `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${nomComplet || el.prenom}</strong></td><td style="text-align:center;">${noteStr}</td></tr>`;
   }).join('');
 
   const cb = document.getElementById('checkboxImportPronoteFait');
@@ -98,12 +113,15 @@ function afficherApercuExport() {
     }
   }
 
-  document.getElementById('previewExportContainer').innerHTML = `
-    <table>
-      <thead><tr><th style="width:40px; text-align:center;">N°</th><th>Élève</th><th style="text-align:center; width:150px;">Note exportée</th></tr></thead>
-      <tbody>${htmlRows}</tbody>
-    </table>
-  `;
+  document.getElementById('previewExportContainer').innerHTML = aEvalFinale
+    ? `<table>
+        <thead><tr><th style="width:40px; text-align:center;">N°</th><th>Élève</th><th style="text-align:center; width:145px;">Note Apprentissage</th><th style="text-align:center; width:145px; color:#1d4ed8;">Note Évaluation</th></tr></thead>
+        <tbody>${htmlRows}</tbody>
+      </table>`
+    : `<table>
+        <thead><tr><th style="width:40px; text-align:center;">N°</th><th>Élève</th><th style="text-align:center; width:150px;">Note exportée</th></tr></thead>
+        <tbody>${htmlRows}</tbody>
+      </table>`;
 }
 
 async function basculerStatutImportPronote(estFait) {
@@ -123,7 +141,6 @@ async function basculerStatutImportPronote(estFait) {
     });
 
     if (res.ok) {
-      // Mise à jour immédiate en mémoire locale
       memoireToutesLesNotes.forEach(n => {
         if (copiesIdsDansExportCourant.includes(n.id)) {
           n.exporte_pronote = estFait ? 1 : 0;
@@ -148,22 +165,34 @@ async function basculerStatutImportPronote(estFait) {
 
 function copierNotesPressePapier() {
   const notesTriees = obtenirNotesTrieesPourExport();
+  const aEvalFinale = selectionContientEvalFinale(notesTriees);
 
   const colonneTexte = elevesClassePourExport.map(el => {
     const noteFound = trouverCopieEleve(notesTriees, el);
     const noteExport = obtenirNoteRetenuePourExport(noteFound);
-    return (noteExport !== null && !isNaN(noteExport)) ? String(noteExport).replace('.', ',') : "";
+    const col1 = (noteExport !== null && !isNaN(noteExport)) ? String(noteExport).replace('.', ',') : "";
+    if (!aEvalFinale) return col1;
+
+    const valEval = (noteFound && noteFound.note_eval_finale !== null && noteFound.note_eval_finale !== undefined && noteFound.note_eval_finale !== "")
+      ? String(Number(noteFound.note_eval_finale)).replace('.', ',')
+      : "";
+    return `${col1}\t${valEval}`;
   }).join('\r\n');
 
   navigator.clipboard.writeText(colonneTexte).then(() => {
-    alert("✓ Notes copiées dans le presse-papier !\n\nCollez directement dans la première case de la colonne Pronote avec Ctrl + V.\nPensez à cocher « Import Pronote fait » si l'import est terminé.");
+    alert(aEvalFinale
+      ? "✓ Les 2 colonnes de notes (Apprentissage + Évaluation) sont copiées !\n\nDans Pronote, créez deux devoirs côte à côte puis collez (Ctrl + V) dans la première case de la première colonne : les deux colonnes se rempliront simultanément."
+      : "✓ Notes copiées dans le presse-papier !\n\nCollez directement dans la première case de la colonne Pronote avec Ctrl + V.");
   });
 }
 
 function telechargerCsvPronote() {
   const notesTriees = obtenirNotesTrieesPourExport();
+  const aEvalFinale = selectionContientEvalFinale(notesTriees);
 
-  let csvContent = "\uFEFFNom;Prenom;Date_naissance;Note\r\n";
+  let csvContent = aEvalFinale
+    ? "\uFEFFNom;Prenom;Date_naissance;Note_Apprentissage;Note_Evaluation\r\n"
+    : "\uFEFFNom;Prenom;Date_naissance;Note\r\n";
 
   elevesClassePourExport.forEach(el => {
     const nomEleve = (el.nom || el.prenom || "").trim().toUpperCase();
@@ -171,14 +200,17 @@ function telechargerCsvPronote() {
     const dateNais = (el.date_naissance || "").trim();
 
     const noteFound = trouverCopieEleve(notesTriees, el);
-
-    let noteStr = "";
     const noteExport = obtenirNoteRetenuePourExport(noteFound);
-    if (noteExport !== null && !isNaN(noteExport)) {
-      noteStr = String(noteExport).replace('.', ',');
-    }
+    const noteStr = (noteExport !== null && !isNaN(noteExport)) ? String(noteExport).replace('.', ',') : "";
 
-    csvContent += `${nomEleve};${prenomEleve};${dateNais};${noteStr}\r\n`;
+    if (aEvalFinale) {
+      const evalStr = (noteFound && noteFound.note_eval_finale !== null && noteFound.note_eval_finale !== undefined && noteFound.note_eval_finale !== "")
+        ? String(Number(noteFound.note_eval_finale)).replace('.', ',')
+        : "";
+      csvContent += `${nomEleve};${prenomEleve};${dateNais};${noteStr};${evalStr}\r\n`;
+    } else {
+      csvContent += `${nomEleve};${prenomEleve};${dateNais};${noteStr}\r\n`;
+    }
   });
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

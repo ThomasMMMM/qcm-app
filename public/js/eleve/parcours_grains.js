@@ -48,13 +48,16 @@ function sauvegarderProgressionGrainsLocale() {
 
 function calculerNotesParcoursGrains() {
   if (!window.parcoursGrainsActif) {
-    return { noteGlobale20: 0, totalPointsObtenus: 0, totalPointsActifs: 0, grainsActifsCount: 0, grainsCompletesCount: 0, detailsReponses: [], suiviReponses: [] };
+    return { noteGlobale20: 0, noteEvalFinale20: null, totalPointsObtenus: 0, totalPointsActifs: 0, grainsActifsCount: 0, grainsCompletesCount: 0, detailsReponses: [], suiviReponses: [] };
   }
 
   let totalPointsTraites = 0;
   let totalPointsObtenus = 0;
   let totalPointsBonusMax = 0;
   let totalPointsBonusObtenus = 0;
+  let totalPointsEvalMax = 0;
+  let totalPointsEvalObtenus = 0;
+  let nbQuestionsEvalRepondues = 0;
   let grainsActifsCount = 0;
   let grainsCompletesCount = 0;
   const detailsReponses = [];
@@ -63,10 +66,11 @@ function calculerNotesParcoursGrains() {
   window.parcoursGrainsActif.grains.forEach((g) => {
     const etatG = window.etatProgressionGrains[g.id] || {};
     const estBonus = Boolean(g.est_bonus);
+    const estEvalFinale = Boolean(g.est_evaluation_finale);
     const estActif = (g.statut === "ouvert" || g.statut === "cloture");
 
-    if (!estBonus && estActif) grainsActifsCount++;
-    if (!estBonus && estActif && etatG.termine) grainsCompletesCount++;
+    if (!estBonus && !estEvalFinale && estActif) grainsActifsCount++;
+    if (!estBonus && !estEvalFinale && estActif && etatG.termine) grainsCompletesCount++;
 
     (g.questions || []).forEach((q, qIdx) => {
       const ptsMax = Number(q.points) || 1;
@@ -74,12 +78,16 @@ function calculerNotesParcoursGrains() {
       const estRepondue = Boolean(repInfo && repInfo.etat);
       const ptsObt = estRepondue ? Number(repInfo.score || 0) : 0;
 
-      if (estBonus) {
+      if (estEvalFinale) {
+        totalPointsEvalMax += ptsMax;
+        if (estRepondue) {
+          nbQuestionsEvalRepondues++;
+          totalPointsEvalObtenus += ptsObt;
+        }
+      } else if (estBonus) {
         totalPointsBonusMax += ptsMax;
         if (estRepondue) totalPointsBonusObtenus += ptsObt;
       } else {
-        // On ne compte au denominateur que les questions deja traitees par l'eleve
-        // (ou les questions d'un grain cloture par l'enseignant) afin qu'ouvrir un nouveau grain ne divise pas sa note
         if (estRepondue || g.statut === "cloture") {
           totalPointsTraites += ptsMax;
           totalPointsObtenus += ptsObt;
@@ -110,9 +118,13 @@ function calculerNotesParcoursGrains() {
   const noteGlobale20 = totalPointsTraites > 0
     ? Math.min(20, Math.round((noteBase20 + bonus20) * 10) / 10)
     : 0;
+  const noteEvalFinale20 = (nbQuestionsEvalRepondues > 0 && totalPointsEvalMax > 0)
+    ? Math.round(((totalPointsEvalObtenus / totalPointsEvalMax) * 20) * 10) / 10
+    : null;
 
   return {
     noteGlobale20,
+    noteEvalFinale20,
     totalPointsObtenus,
     totalPointsActifs: totalPointsTraites,
     grainsActifsCount,
@@ -1257,6 +1269,7 @@ function sauvegarderCopieGrainsSilencieuse(statutForce) {
           questions_traitees: bilan.suiviReponses.filter(Boolean).length,
           questions_totales: bilan.suiviReponses.length,
           note_proportionnelle: bilan.noteGlobale20,
+          note_eval_finale: bilan.noteEvalFinale20,
           reponses_detaillees: bilan.detailsReponses
         })
       });
@@ -1298,6 +1311,7 @@ async function enregistrerEtTerminerSessionGrains() {
         questions_traitees: bilan.suiviReponses.filter(Boolean).length,
         questions_totales: bilan.suiviReponses.length,
         note_proportionnelle: bilan.noteGlobale20,
+          note_eval_finale: bilan.noteEvalFinale20,
         reponses_detaillees: bilan.detailsReponses
       })
     });
