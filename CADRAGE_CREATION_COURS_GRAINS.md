@@ -42,7 +42,7 @@ Chaque séquence découpée en grains repose sur une **boucle cognitive en 4 tem
     "notation_sur": 20
   },
   "introduction": {
-    "situation_html": "<div style=\"...\">Situation déclenchante...</div>",
+    "situation_declenchante": "<div style=\"...\">Situation déclenchante...</div>",
     "objectifs": ["Objectif 1", "Objectif 2", "Objectif 3"],
     "analyse_situation": {
       "consigne": "Analyse la situation à l'aide de la méthode QQOQCP :",
