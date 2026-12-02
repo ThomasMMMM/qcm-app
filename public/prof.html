@@ -479,6 +479,22 @@
             </div>
           </div>
         </div>
+
+        <!-- PLANNING HEBDOMADAIRE INTERACTIF SUR L'ACCUEIL -->
+        <div class="card" style="margin-top:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 style="margin:0; border:none; padding:0; font-size:1.08rem;">
+              <i class="fa-solid fa-calendar-week" style="color:var(--pronote-blue);"></i> Planning de la Semaine
+            </h3>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-pdf" style="padding:5px 10px; font-size:0.78rem;" onclick="changerSemainePlanning(-1)">← Semaine précédente</button>
+              <button type="button" class="btn" style="padding:5px 10px; font-size:0.78rem; background:#e2e8f0; color:#1e293b;" onclick="offsetSemaine = 0; afficherPlanningSemaine();">Aujourd'hui</button>
+              <strong id="labelSemainePlanningAccueil" style="font-size:0.9rem; color:#1e293b; min-width:210px; text-align:center;">Semaine en cours</strong>
+              <button type="button" class="btn btn-pdf" style="padding:5px 10px; font-size:0.78rem;" onclick="changerSemainePlanning(1)">Semaine suivante →</button>
+            </div>
+          </div>
+          <div id="grillePlanningSemaineAccueil" class="grille-semaine"></div>
+        </div>
       </div>
 <!-- RUBRIQUE 1 : PLANNING -->
       <div id="rubriquePlanning" class="rubrique-contenu-prof" style="display:none;">
@@ -1353,7 +1369,7 @@
   <script src="/js/prof/classes.js?v=1796201961123"></script>
   <script src="/js/prof/banque.js?v=1796201961123"></script>
   <script src="/js/prof/fiches.js?v=1796201961123"></script>
-  <script src="/js/prof/seances.js?v=1796202435567"></script>
+  <script src="/js/prof/seances.js?v=1796202816999"></script>
   <script src="/js/prof/resultats.js?v=1796202435567"></script>
   <script src="/js/prof/export_pronote.js?v=1796201961123"></script>
   <script src="/js/prof/analyse.js?v=1796201961123"></script>

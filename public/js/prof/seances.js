@@ -118,18 +118,37 @@ function getLundiSemaine(offset) {
 }
 
 function afficherPlanningSemaine() {
-  const grille = document.getElementById('grillePlanningSemaine');
-  if (!grille) return;
+  const grilles = [
+    document.getElementById('grillePlanningSemaine'),
+    document.getElementById('grillePlanningSemaineAccueil')
+  ].filter(Boolean);
+
+  if (grilles.length === 0) return;
 
   const lundi = getLundiSemaine(offsetSemaine);
   const vendredi = new Date(lundi);
   vendredi.setDate(lundi.getDate() + 4);
 
   const formatJourMois = (d) => `${d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'short' })}`;
-  document.getElementById('labelSemainePlanning').innerText = `Semaine du ${formatJourMois(lundi)} au ${formatJourMois(vendredi)} ${vendredi.getFullYear()}`;
+  const texteSemaine = `Semaine du ${formatJourMois(lundi)} au ${formatJourMois(vendredi)} ${vendredi.getFullYear()}`;
 
-  grille.innerHTML = "";
+  ['labelSemainePlanning', 'labelSemainePlanningAccueil'].forEach(idLbl => {
+    const el = document.getElementById(idLbl);
+    if (el) el.innerText = texteSemaine;
+  });
+
+  const aujourdhui = new Date();
+  const strAujourdhui = `${aujourdhui.getFullYear()}-${String(aujourdhui.getMonth() + 1).padStart(2, '0')}-${String(aujourdhui.getDate()).padStart(2, '0')}`;
+
   const joursSemaine = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
+  const extraireMinutesDebut = (h) => {
+    if (!h) return 9999;
+    const m = String(h).trim().match(/^(\d{1,2})\s*[hH:]\s*(\d{0,2})/);
+    if (!m) return 9999;
+    return (parseInt(m[1], 10) * 60) + (m[2] ? parseInt(m[2], 10) : 0);
+  };
+
+  let htmlColonnes = "";
 
   for (let i = 0; i < 5; i++) {
     const curDate = new Date(lundi);
@@ -138,25 +157,13 @@ function afficherPlanningSemaine() {
     const mm = String(curDate.getMonth() + 1).padStart(2, '0');
     const dd = String(curDate.getDate()).padStart(2, '0');
     const strDateIso = `${yyyy}-${mm}-${dd}`;
+    const estAujourdhui = strDateIso === strAujourdhui;
 
-    const extraireMinutesDebut = (h) => {
-      if (!h) return 9999;
-      const m = String(h).trim().match(/^(\d{1,2})\s*[hH:]\s*(\d{0,2})/);
-      if (!m) return 9999;
-      const heures = parseInt(m[1], 10);
-      const minutes = m[2] ? parseInt(m[2], 10) : 0;
-      return (heures * 60) + minutes;
-    };
-
-    const seancesDuJour = listeSeancesMemoire
+    const seancesDuJour = (listeSeancesMemoire || [])
       .filter(s => s.date_seance === strDateIso)
-      .sort((a, b) => {
-        const diffHeure = extraireMinutesDebut(a.horaire_seance) - extraireMinutesDebut(b.horaire_seance);
-        if (diffHeure !== 0) return diffHeure;
-        return (Number(a.id) || 0) - (Number(b.id) || 0);
-      });
-    let cartesHtml = "";
+      .sort((a, b) => extraireMinutesDebut(a.horaire_seance) - extraireMinutesDebut(b.horaire_seance));
 
+    let cartesHtml = "";
     if (seancesDuJour.length === 0) {
       cartesHtml = "<div style='font-size:0.75rem; color:#94a3b8; font-style:italic; padding:10px 0;'>Aucun devoir</div>";
     } else {
@@ -180,31 +187,34 @@ function afficherPlanningSemaine() {
           : 'background:#0284c7; color:#ffffff; border:none; border-radius:5px; padding:2px 6px; font-size:0.68rem; font-weight:700; cursor:pointer;';
 
         return `
-        <div class="seance-item" onclick="ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, false)" title="Cliquer pour voir toutes les copies de cette séance et importer dans Pronote" style="border-left:3px solid ${s.actif ? '#22c55e' : (toutExporte ? '#16a34a' : '#94a3b8')}; cursor:pointer; transition:transform 0.12s ease, box-shadow 0.12s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 3px 8px rgba(15,23,42,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-            <span style="font-weight:bold; font-size:0.8rem; color:#1e293b;">${s.horaire_seance || ''}</span>
-            <span class="badge-session" style="font-size:0.65rem; padding:1px 5px;">${s.code_session || ''}</span>
+          <div class="seance-item" onclick="ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, false)" title="Cliquer pour ouvrir les copies de cette séance" style="border-left:3px solid ${s.actif ? '#22c55e' : (toutExporte ? '#16a34a' : '#94a3b8')}; cursor:pointer; transition:transform 0.12s ease, box-shadow 0.12s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 3px 8px rgba(15,23,42,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <span style="font-weight:bold; font-size:0.8rem; color:#1e293b;">${s.horaire_seance || ''}</span>
+              <span class="badge-session" style="font-size:0.65rem; padding:1px 5px;">${s.code_session || ''}</span>
+            </div>
+            <div style="font-weight:bold; font-size:0.85rem; color:var(--pronote-blue);">${s.classe_nom}</div>
+            <div style="font-size:0.75rem; color:#475569; margin:2px 0;">${s.qcm_titre}</div>
+            ${badgePronoteHtml ? `<div style="margin-top:4px;">${badgePronoteHtml}</div>` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-top:5px; padding-top:4px; border-top:1px dashed #e2e8f0;">
+              <span style="font-size:0.72rem; font-weight:700; color:#0369a1;">📄 ${nbCopies} copie(s)</span>
+              <button type="button" onclick="event.stopPropagation(); ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, true);" style="${btnPronoteStyle}" title="Ouvrir directement l'export Pronote">📤 Pronote</button>
+            </div>
           </div>
-          <div style="font-weight:bold; font-size:0.85rem; color:var(--pronote-blue);">${s.classe_nom}</div>
-          <div style="font-size:0.75rem; color:#475569; margin:2px 0;">${s.qcm_titre}</div>
-          ${badgePronoteHtml ? `<div style="margin-top:4px;">${badgePronoteHtml}</div>` : ''}
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-top:5px; padding-top:4px; border-top:1px dashed #e2e8f0;">
-            <span style="font-size:0.72rem; font-weight:700; color:#0369a1;">📄 ${nbCopies} copie(s)</span>
-            <button type="button" onclick="event.stopPropagation(); ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, true);" style="${btnPronoteStyle}" title="Ouvrir directement l'export Pronote pour cette séance">📤 Pronote</button>
-          </div>
-        </div>
-      `;
+        `;
       }).join('');
     }
 
-    grille.innerHTML += `
-      <div class="carte-jour">
-        <div class="carte-jour-titre">${joursSemaine[i]} ${curDate.getDate()}</div>
+    htmlColonnes += `
+      <div class="carte-jour" style="${estAujourdhui ? 'border:2px solid #0284c7; background:#f0f9ff;' : ''}">
+        <div class="carte-jour-titre" style="${estAujourdhui ? 'color:#0284c7;' : ''}">${joursSemaine[i]} ${curDate.getDate()}${estAujourdhui ? ' • Aujourd\'hui' : ''}</div>
         ${cartesHtml}
       </div>
     `;
   }
+
+  grilles.forEach(g => { g.innerHTML = htmlColonnes; });
 }
+
 // ==============================================================================
 // SUIVI EN DIRECT DU QCM EN CLASSE (LIVE CLASS MONITOR)
 // ==============================================================================
