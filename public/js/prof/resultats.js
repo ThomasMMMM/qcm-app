@@ -36,17 +36,37 @@ function mettreAJourOptionsSeancesSelonClasse() {
   }
 }
 
-function onChangeFiltreClasseResultats() {
+async function onChangeFiltreClasseResultats() {
   mettreAJourOptionsSeancesSelonClasse();
   filtrerResultats();
+  await chargerResultatsProf(false);
 }
 
-async function chargerResultatsProf(skipRender = false) {
+async function chargerResultatsProf(skipRender = false, seanceIdForce = null) {
   if (!currentProf) return;
   try {
-    const res = await fetch(`/api/resultats?prof_id=${currentProf.id}`);
+    const selClasse = document.getElementById('filtreClasseSelect');
+    const selSeance = document.getElementById('filtreSeanceSelect');
+    const seanceCible = seanceIdForce || (selSeance ? selSeance.value : "");
+    const classeCible = selClasse ? selClasse.value : "";
+
+    let urlApi = `/api/resultats?prof_id=${currentProf.id}`;
+    if (seanceCible) urlApi += `&seance_id=${encodeURIComponent(seanceCible)}`;
+    else if (classeCible) urlApi += `&classe_id=${encodeURIComponent(classeCible)}`;
+
+    const res = await fetch(urlApi);
     const data = await res.json();
-    memoireToutesLesNotes = data.notes || [];
+    const nouvellesNotes = data.notes || [];
+
+    if (seanceCible || classeCible) {
+      const idsRecus = new Set(nouvellesNotes.map(n => n.id));
+      memoireToutesLesNotes = [
+        ...nouvellesNotes,
+        ...(memoireToutesLesNotes || []).filter(n => !idsRecus.has(n.id))
+      ];
+    } else {
+      memoireToutesLesNotes = nouvellesNotes;
+    }
     mettreAJourOptionsSeancesSelonClasse();
     if (!skipRender) filtrerResultats();
     actualiserBandeauAlerteBonusProf();

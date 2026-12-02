@@ -194,7 +194,7 @@ export async function onRequestGet(context) {
       paramsNotes.push(classe_id);
     }
 
-    queryNotes += " ORDER BY r.date_soumission DESC LIMIT 1000";
+    queryNotes += (seance_id || classe_id) ? " ORDER BY r.date_soumission DESC LIMIT 500" : " ORDER BY r.date_soumission DESC LIMIT 150";
 
     const { results: notes } = await env.DB.prepare(queryNotes).bind(...paramsNotes).all();
 

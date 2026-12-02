@@ -613,7 +613,7 @@ async function ouvrirCopiesSeanceDepuisPlanning(seanceId, classeId, ouvrirPronot
 
   // 4. Synchroniser avec D1 (sans réafficher toutes les copies) puis re-filtrer la séance
   if (typeof chargerResultatsProf === 'function') {
-    await chargerResultatsProf(true);
+    await chargerResultatsProf(true, seanceId);
     if (selSeance && seanceId) selSeance.value = String(seanceId);
     if (typeof filtrerResultats === 'function') filtrerResultats();
   }
