@@ -43,7 +43,8 @@ export async function onRequestGet(context) {
     const query = `
       SELECT s.*, c.nom AS classe_nom, c.jour_cours, c.horaire_cours, q.titre AS qcm_titre,
              CASE WHEN q.data_json LIKE '%"parcours_grains"%' THEN 1 ELSE 0 END AS est_parcours_grains,
-             (SELECT COUNT(*) FROM resultats_qcm r WHERE r.seance_id = s.id) AS nb_copies
+             (SELECT COUNT(*) FROM resultats_qcm r WHERE r.seance_id = s.id) AS nb_copies,
+             (SELECT COUNT(*) FROM resultats_qcm r WHERE r.seance_id = s.id AND COALESCE(r.exporte_pronote, 0) = 1) AS nb_copies_exportees
       FROM seances s
       INNER JOIN classes c ON s.classe_id = c.id
       INNER JOIN qcm_banque q ON s.qcm_id = q.id

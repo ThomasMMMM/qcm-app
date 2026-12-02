@@ -160,20 +160,41 @@ function afficherPlanningSemaine() {
     if (seancesDuJour.length === 0) {
       cartesHtml = "<div style='font-size:0.75rem; color:#94a3b8; font-style:italic; padding:10px 0;'>Aucun devoir</div>";
     } else {
-      cartesHtml = seancesDuJour.map(s => `
-        <div class="seance-item" onclick="ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, false)" title="Cliquer pour voir toutes les copies de cette séance et importer dans Pronote" style="border-left:3px solid ${s.actif ? '#22c55e' : '#94a3b8'}; cursor:pointer; transition:transform 0.12s ease, box-shadow 0.12s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 3px 8px rgba(15,23,42,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+      cartesHtml = seancesDuJour.map(s => {
+        const nbCopies = Number(s.nb_copies || 0);
+        const nbExp = Number(s.nb_copies_exportees || 0);
+        const toutExporte = nbCopies > 0 && nbExp >= nbCopies;
+        const partielExporte = nbCopies > 0 && nbExp > 0 && nbExp < nbCopies;
+
+        let badgePronoteHtml = '';
+        if (toutExporte) {
+          badgePronoteHtml = `<span style="display:inline-block; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:4px; padding:1px 6px; font-size:0.68rem; font-weight:800;">✓ Exporté Pronote (${nbExp}/${nbCopies})</span>`;
+        } else if (partielExporte) {
+          badgePronoteHtml = `<span style="display:inline-block; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:4px; padding:1px 6px; font-size:0.68rem; font-weight:800;">⏳ Partiel Pronote (${nbExp}/${nbCopies})</span>`;
+        } else if (nbCopies > 0) {
+          badgePronoteHtml = `<span style="display:inline-block; background:#fff7ed; color:#c2410c; border:1px solid #fdba74; border-radius:4px; padding:1px 6px; font-size:0.68rem; font-weight:800;">⏳ À exporter (${nbCopies})</span>`;
+        }
+
+        const btnPronoteStyle = toutExporte
+          ? 'background:#16a34a; color:#ffffff; border:none; border-radius:5px; padding:2px 6px; font-size:0.68rem; font-weight:700; cursor:pointer;'
+          : 'background:#0284c7; color:#ffffff; border:none; border-radius:5px; padding:2px 6px; font-size:0.68rem; font-weight:700; cursor:pointer;';
+
+        return `
+        <div class="seance-item" onclick="ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, false)" title="Cliquer pour voir toutes les copies de cette séance et importer dans Pronote" style="border-left:3px solid ${s.actif ? '#22c55e' : (toutExporte ? '#16a34a' : '#94a3b8')}; cursor:pointer; transition:transform 0.12s ease, box-shadow 0.12s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 3px 8px rgba(15,23,42,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
             <span style="font-weight:bold; font-size:0.8rem; color:#1e293b;">${s.horaire_seance || ''}</span>
             <span class="badge-session" style="font-size:0.65rem; padding:1px 5px;">${s.code_session || ''}</span>
           </div>
           <div style="font-weight:bold; font-size:0.85rem; color:var(--pronote-blue);">${s.classe_nom}</div>
           <div style="font-size:0.75rem; color:#475569; margin:2px 0;">${s.qcm_titre}</div>
+          ${badgePronoteHtml ? `<div style="margin-top:4px;">${badgePronoteHtml}</div>` : ''}
           <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-top:5px; padding-top:4px; border-top:1px dashed #e2e8f0;">
-            <span style="font-size:0.72rem; font-weight:700; color:#0369a1;">📄 ${s.nb_copies || 0} copie(s)</span>
-            <button type="button" onclick="event.stopPropagation(); ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, true);" style="background:#0284c7; color:#ffffff; border:none; border-radius:5px; padding:2px 6px; font-size:0.68rem; font-weight:700; cursor:pointer;" title="Ouvrir directement l'export Pronote pour cette séance">📤 Pronote</button>
+            <span style="font-size:0.72rem; font-weight:700; color:#0369a1;">📄 ${nbCopies} copie(s)</span>
+            <button type="button" onclick="event.stopPropagation(); ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, true);" style="${btnPronoteStyle}" title="Ouvrir directement l'export Pronote pour cette séance">📤 Pronote</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     grille.innerHTML += `
