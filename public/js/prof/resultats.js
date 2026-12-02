@@ -1,4 +1,5 @@
 let memoireToutesLesNotes = [];
+let statsGlobalesResultatsMemoire = null;
 
 function mettreAJourOptionsSeancesSelonClasse() {
   const selClasse = document.getElementById('filtreClasseSelect');
@@ -56,6 +57,7 @@ async function chargerResultatsProf(skipRender = false, seanceIdForce = null) {
 
     const res = await fetch(urlApi);
     const data = await res.json();
+    if (data.stats) statsGlobalesResultatsMemoire = data.stats;
     const nouvellesNotes = data.notes || [];
 
     if (seanceCible || classeCible) {

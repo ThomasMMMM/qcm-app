@@ -171,6 +171,29 @@ export async function onRequestGet(context) {
       }), { headers: jsonHeaders });
     }
 
+    // STATISTIQUES GLOBALES EXACTES (SQL D1)
+    const statsRow = await env.DB.prepare(`
+      SELECT
+        COUNT(*) AS total_copies,
+        SUM(CASE WHEN COALESCE(r.exporte_pronote, 0) = 0 THEN 1 ELSE 0 END) AS non_exportees,
+        AVG(COALESCE(r.note_eval_finale, r.note_proportionnelle, r.note)) AS moyenne_globale
+      FROM resultats_qcm r
+      LEFT JOIN seances s ON r.seance_id = s.id
+      WHERE (s.prof_id = ? OR r.session_code IN (SELECT code_session FROM seances WHERE prof_id = ?))
+    `).bind(prof_id, prof_id).first();
+
+    const stats = {
+      total_copies: Number(statsRow?.total_copies || 0),
+      non_exportees: Number(statsRow?.non_exportees || 0),
+      moyenne_globale: statsRow?.moyenne_globale !== null && statsRow?.moyenne_globale !== undefined
+        ? Math.round(Number(statsRow.moyenne_globale) * 100) / 100
+        : null
+    };
+
+    if (url.searchParams.get("stats_only") === "1") {
+      return new Response(JSON.stringify({ stats }), { headers: jsonHeaders });
+    }
+
     // LISTING CLASSIQUE DES COPIES
     let queryNotes = `
       SELECT r.id, r.nom, r.prenom, r.classe, r.qcm_titre, r.note, r.total, r.session_code, r.seance_id, r.date_soumission,
@@ -202,7 +225,7 @@ export async function onRequestGet(context) {
       "SELECT * FROM sorties_ecran ORDER BY horodatage DESC LIMIT 100"
     ).all();
 
-    return new Response(JSON.stringify({ notes, sorties }), { headers: jsonHeaders });
+    return new Response(JSON.stringify({ notes, sorties, stats }), { headers: jsonHeaders });
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {
       status: 500,
