@@ -434,6 +434,15 @@
             </div>
           </div>
 
+          <div class="kpi-card" onclick="ouvrirRubriqueProf('rubriqueBanqueParcours')">
+            <div class="kpi-icon" style="background:#ede9fe; color:#7c3aed;"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="kpi-body">
+              <div class="kpi-value" id="kpiNbParcours">0</div>
+              <div class="kpi-label">Parcours en banque</div>
+              <div class="kpi-sub" id="kpiSubParcours">Parcours en grains</div>
+            </div>
+          </div>
+
           <div class="kpi-card" onclick="ouvrirRubriqueProf('rubriqueClasses')">
             <div class="kpi-icon icon-classes"><i class="fa-solid fa-users"></i></div>
             <div class="kpi-body">
@@ -470,36 +479,8 @@
             </div>
           </div>
         </div>
-
-        <!-- DEUX COLONNES : SÉANCES ACTIVES + DERNIÈRES COPIES -->
-        <div class="dashboard-split-grid">
-          <div class="card" style="margin-bottom:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <h3 style="margin:0; border:none; padding:0; font-size:1.05rem;">
-                <i class="fa-solid fa-play" style="color:#16a34a;"></i> Séances actives en cours
-              </h3>
-              <a href="javascript:void(0)" onclick="ouvrirRubriqueProf('rubriqueSeances')" style="font-size:0.82rem; color:var(--pronote-blue); font-weight:600; text-decoration:none;">Tout gérer →</a>
-            </div>
-            <div id="resumeSeancesActives">
-              <p style="color:#64748b; font-size:0.88rem;">Chargement des séances...</p>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <h3 style="margin:0; border:none; padding:0; font-size:1.05rem;">
-                <i class="fa-solid fa-clock-rotate-left" style="color:var(--pronote-blue);"></i> Dernières copies soumises
-              </h3>
-              <a href="javascript:void(0)" onclick="ouvrirRubriqueProf('rubriqueResultats')" style="font-size:0.82rem; color:var(--pronote-blue); font-weight:600; text-decoration:none;">Voir tout →</a>
-            </div>
-            <div id="resumeDernieresCopies">
-              <p style="color:#64748b; font-size:0.88rem;">Chargement des résultats...</p>
-            </div>
-          </div>
-        </div>
       </div>
-
-      <!-- RUBRIQUE 1 : PLANNING -->
+<!-- RUBRIQUE 1 : PLANNING -->
       <div id="rubriquePlanning" class="rubrique-contenu-prof" style="display:none;">
         <div class="card">
           <h3><i class="fa-solid fa-calendar-week"></i> Cahier de Texte & Planning de la Semaine</h3>
@@ -1368,7 +1349,7 @@
     <div id="regleLectureTopProf" class="regle-lecture-top"></div>
     <div id="regleLectureBottomProf" class="regle-lecture-bottom"></div>
   </div>
-  <script src="/js/prof/auth.js?v=1796201961123"></script>
+  <script src="/js/prof/auth.js?v=1796202742451"></script>
   <script src="/js/prof/classes.js?v=1796201961123"></script>
   <script src="/js/prof/banque.js?v=1796201961123"></script>
   <script src="/js/prof/fiches.js?v=1796201961123"></script>

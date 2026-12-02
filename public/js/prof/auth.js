@@ -151,6 +151,8 @@ function actualiserCompteursTuiles() {
   setText('kpiNbQcm', nbQ);
   setText('navBadgeBanque', nbQ);
   setText('navBadgeBanqueParcours', nbParcours);
+  setText('kpiNbParcours', nbParcours);
+  setText('kpiSubParcours', nbParcours > 1 ? 'Parcours disponibles' : 'Parcours disponible');
   setText('kpiSubQcm', nbQ > 1 ? 'Questionnaires disponibles' : 'Questionnaire disponible');
 
   // 2. Classes & Élèves
