@@ -41,7 +41,18 @@ function trouverCopieEleve(notesTriees, el) {
 }
 
 async function ouvrirModalExportPronote() {
-  const classeFiltreId = document.getElementById('filtreClasseSelect').value;
+  const selClasse = document.getElementById('filtreClasseSelect');
+  const selSeance = document.getElementById('filtreSeanceSelect');
+  let classeFiltreId = selClasse ? selClasse.value : "";
+
+  if (!classeFiltreId && selSeance && selSeance.value && typeof listeSeancesMemoire !== 'undefined') {
+    const sObj = listeSeancesMemoire.find(s => String(s.id) === String(selSeance.value));
+    if (sObj && sObj.classe_id) {
+      classeFiltreId = String(sObj.classe_id);
+      if (selClasse) selClasse.value = classeFiltreId;
+    }
+  }
+
   if (!classeFiltreId) {
     alert("Veuillez sélectionner une classe dans le filtre au préalable.");
     return;

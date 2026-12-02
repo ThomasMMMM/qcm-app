@@ -562,58 +562,64 @@ async function ouvrirCopiesSeanceDepuisPlanning(seanceId, classeId, ouvrirPronot
   const seance = (listeSeancesMemoire || []).find(item => String(item.id) === String(seanceId));
   const idClasseCible = classeId || (seance ? seance.classe_id : "");
 
-  // 1. Si l'interface fonctionne par onglets/sections masquées, activer l'onglet Résultats / Copies
-  const ongletResultats = document.querySelector('[data-tab="resultats"], [data-target="sectionResultats"], [onclick*="resultats" i]');
-  if (ongletResultats && typeof ongletResultats.click === 'function') {
-    const cibleSec = document.getElementById('filtreSeanceSelect');
-    if (cibleSec && cibleSec.offsetParent === null) {
-      ongletResultats.click();
-    }
+  // 1. Ouvrir directement la rubrique Résultats & Copies
+  if (typeof ouvrirRubriqueProf === 'function') {
+    ouvrirRubriqueProf('rubriqueResultats');
   }
 
-  // 2. Actualiser les copies depuis la base D1
+  // 2. S'assurer que la liste des classes est chargée en mémoire
+  if ((!Array.isArray(listeClassesMemoire) || listeClassesMemoire.length === 0) && typeof currentProf !== 'undefined' && currentProf) {
+    try {
+      const resCl = await fetch(`/api/classes?prof_id=${currentProf.id}`);
+      if (resCl.ok) listeClassesMemoire = await resCl.json();
+    } catch (e) {}
+  }
+
+  // 3. Charger toutes les copies depuis D1
   if (typeof chargerResultatsProf === 'function') {
     await chargerResultatsProf();
   }
 
-  // 3. Sélectionner la classe puis la séance exacte
+  // 4. Alimenter et présélectionner le menu Classe
   const selClasse = document.getElementById('filtreClasseSelect');
   const selSeance = document.getElementById('filtreSeanceSelect');
 
   if (selClasse) {
+    if (selClasse.options.length <= 1 && Array.isArray(listeClassesMemoire) && listeClassesMemoire.length > 0) {
+      selClasse.innerHTML = '<option value="">Toutes les classes</option>' +
+        listeClassesMemoire.map(c => `<option value="${c.id}">${c.nom}</option>`).join('');
+    }
     if (idClasseCible) {
       selClasse.value = String(idClasseCible);
-    } else if (seance && seance.classe_nom) {
-      const optCl = Array.from(selClasse.options).find(o => o.text.trim() === seance.classe_nom.trim());
+    }
+    if (!selClasse.value && seance && seance.classe_nom) {
+      const optCl = Array.from(selClasse.options).find(o => o.text.trim().toLowerCase() === seance.classe_nom.trim().toLowerCase());
       if (optCl) selClasse.value = optCl.value;
     }
   }
 
+  // 5. Alimenter et présélectionner le menu Séance / Parcours / QCM
   if (typeof mettreAJourOptionsSeancesSelonClasse === 'function') {
     mettreAJourOptionsSeancesSelonClasse();
   }
 
-  if (selSeance) {
-    if (!Array.from(selSeance.options).some(o => String(o.value) === String(seanceId)) && seance) {
-      const opt = document.createElement('option');
-      opt.value = String(seance.id);
-      opt.textContent = `${seance.code_session} (${seance.classe_nom})`;
-      selSeance.appendChild(opt);
+  if (selSeance && seanceId) {
+    const existe = Array.from(selSeance.options).some(o => String(o.value) === String(seanceId));
+    if (!existe) {
+      const libelle = seance
+        ? `${seance.code_session}${seance.qcm_titre ? ' — ' + seance.qcm_titre : ''}`
+        : `Séance #${seanceId}`;
+      selSeance.insertAdjacentHTML('beforeend', `<option value="${seanceId}">${libelle}</option>`);
     }
     selSeance.value = String(seanceId);
   }
 
+  // 6. Appliquer le filtre visuel sur le tableau
   if (typeof filtrerResultats === 'function') {
     filtrerResultats();
   }
 
-  // 4. Faire défiler jusqu'aux copies de la séance
-  const zoneCopies = document.getElementById('filtreSeanceSelect') || document.getElementById('tableResultatsBody');
-  if (zoneCopies && typeof zoneCopies.scrollIntoView === 'function') {
-    zoneCopies.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  // 5. Si clic sur le bouton "Pronote" de la carte planning, ouvrir directement la modale d'export Pronote
+  // 7. Ouvrir directement la modale Pronote si clic sur le bouton "📤 Pronote"
   if (ouvrirPronoteDirect && typeof ouvrirModalExportPronote === 'function') {
     await ouvrirModalExportPronote();
   }
