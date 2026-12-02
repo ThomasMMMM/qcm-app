@@ -562,43 +562,22 @@ async function ouvrirCopiesSeanceDepuisPlanning(seanceId, classeId, ouvrirPronot
   const seance = (listeSeancesMemoire || []).find(item => String(item.id) === String(seanceId));
   const idClasseCible = classeId || (seance ? seance.classe_id : "");
 
-  // 1. Ouvrir directement la rubrique Résultats & Copies
-  if (typeof ouvrirRubriqueProf === 'function') {
-    ouvrirRubriqueProf('rubriqueResultats');
-  }
-
-  // 2. S'assurer que la liste des classes est chargée en mémoire
-  if ((!Array.isArray(listeClassesMemoire) || listeClassesMemoire.length === 0) && typeof currentProf !== 'undefined' && currentProf) {
-    try {
-      const resCl = await fetch(`/api/classes?prof_id=${currentProf.id}`);
-      if (resCl.ok) listeClassesMemoire = await resCl.json();
-    } catch (e) {}
-  }
-
-  // 3. Charger toutes les copies depuis D1
-  if (typeof chargerResultatsProf === 'function') {
-    await chargerResultatsProf();
-  }
-
-  // 4. Alimenter et présélectionner le menu Classe
   const selClasse = document.getElementById('filtreClasseSelect');
   const selSeance = document.getElementById('filtreSeanceSelect');
 
+  // 1. Présélectionner IMMÉDIATEMENT la classe et la séance avant tout affichage
   if (selClasse) {
     if (selClasse.options.length <= 1 && Array.isArray(listeClassesMemoire) && listeClassesMemoire.length > 0) {
       selClasse.innerHTML = '<option value="">Toutes les classes</option>' +
         listeClassesMemoire.map(c => `<option value="${c.id}">${c.nom}</option>`).join('');
     }
-    if (idClasseCible) {
-      selClasse.value = String(idClasseCible);
-    }
+    if (idClasseCible) selClasse.value = String(idClasseCible);
     if (!selClasse.value && seance && seance.classe_nom) {
       const optCl = Array.from(selClasse.options).find(o => o.text.trim().toLowerCase() === seance.classe_nom.trim().toLowerCase());
       if (optCl) selClasse.value = optCl.value;
     }
   }
 
-  // 5. Alimenter et présélectionner le menu Séance / Parcours / QCM
   if (typeof mettreAJourOptionsSeancesSelonClasse === 'function') {
     mettreAJourOptionsSeancesSelonClasse();
   }
@@ -614,12 +593,32 @@ async function ouvrirCopiesSeanceDepuisPlanning(seanceId, classeId, ouvrirPronot
     selSeance.value = String(seanceId);
   }
 
-  // 6. Appliquer le filtre visuel sur le tableau
-  if (typeof filtrerResultats === 'function') {
+  // 2. Afficher la rubrique (avec les filtres déjà en place, donc 0 rendu inutile des 750 copies)
+  const hub = document.getElementById('vueHubProf');
+  if (hub) hub.style.display = 'none';
+  document.querySelectorAll('.rubrique-contenu-prof').forEach(el => el.style.display = 'none');
+  const cible = document.getElementById('rubriqueResultats');
+  if (cible) {
+    cible.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (typeof marquerLienSidebarActif === 'function') marquerLienSidebarActif('rubriqueResultats');
+  if (typeof fermerSidebarMobile === 'function') fermerSidebarMobile();
+
+  // 3. Si les copies sont déjà en mémoire, filtrer instantanément (0 ms)
+  const dejaEnMemoire = Array.isArray(memoireToutesLesNotes) && memoireToutesLesNotes.length > 0;
+  if (dejaEnMemoire && typeof filtrerResultats === 'function') {
     filtrerResultats();
   }
 
-  // 7. Ouvrir directement la modale Pronote si clic sur le bouton "📤 Pronote"
+  // 4. Synchroniser avec D1 (sans réafficher toutes les copies) puis re-filtrer la séance
+  if (typeof chargerResultatsProf === 'function') {
+    await chargerResultatsProf(true);
+    if (selSeance && seanceId) selSeance.value = String(seanceId);
+    if (typeof filtrerResultats === 'function') filtrerResultats();
+  }
+
+  // 5. Ouvrir directement la modale Pronote si clic sur le bouton "📤 Pronote"
   if (ouvrirPronoteDirect && typeof ouvrirModalExportPronote === 'function') {
     await ouvrirModalExportPronote();
   }

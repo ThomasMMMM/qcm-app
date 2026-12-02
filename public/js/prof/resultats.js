@@ -41,14 +41,14 @@ function onChangeFiltreClasseResultats() {
   filtrerResultats();
 }
 
-async function chargerResultatsProf() {
+async function chargerResultatsProf(skipRender = false) {
   if (!currentProf) return;
   try {
     const res = await fetch(`/api/resultats?prof_id=${currentProf.id}`);
     const data = await res.json();
     memoireToutesLesNotes = data.notes || [];
     mettreAJourOptionsSeancesSelonClasse();
-    filtrerResultats();
+    if (!skipRender) filtrerResultats();
     actualiserBandeauAlerteBonusProf();
     if (typeof actualiserCompteursTuiles === 'function') actualiserCompteursTuiles();
 
