@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -903,7 +903,6 @@
 
   <!-- EN-TÊTE -->
   <header>
-  <meta name="robots" content="noindex, nofollow, noarchive">
     <div class="header-title">
       <i class="fa-solid fa-graduation-cap"></i>
       <span>Plateforme QCM & Pronote</span>
@@ -921,30 +920,90 @@
     <!-- ======================================================== -->
     <!-- 1. VUE PORTAIL ÉLÈVE : CONNEXION                         -->
     <!-- ======================================================== -->
-    <div id="viewEleveLogin" class="card" style="max-width:440px; margin:40px auto;">
-      <h3 style="justify-content:center;"><i class="fa-solid fa-id-card"></i> Connexion Élève</h3>
-      <p style="color:#64748b; font-size:0.88rem; text-align:center; margin-bottom:18px;">
-        Renseignez vos identifiants personnels pour accéder à votre espace d'évaluation.
-      </p>
-      
-      <div style="margin-bottom:12px;">
-        <label style="font-weight:bold; font-size:0.85rem;">Prénom :</label>
-        <input type="text" id="eleveLoginPrenom" class="input-field" placeholder="Ex: Arthur">
+        <div id="viewEleveLogin" class="card" style="max-width:460px; margin:36px auto; padding:24px; border-radius:14px; box-shadow:0 10px 25px -5px rgba(15,23,42,0.08);">
+      <!-- Sélecteur de profil moderne -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f1f5f9; padding:5px; border-radius:10px; margin-bottom:22px; border:1px solid #e2e8f0;">
+        <button type="button" id="tabProfilEleve" onclick="afficherOngletAccueil('eleve')" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 12px; border-radius:8px; border:none; background:#ffffff; color:var(--pronote-blue); font-weight:700; font-size:0.92rem; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.1); transition:all 0.15s;">
+          <i class="fa-solid fa-user-graduate"></i> Espace Élève
+        </button>
+        <button type="button" id="tabProfilProf" onclick="afficherOngletAccueil('prof')" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 12px; border-radius:8px; border:none; background:transparent; color:#475569; font-weight:600; font-size:0.92rem; cursor:pointer; transition:all 0.15s;">
+          <i class="fa-solid fa-user-tie"></i> Espace Prof
+        </button>
       </div>
 
-      <div style="margin-bottom:12px;">
-        <label style="font-weight:bold; font-size:0.85rem;">Date de naissance :</label>
-        <input type="date" id="eleveLoginDate" class="input-field">
+      <!-- Panneau Élève -->
+      <div id="panneauAccueilEleve">
+        <h3 style="justify-content:center; border-bottom:none; margin-bottom:4px;"><i class="fa-solid fa-id-card"></i> Connexion Élève</h3>
+        <p style="color:#64748b; font-size:0.88rem; text-align:center; margin-top:0; margin-bottom:18px;">
+          Renseignez vos identifiants personnels pour accéder à vos parcours et évaluations.
+        </p>
+        
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:bold; font-size:0.85rem;">Prénom :</label>
+          <input type="text" id="eleveLoginPrenom" class="input-field" placeholder="Ex: Arthur">
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:bold; font-size:0.85rem;">Date de naissance :</label>
+          <input type="date" id="eleveLoginDate" class="input-field">
+        </div>
+
+        <div style="margin-bottom:18px;">
+          <label style="font-weight:bold; font-size:0.85rem;">Code individuel (4 caractères) :</label>
+          <input type="text" id="eleveLoginCode" class="input-field" placeholder="Ex: 4A7B" style="text-transform:uppercase; font-family:monospace; font-weight:bold; font-size:1.15rem; text-align:center;">
+        </div>
+
+        <button type="button" class="btn btn-success" style="width:100%; justify-content:center; padding:12px; font-size:1rem;" onclick="connecterEleve()">
+          Accéder à mon espace →
+        </button>
       </div>
 
-      <div style="margin-bottom:18px;">
-        <label style="font-weight:bold; font-size:0.85rem;">Code individuel (4 caractères) :</label>
-        <input type="text" id="eleveLoginCode" class="input-field" placeholder="Ex: 4A7B" style="text-transform:uppercase; font-family:monospace; font-weight:bold; font-size:1.15rem; text-align:center;">
+      <!-- Panneau Enseignant -->
+      <div id="panneauAccueilProf" style="display:none; text-align:center; padding:8px 4px;">
+        <div style="width:58px; height:58px; border-radius:14px; background:linear-gradient(135deg, var(--pronote-blue), var(--pronote-dark)); color:white; font-size:1.6rem; display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto; box-shadow:0 4px 10px rgba(11,92,171,0.25);">
+          <i class="fa-solid fa-chalkboard-user"></i>
+        </div>
+        <h3 style="justify-content:center; border-bottom:none; margin-bottom:6px;">Portail Enseignant</h3>
+        <p style="color:#64748b; font-size:0.88rem; margin-top:0; margin-bottom:22px;">
+          Gérez vos banques de QCM et parcours en grains, pilotez vos séances en direct et exportez vos notes vers Pronote.
+        </p>
+        <a href="/prof.html" class="btn" style="width:100%; box-sizing:border-box; justify-content:center; padding:12px; font-size:1rem; text-decoration:none;">
+          <i class="fa-solid fa-right-to-bracket"></i> Ouvrir l'Espace Enseignant →
+        </a>
       </div>
 
-      <button type="button" class="btn btn-success" style="width:100%; justify-content:center; padding:12px; font-size:1rem;" onclick="connecterEleve()">
-        Accéder à mon espace →
-      </button>
+      <script>
+        function afficherOngletAccueil(profil) {
+          const pEleve = document.getElementById('panneauAccueilEleve');
+          const pProf = document.getElementById('panneauAccueilProf');
+          const tEleve = document.getElementById('tabProfilEleve');
+          const tProf = document.getElementById('tabProfilProf');
+          if (!pEleve || !pProf) return;
+          if (profil === 'prof') {
+            pEleve.style.display = 'none';
+            pProf.style.display = 'block';
+            tProf.style.background = '#ffffff';
+            tProf.style.color = 'var(--pronote-blue)';
+            tProf.style.fontWeight = '700';
+            tProf.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+            tEleve.style.background = 'transparent';
+            tEleve.style.color = '#475569';
+            tEleve.style.fontWeight = '600';
+            tEleve.style.boxShadow = 'none';
+          } else {
+            pProf.style.display = 'none';
+            pEleve.style.display = 'block';
+            tEleve.style.background = '#ffffff';
+            tEleve.style.color = 'var(--pronote-blue)';
+            tEleve.style.fontWeight = '700';
+            tEleve.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+            tProf.style.background = 'transparent';
+            tProf.style.color = '#475569';
+            tProf.style.fontWeight = '600';
+            tProf.style.boxShadow = 'none';
+          }
+        }
+      </script>
     </div>
 
     <!-- ======================================================== -->
@@ -5076,3 +5135,4 @@
   <script src="/js/eleve/parcours_grains.js?v=334970"></script>
 </body>
 </html>
+
