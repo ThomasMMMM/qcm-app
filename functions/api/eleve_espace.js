@@ -362,7 +362,20 @@ export async function onRequestPost(context) {
         est_pap: eleve.est_pap === 1,
         solde_bonus: Number(eleve.solde_bonus || 0)
       },
-      a_faire: aFaire,
+      a_faire: await (async () => {
+        try {
+          const { results: suivisEnCours } = await env.DB.prepare(
+            "SELECT seance_id, question_courante, total_questions, score_actuel, score_max_courant, reponses_json, nb_sorties, duree_sorties_sec FROM suivi_direct WHERE UPPER(TRIM(code_eleve)) = ? AND statut = 'en_cours'"
+          ).bind(String(eleve.code_eleve || '').trim().toUpperCase()).all();
+          const mapSd = new Map((suivisEnCours || []).map(s => [Number(s.seance_id), s]));
+          return (aFaire || []).map(item => {
+            const sd = mapSd.get(Number(item.seance_id || item.id));
+            return sd ? Object.assign({}, item, { suivi_en_cours: sd }) : item;
+          });
+        } catch (eSd) {
+          return aFaire;
+        }
+      })(),
       passes: passes,
       cahier_texte: cahierTexte,
       arbre_competences: arbreCompetences

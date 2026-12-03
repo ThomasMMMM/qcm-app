@@ -257,8 +257,16 @@ export async function onRequestGet(context) {
       }), { status: 403 });
     }
 
+    let suiviEnCours = null;
+    try {
+      suiviEnCours = await env.DB.prepare(
+        "SELECT question_courante, total_questions, score_actuel, score_max_courant, reponses_json, nb_sorties, duree_sorties_sec FROM suivi_direct WHERE seance_id = ? AND UPPER(TRIM(code_eleve)) = ? AND statut = 'en_cours'"
+      ).bind(seance.seance_id, cleanCodeEleve).first();
+    } catch (eSdRun) {}
+
     return new Response(JSON.stringify({
       seance_id: seance.seance_id,
+      suivi_en_cours: suiviEnCours,
       code_session: seance.code_session,
       titre: seance.titre,
       classe_nom: seance.classe_nom,
