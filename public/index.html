@@ -909,7 +909,7 @@
       <span>Plateforme QCM & Pronote</span>
     </div>
     <div id="authHeaderNav">
-      <a href="/prof.html" class="btn btn-pdf" style="font-size:0.85rem; padding:6px 14px;"><i class="fa-solid fa-user-tie"></i> Espace Enseignant</a>
+      <a href="/prof.html" id="btnAccesProfHeader" class="btn btn-pdf" style="font-size:0.85rem; padding:6px 14px;"><i class="fa-solid fa-user-tie"></i> Espace Enseignant</a>
       <button type="button" class="btn btn-simu" id="btnSwitchEleve" style="display:none; font-size:0.8rem; padding:6px 12px;" onclick="basculerMode('eleve')">
         <i class="fa-solid fa-user-graduate"></i> Accès Élève
       </button>
@@ -1573,6 +1573,40 @@
       } catch (e) {}
     }
     window.purgerEtatQuiz = purgerEtatQcm;
+
+    // Verrouillage automatique du bouton Espace Enseignant en session élève / QCM
+    function actualiserVisibiliteAccesProf() {
+      const btnProf = document.getElementById('btnAccesProfHeader');
+      if (!btnProf) return;
+      const espaceEleveVisible = document.getElementById('espacePersonnelEleve')?.style.display !== 'none';
+      const quizVisible = document.getElementById('zoneQuiz')?.style.display !== 'none';
+      const grainsVisible = document.getElementById('vueParcoursGrains')?.style.display !== 'none';
+      const doitMasquer = Boolean(
+        (typeof sessionEleve !== 'undefined' && sessionEleve) ||
+        espaceEleveVisible ||
+        quizVisible ||
+        grainsVisible
+      );
+      btnProf.style.display = doitMasquer ? 'none' : 'inline-flex';
+      btnProf.style.pointerEvents = doitMasquer ? 'none' : 'auto';
+      if (doitMasquer) {
+        btnProf.setAttribute('aria-hidden', 'true');
+        btnProf.setAttribute('tabindex', '-1');
+      } else {
+        btnProf.removeAttribute('aria-hidden');
+        btnProf.removeAttribute('tabindex');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      actualiserVisibiliteAccesProf();
+      const obs = new MutationObserver(() => actualiserVisibiliteAccesProf());
+      ['zoneConnexionEleve', 'espacePersonnelEleve', 'zoneQuiz', 'vueParcoursGrains'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+      });
+    });
+
     // Variables d'état globales
     let currentProf = null;
     let authMode = "login";
