@@ -2381,8 +2381,9 @@
             </div>
             <div>
               ${enCours
-                ? `<button type="button" class="btn btn-simu" style="background:#d97706; margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
-                     <i class="fa-solid fa-rotate-right"></i> Continuer →
+                ? `<button type="button" class="btn btn-simu" style="background:#d97706; margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${aUneSessionEnCours(q.code_session, q)
+                ? `<button type="button" class="btn" style="background:#d97706; color:#ffffff; margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
+                     <i class="fa-solid fa-rotate-right"></i> Reprendre ${q.suivi_en_cours ? '(Q. ' + q.suivi_en_cours.question_courante + '/' + q.suivi_en_cours.total_questions + ')' : ''} →
                    </button>`
                 : `<button type="button" class="btn btn-success" style="margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
                      Commencer →
