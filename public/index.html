@@ -2516,12 +2516,27 @@
     }
 
     function deconnecterEleve() {
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (typeof arreterSuiviDirect === 'function') {
+        try { arreterSuiviDirect(); } catch (e) {}
+      }
       sessionEleve = null;
       localStorage.removeItem('qcm_eleve_session');
+      ['zoneQuiz', 'vueParcoursGrains', 'viewEleveQuiz', 'viewEleveFin', 'espacePersonnelEleve'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      const zoneConn = document.getElementById('zoneConnexionEleve');
+      if (zoneConn) zoneConn.style.display = 'block';
       document.getElementById('eleveLoginPrenom').value = "";
       document.getElementById('eleveLoginDate').value = "";
       document.getElementById('eleveLoginCode').value = "";
       basculerMode('eleve');
+      if (typeof actualiserVisibiliteAccesProf === 'function') {
+        actualiserVisibiliteAccesProf();
+      }
     }
 
     function retournerTableauBordEleve() {
