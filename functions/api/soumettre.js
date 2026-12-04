@@ -16,6 +16,7 @@ export async function onRequestPost(context) {
       note_proportionnelle,
       note_eval_finale,
       bonus_grains_valides,
+      bonus_amorces_valides,
       reponses_detaillees
     } = body;
 
@@ -152,24 +153,45 @@ export async function onRequestPost(context) {
     } catch (eTabB) {}
 
     let nouveauxBonusCredites = 0;
-    if (Array.isArray(bonus_grains_valides) && bonus_grains_valides.length > 0 && seance_id) {
+    const hasGrainsBonus = Array.isArray(bonus_grains_valides) && bonus_grains_valides.length > 0;
+    const hasAmorcesBonus = Array.isArray(bonus_amorces_valides) && bonus_amorces_valides.length > 0;
+    if ((hasGrainsBonus || hasAmorcesBonus) && seance_id) {
       const mCodeB = String(prenom || "").match(/\[(?:CODE:\s*)?([A-Z0-9_-]+)\]/i);
       if (mCodeB) {
         const cUpB = mCodeB[1].toUpperCase();
-        for (const gIdRaw of bonus_grains_valides) {
-          const gId = String(gIdRaw || "").trim();
-          if (!gId) continue;
-          try {
-            const insB = await env.DB.prepare(
-              "INSERT OR IGNORE INTO eleves_bonus_gains (code_eleve, seance_id, grain_id, points_gagnes) VALUES (?, ?, ?, 25)"
-            ).bind(cUpB, seance_id, gId).run();
-            if (insB && insB.meta && Number(insB.meta.changes || 0) > 0) {
-              await env.DB.prepare(
-                "UPDATE eleves SET solde_bonus = COALESCE(solde_bonus, 0) + 25 WHERE UPPER(TRIM(code_eleve)) = ?"
-              ).bind(cUpB).run();
-              nouveauxBonusCredites += 25;
-            }
-          } catch (eGain) {}
+        if (hasGrainsBonus) {
+          for (const gIdRaw of bonus_grains_valides) {
+            const gId = String(gIdRaw || "").trim();
+            if (!gId) continue;
+            try {
+              const insB = await env.DB.prepare(
+                "INSERT OR IGNORE INTO eleves_bonus_gains (code_eleve, seance_id, grain_id, points_gagnes) VALUES (?, ?, ?, 25)"
+              ).bind(cUpB, seance_id, gId).run();
+              if (insB && insB.meta && Number(insB.meta.changes || 0) > 0) {
+                await env.DB.prepare(
+                  "UPDATE eleves SET solde_bonus = COALESCE(solde_bonus, 0) + 25 WHERE UPPER(TRIM(code_eleve)) = ?"
+                ).bind(cUpB).run();
+                nouveauxBonusCredites += 25;
+              }
+            } catch (eGain) {}
+          }
+        }
+        if (hasAmorcesBonus) {
+          for (const aIdRaw of bonus_amorces_valides) {
+            const aId = String(aIdRaw || "").trim();
+            if (!aId) continue;
+            try {
+              const insA = await env.DB.prepare(
+                "INSERT OR IGNORE INTO eleves_bonus_gains (code_eleve, seance_id, grain_id, points_gagnes) VALUES (?, ?, ?, 5)"
+              ).bind(cUpB, seance_id, aId).run();
+              if (insA && insA.meta && Number(insA.meta.changes || 0) > 0) {
+                await env.DB.prepare(
+                  "UPDATE eleves SET solde_bonus = COALESCE(solde_bonus, 0) + 5 WHERE UPPER(TRIM(code_eleve)) = ?"
+                ).bind(cUpB).run();
+                nouveauxBonusCredites += 5;
+              }
+            } catch (eGainA) {}
+          }
         }
       }
     }

@@ -38,7 +38,7 @@ export async function onRequestPost(context) {
     try { await env.DB.prepare("ALTER TABLE resultats_qcm ADD COLUMN bonus_points_utilises INTEGER DEFAULT 0").run(); } catch (e) {}
     try { await env.DB.prepare("ALTER TABLE resultats_qcm ADD COLUMN bonus_notif_prof INTEGER DEFAULT 0").run(); } catch (e) {}
 
-    // Action dédiée : dépenser 100 bonus pour gagner +1 point sur une copie
+    // Action dédiée : dépenser 50 bonus pour gagner +1 point sur une copie
     if (body.action === "utiliser_bonus") {
       const cleanCodeB = String(body.code_eleve || "").trim().toUpperCase();
       const resultatId = parseInt(body.resultat_id, 10);
@@ -48,8 +48,8 @@ export async function onRequestPost(context) {
       const elRow = await env.DB.prepare(
         "SELECT id, COALESCE(solde_bonus, 0) AS solde_bonus FROM eleves WHERE UPPER(TRIM(code_eleve)) = ? LIMIT 1"
       ).bind(cleanCodeB).first();
-      if (!elRow || Number(elRow.solde_bonus) < 100) {
-        return new Response(JSON.stringify({ error: "Il faut au moins 100 bonus pour gagner +1 point." }), { status: 400 });
+      if (!elRow || Number(elRow.solde_bonus) < 50) {
+        return new Response(JSON.stringify({ error: "Il faut au moins 50 bonus pour gagner +1 point." }), { status: 400 });
       }
 
       const copieRow = await env.DB.prepare(
@@ -71,7 +71,7 @@ export async function onRequestPost(context) {
       }
 
       const nouvelleNote = Math.min(maxNote, Math.round((Number(copieRow.note) + 1) * 100) / 100);
-      const nouveauSolde = Number(elRow.solde_bonus) - 100;
+      const nouveauSolde = Number(elRow.solde_bonus) - 50;
 
       await env.DB.prepare("UPDATE eleves SET solde_bonus = ? WHERE id = ?").bind(nouveauSolde, elRow.id).run();
       await env.DB.prepare(

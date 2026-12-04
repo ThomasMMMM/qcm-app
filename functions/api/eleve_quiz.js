@@ -41,7 +41,11 @@ function preparerQuestions(questions, estPap = false) {
 
     } else if (q.type === "matching") {
       const subqs = q.subquestions || [];
-      const tousLesChoix = melangerTableau(subqs.map(s => s.answer));
+      const repVar = Array.isArray(q.variantes)
+        ? q.variantes.flatMap(v => Array.isArray(v.subquestions) ? v.subquestions.map(s => s.answer) : [])
+        : [];
+      const toutesLesChoixUniques = [...new Set([...subqs.map(s => s.answer), ...repVar].filter(Boolean))];
+      const tousLesChoix = melangerTableau(toutesLesChoixUniques);
 
       return {
         type: q.type,

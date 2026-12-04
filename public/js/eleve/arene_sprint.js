@@ -1,0 +1,654 @@
+/**
+ * arene_sprint.js
+ * Mini-jeu asynchrone "drop-in" : Sprint éclair de 10 questions tirées du parcours en cours.
+ * Compatible mobile-first, PAP (tiers-temps visuel + filtrage essentielles) et mode Confort Dys.
+ */
+(function () {
+  "use strict";
+
+  const STATE = {
+    seanceId: null,
+    codeEleve: null,
+    prenomEleve: "Élève",
+    estPap: false,
+    parcoursData: null,
+    questionsSprint: [],
+    indexQuestion: 0,
+    score: 0,
+    serie: 0,
+    maxSerie: 0,
+    bonnesReponses: 0,
+    tempsRestant: 15,
+    dureeQuestion: 15,
+    timerInterval: null,
+    pollingInterval: null,
+    verrouReponse: false,
+    areneActive: true
+  };
+
+  function melanger(tab) {
+    const arr = tab.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function nettoyerHtml(html) {
+    if (!html) return "";
+    const div = document.createElement("div");
+    div.innerHTML = String(html);
+    return (div.textContent || div.innerText || "").trim();
+  }
+
+  function recupererContexteEleve() {
+    const eleve = window.eleveConnecte || window.currentEleve || JSON.parse(localStorage.getItem("eleve_session") || "null") || {};
+    const quiz = window.quizActif || window.currentQuiz || window.parcoursActif || {};
+    const seanceId = quiz.seance_id || window.seanceIdActuelle || eleve.seance_id || null;
+    const codeEleve = eleve.code_eleve || localStorage.getItem("code_eleve") || "";
+    const prenomEleve = eleve.prenom || localStorage.getItem("prenom_eleve") || "Élève";
+    const estPap = Number(eleve.est_pap || quiz.est_pap || 0) === 1;
+    const parcoursData = window.parcoursDataActuel || quiz.data_json || quiz;
+
+    STATE.seanceId = seanceId ? parseInt(seanceId, 10) : null;
+    STATE.codeEleve = String(codeEleve).trim();
+    STATE.prenomEleve = String(prenomEleve).trim() || "Élève";
+    STATE.estPap = estPap;
+    STATE.parcoursData = typeof parcoursData === "string" ? JSON.parse(parcoursData) : parcoursData;
+    STATE.dureeQuestion = estPap ? 25 : 15;
+  }
+
+  /**
+   * Construit un pool de questions flash (multichoice à réponse unique + paires matching converties)
+   */
+  function construirePoolQuestions(data, estPap) {
+    const pool = [];
+    if (!data || !Array.isArray(data.grains)) return pool;
+
+    const pairesMatchingGlobales = [];
+
+    data.grains.forEach((grain) => {
+      if (!Array.isArray(grain.questions)) return;
+      const titreGrain = grain.titre || "";
+
+      grain.questions.forEach((q) => {
+        if (estPap && q.est_essentielle === false) return;
+
+        // Rassembler la question principale et ses éventuelles variantes
+        const candidats = [q];
+        if (Array.isArray(q.variantes)) {
+          q.variantes.forEach((v) => {
+            if (v && (v.question || v.enonce) && Array.isArray(v.answers || q.answers)) {
+              candidats.push({
+                type: q.type,
+                question: v.question || v.enonce,
+                answers: v.answers || q.answers,
+                subquestions: v.subquestions || q.subquestions
+              });
+            }
+          });
+        }
+
+        const source = candidats[Math.floor(Math.random() * candidats.length)];
+
+        // 1. Questions QCM à 1 seule bonne réponse
+        if (source.type === "multichoice" && Array.isArray(source.answers)) {
+          const bonnes = source.answers.filter((a) => Number(a.fraction) >= 100 || a.correct === true);
+          if (bonnes.length === 1 && source.answers.length >= 2) {
+            const enoncePropre = nettoyerHtml(source.question || source.enonce);
+            if (enoncePropre && enoncePropre.length <= 260) {
+              const choix = melanger(
+                source.answers.map((a) => ({
+                  texte: nettoyerHtml(a.text || a.texte),
+                  correct: Number(a.fraction) >= 100 || a.correct === true
+                }))
+              ).slice(0, 5);
+
+              // S'assurer que la bonne réponse est bien présente si on a tronqué à 5
+              if (!choix.some((c) => c.correct)) {
+                choix[0] = { texte: nettoyerHtml(bonnes[0].text || bonnes[0].texte), correct: true };
+              }
+
+              pool.push({
+                grain: titreGrain,
+                enonce: enoncePropre,
+                choix: melanger(choix)
+              });
+            }
+          }
+        }
+
+        // 2. Collecter les paires d'appariement (matching) pour en faire des questions flash
+        if (source.type === "matching" && Array.isArray(source.subquestions)) {
+          source.subquestions.forEach((sq) => {
+            const terme = nettoyerHtml(sq.text || sq.question);
+            const assoc = nettoyerHtml(sq.answer || sq.reponse);
+            if (terme && assoc && terme.length <= 160 && assoc.length <= 140) {
+              pairesMatchingGlobales.push({ grain: titreGrain, terme, assoc });
+            }
+          });
+        }
+      });
+    });
+
+    // Générer des questions flash à 4 choix à partir des paires matching
+    if (pairesMatchingGlobales.length >= 4) {
+      const reponsesUniques = [...new Set(pairesMatchingGlobales.map((p) => p.assoc))];
+      if (reponsesUniques.length >= 4) {
+        pairesMatchingGlobales.forEach((paire) => {
+          const distracteurs = melanger(reponsesUniques.filter((r) => r !== paire.assoc)).slice(0, 3);
+          const choix = melanger([
+            { texte: paire.assoc, correct: true },
+            ...distracteurs.map((d) => ({ texte: d, correct: false }))
+          ]);
+          pool.push({
+            grain: paire.grain,
+            enonce: `Associer la notion suivante : « ${paire.terme} »`,
+            choix
+          });
+        });
+      }
+    }
+
+    return melanger(pool);
+  }
+
+  function injecterStylesArene() {
+    if (document.getElementById("arene-sprint-styles")) return;
+    const style = document.createElement("style");
+    style.id = "arene-sprint-styles";
+    style.textContent = `
+      .arene-banniere-fin {
+        margin-top: 18px;
+        padding: 18px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(49, 46, 129, 0.25);
+        text-align: center;
+      }
+      .arene-btn-lancer {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f59e0b;
+        color: #111827;
+        font-weight: 800;
+        font-size: 1.05rem;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+      .arene-btn-lancer:hover {
+        transform: translateY(-2px);
+        background: #fbbf24;
+      }
+      .arene-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.88);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+      .arene-modal {
+        background: #ffffff;
+        color: #0f172a;
+        width: 100%;
+        max-width: 640px;
+        max-height: 92vh;
+        overflow-y: auto;
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+      }
+      body.dys-mode .arene-modal, body.confort-dys .arene-modal {
+        background: #fdfbf7;
+        line-height: 1.7;
+        letter-spacing: 0.03em;
+      }
+      .arene-hud {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #e2e8f0;
+        margin-bottom: 14px;
+        font-weight: 700;
+      }
+      .arene-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+      }
+      .arene-chrono-barre {
+        width: 100%;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+      .arene-chrono-fill {
+        height: 100%;
+        background: #10b981;
+        transition: width 0.25s linear, background-color 0.25s ease;
+      }
+      .arene-choix-btn {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 13px 16px;
+        margin-bottom: 10px;
+        border: 2px solid #cbd5e1;
+        border-radius: 12px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 0.98rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .arene-choix-btn:hover:not(:disabled) {
+        border-color: #4f46e5;
+        background: #eef2ff;
+      }
+      .arene-choix-btn.correct {
+        border-color: #16a34a;
+        background: #dcfce7;
+        color: #14532d;
+      }
+      .arene-choix-btn.incorrect {
+        border-color: #dc2626;
+        background: #fee2e2;
+        color: #7f1d1d;
+      }
+      .arene-podium-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 0.94rem;
+      }
+      .arene-podium-table th, .arene-podium-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+      }
+      .arene-podium-moi {
+        background: #fef3c7;
+        font-weight: 700;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function fermerModaleArene() {
+    clearInterval(STATE.timerInterval);
+    clearInterval(STATE.pollingInterval);
+    const overlay = document.getElementById("arene-sprint-overlay");
+    if (overlay) overlay.remove();
+  }
+
+  function creerOuRecupererModale() {
+    injecterStylesArene();
+    let overlay = document.getElementById("arene-sprint-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "arene-sprint-overlay";
+      overlay.className = "arene-overlay";
+      overlay.innerHTML = `<div class="arene-modal" id="arene-sprint-contenu"></div>`;
+      document.body.appendChild(overlay);
+    }
+    return document.getElementById("arene-sprint-contenu");
+  }
+
+  async function ouvrirModaleArene() {
+    recupererContexteEleve();
+    const conteneur = creerOuRecupererModale();
+
+    if (!STATE.seanceId || !STATE.codeEleve) {
+      conteneur.innerHTML = `
+        <h3>⚡ Sprint éclair</h3>
+        <p>Impossible d'identifier la séance active. Vérifie que tu es bien connecté avec ton code élève.</p>
+        <button class="arene-btn-lancer" onclick="window.AreneSprint.fermer()">Fermer</button>
+      `;
+      return;
+    }
+
+    conteneur.innerHTML = `<p style="text-align:center;padding:24px;">⏳ Connexion à l'arène de la classe...</p>`;
+
+    try {
+      const resp = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
+      const data = await resp.json();
+
+      if (!data.arene_active) {
+        conteneur.innerHTML = `
+          <div style="text-align:center;padding:12px;">
+            <h3>⏸️ Arène en pause</h3>
+            <p>Ton enseignant a fermé ou mis en pause le Sprint éclair pour reprendre le cours en classe.</p>
+            <button class="arene-btn-lancer" style="background:#e2e8f0;" onclick="window.AreneSprint.fermer()">Retourner à mon bilan</button>
+          </div>
+        `;
+        return;
+      }
+
+      afficherEcranAccueilArene(conteneur, data.classement || []);
+    } catch (err) {
+      conteneur.innerHTML = `
+        <p>Erreur réseau lors de l'accès à l'arène : ${err.message}</p>
+        <button class="arene-btn-lancer" onclick="window.AreneSprint.fermer()">Fermer</button>
+      `;
+    }
+  }
+
+  function genererHtmlClassement(classement) {
+    if (!classement || classement.length === 0) {
+      return `<p style="color:#64748b;font-style:italic;margin:10px 0;">Tu es le premier dans l'arène ! Lance le sprint pour fixer le score à battre.</p>`;
+    }
+    const medailles = ["🥇", "🥈", "🥉"];
+    const lignes = classement.map((j, idx) => {
+      const estMoi = j.code_eleve === STATE.codeEleve;
+      const rang = medailles[idx] || `#${idx + 1}`;
+      return `
+        <tr class="${estMoi ? "arene-podium-moi" : ""}">
+          <td>${rang}</td>
+          <td>${j.prenom_eleve}${estMoi ? " (Toi)" : ""}</td>
+          <td><strong>${j.meilleur_score} pts</strong></td>
+          <td style="color:#64748b;font-size:0.85rem;">${j.nb_sprints} sprint${j.nb_sprints > 1 ? "s" : ""}</td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <table class="arene-podium-table">
+        <thead>
+          <tr><th>Rang</th><th>Élève</th><th>Record</th><th>Essais</th></tr>
+        </thead>
+        <tbody>${lignes}</tbody>
+      </table>
+    `;
+  }
+
+  function afficherEcranAccueilArene(conteneur, classement) {
+    clearInterval(STATE.pollingInterval);
+    const pool = construirePoolQuestions(STATE.parcoursData, STATE.estPap);
+
+    conteneur.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:1.3rem;">⚡ Sprint éclair — Arène de révision</h2>
+        <button onclick="window.AreneSprint.fermer()" style="border:none;background:#e2e8f0;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700;">✖</button>
+      </div>
+      <p style="margin:6px 0 12px;color:#334155;">
+        Enchaîne <strong>10 questions éclair</strong> tirées du parcours. Les bonnes réponses d'affilée activent un multiplicateur <strong>x2</strong> puis <strong>x3</strong> !
+        ${STATE.estPap ? `<br><span style="color:#0369a1;font-weight:600;">♿ Aménagement PAP actif : ${STATE.dureeQuestion} secondes par question.</span>` : ""}
+      </p>
+      <div style="text-align:center;margin:16px 0;">
+        ${pool.length >= 3
+          ? `<button class="arene-btn-lancer" onclick="window.AreneSprint.demarrerSprint()">🚀 Lancer un sprint (10 questions)</button>`
+          : `<p style="color:#b91c1c;">Pas assez de questions disponibles dans ce parcours pour lancer un sprint.</p>`
+        }
+      </div>
+      <div style="margin-top:16px;">
+        <h3 style="margin:0 0 6px;font-size:1.05rem;">🏆 Podium en direct de la séance</h3>
+        <div id="arene-zone-classement">${genererHtmlClassement(classement)}</div>
+      </div>
+    `;
+
+    // Rafraîchissement automatique du podium toutes les 4 secondes (arrivée progressive des camarades)
+    STATE.pollingInterval = setInterval(async () => {
+      const zone = document.getElementById("arene-zone-classement");
+      if (!zone) {
+        clearInterval(STATE.pollingInterval);
+        return;
+      }
+      try {
+        const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
+        const d = await r.json();
+        if (!d.arene_active) {
+          clearInterval(STATE.pollingInterval);
+          ouvrirModaleArene();
+          return;
+        }
+        zone.innerHTML = genererHtmlClassement(d.classement || []);
+      } catch (e) {}
+    }, 4000);
+  }
+
+  function demarrerSprint() {
+    clearInterval(STATE.pollingInterval);
+    clearInterval(STATE.timerInterval);
+
+    const pool = construirePoolQuestions(STATE.parcoursData, STATE.estPap);
+    STATE.questionsSprint = pool.slice(0, 10);
+    STATE.indexQuestion = 0;
+    STATE.score = 0;
+    STATE.serie = 0;
+    STATE.maxSerie = 0;
+    STATE.bonnesReponses = 0;
+    STATE.verrouReponse = false;
+
+    afficherQuestionSprint();
+  }
+
+  function getMultiplicateur(serie) {
+    if (serie >= 5) return 3;
+    if (serie >= 3) return 2;
+    return 1;
+  }
+
+  function afficherQuestionSprint() {
+    clearInterval(STATE.timerInterval);
+    const conteneur = creerOuRecupererModale();
+
+    if (STATE.indexQuestion >= STATE.questionsSprint.length) {
+      terminerSprint();
+      return;
+    }
+
+    const q = STATE.questionsSprint[STATE.indexQuestion];
+    const mult = getMultiplicateur(STATE.serie);
+    STATE.tempsRestant = STATE.dureeQuestion;
+    STATE.verrouReponse = false;
+
+    conteneur.innerHTML = `
+      <div class="arene-hud">
+        <span class="arene-badge" style="background:#e0e7ff;color:#3730a3;">Question ${STATE.indexQuestion + 1} / ${STATE.questionsSprint.length}</span>
+        <span class="arene-badge" style="background:${mult > 1 ? "#fef3c7" : "#f1f5f9"};color:${mult > 1 ? "#b45309" : "#334155"};">🔥 Série : ${STATE.serie} (x${mult})</span>
+        <span class="arene-badge" style="background:#dcfce7;color:#166534;">⭐ ${STATE.score} pts</span>
+      </div>
+      <div class="arene-chrono-barre">
+        <div class="arene-chrono-fill" id="arene-chrono-fill" style="width:100%;"></div>
+      </div>
+      ${q.grain ? `<div style="font-size:0.82rem;color:#64748b;margin-bottom:6px;">📚 ${q.grain}</div>` : ""}
+      <div style="font-size:1.08rem;font-weight:700;margin-bottom:14px;">${q.enonce}</div>
+      <div id="arene-liste-choix">
+        ${q.choix.map((c, idx) => `
+          <button class="arene-choix-btn" data-idx="${idx}" onclick="window.AreneSprint.repondre(${idx})">
+            ${c.texte}
+          </button>
+        `).join("")}
+      </div>
+      <div id="arene-feedback-instant" style="min-height:28px;margin-top:8px;font-weight:700;text-align:center;"></div>
+    `;
+
+    STATE.timerInterval = setInterval(() => {
+      STATE.tempsRestant -= 0.25;
+      const pct = Math.max(0, (STATE.tempsRestant / STATE.dureeQuestion) * 100);
+      const barre = document.getElementById("arene-chrono-fill");
+      if (barre) {
+        barre.style.width = `${pct}%`;
+        if (pct < 30) barre.style.backgroundColor = "#ef4444";
+        else if (pct < 60) barre.style.backgroundColor = "#f59e0b";
+      }
+      if (STATE.tempsRestant <= 0) {
+        clearInterval(STATE.timerInterval);
+        repondre(-1); // Temps écoulé
+      }
+    }, 250);
+  }
+
+  function repondre(indexChoisi) {
+    if (STATE.verrouReponse) return;
+    STATE.verrouReponse = true;
+    clearInterval(STATE.timerInterval);
+
+    const q = STATE.questionsSprint[STATE.indexQuestion];
+    const boutons = document.querySelectorAll(".arene-choix-btn");
+    const feedback = document.getElementById("arene-feedback-instant");
+
+    let estCorrect = false;
+    boutons.forEach((btn, idx) => {
+      btn.disabled = true;
+      if (q.choix[idx]?.correct) {
+        btn.classList.add("correct");
+        if (idx === indexChoisi) estCorrect = true;
+      } else if (idx === indexChoisi) {
+        btn.classList.add("incorrect");
+      }
+    });
+
+    if (estCorrect) {
+      STATE.serie += 1;
+      if (STATE.serie > STATE.maxSerie) STATE.maxSerie = STATE.serie;
+      STATE.bonnesReponses += 1;
+      const mult = getMultiplicateur(STATE.serie);
+      const bonusVitesse = Math.round((Math.max(0, STATE.tempsRestant) / STATE.dureeQuestion) * 50);
+      const gain = (100 + bonusVitesse) * mult;
+      STATE.score += gain;
+      if (feedback) {
+        feedback.style.color = "#16a34a";
+        feedback.textContent = `✅ Bravo ! +${gain} pts (x${mult})`;
+      }
+    } else {
+      STATE.serie = 0;
+      if (feedback) {
+        feedback.style.color = "#dc2626";
+        feedback.textContent = indexChoisi === -1 ? "⏱️ Temps écoulé ! Série remise à 0." : "❌ Raté ! Série remise à 0.";
+      }
+    }
+
+    setTimeout(() => {
+      STATE.indexQuestion += 1;
+      afficherQuestionSprint();
+    }, 1150);
+  }
+
+  async function terminerSprint() {
+    const conteneur = creerOuRecupererModale();
+    conteneur.innerHTML = `<p style="text-align:center;padding:24px;">🏁 Enregistrement de ton score dans l'arène...</p>`;
+
+    let classement = [];
+    let nouveauRecord = false;
+    let bonusCredite = 0;
+
+    try {
+      const resp = await fetch("/api/arene", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          seance_id: STATE.seanceId,
+          code_eleve: STATE.codeEleve,
+          prenom_eleve: STATE.prenomEleve,
+          score: STATE.score
+        })
+      });
+      const data = await resp.json();
+      classement = data.classement || [];
+      nouveauRecord = Boolean(data.nouveau_record);
+      bonusCredite = Number(data.bonus_credite || 0);
+    } catch (e) {}
+
+    conteneur.innerHTML = `
+      <div style="text-align:center;">
+        <h2 style="margin:0 0 6px;">🏁 Sprint terminé !</h2>
+        <div style="font-size:2rem;font-weight:900;color:#4f46e5;margin:8px 0;">${STATE.score} pts</div>
+        <p style="margin:4px 0;color:#334155;">
+          <strong>${STATE.bonnesReponses} / ${STATE.questionsSprint.length}</strong> bonnes réponses • Meilleure série : <strong>${STATE.maxSerie}</strong>
+        </p>
+        ${nouveauRecord ? `<div style="display:inline-block;background:#fef3c7;color:#92400e;padding:4px 12px;border-radius:999px;font-weight:700;margin:6px 0;">🎉 Nouveau record personnel !</div>` : ""}
+        ${bonusCredite > 0 ? `<div style="display:inline-block;background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-weight:700;margin:6px 0;">⭐ +${bonusCredite} bonus crédités sur ta cagnotte !</div>` : ""}
+        <div style="margin:14px 0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button class="arene-btn-lancer" onclick="window.AreneSprint.demarrerSprint()">🔄 Rejouer pour battre mon record</button>
+          <button onclick="window.AreneSprint.fermer()" style="padding:12px 18px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;cursor:pointer;">Quitter l'arène</button>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <h3 style="margin:0 0 6px;font-size:1.05rem;">🏆 Podium en direct de la classe</h3>
+        <div id="arene-zone-classement-fin">${genererHtmlClassement(classement)}</div>
+      </div>
+    `;
+
+    STATE.pollingInterval = setInterval(async () => {
+      const zone = document.getElementById("arene-zone-classement-fin");
+      if (!zone) {
+        clearInterval(STATE.pollingInterval);
+        return;
+      }
+      try {
+        const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
+        const d = await r.json();
+        if (!d.arene_active) {
+          clearInterval(STATE.pollingInterval);
+          ouvrirModaleArene();
+          return;
+        }
+        zone.innerHTML = genererHtmlClassement(d.classement || []);
+      } catch (e) {}
+    }, 4000);
+  }
+
+  /**
+   * Injecte automatiquement le bouton d'accès à l'arène sur l'écran de bilan de fin de parcours
+   */
+  function tenterInjectionBoutonFinParcours() {
+    if (document.getElementById("btn-acces-arene-fin")) return;
+    recupererContexteEleve();
+    if (!STATE.seanceId || !STATE.parcoursData || !Array.isArray(STATE.parcoursData.grains)) return;
+
+    // Cibler le conteneur de résultat / fin de parcours dans l'interface élève
+    const cibles = [
+      document.getElementById("resultatQuiz"),
+      document.getElementById("bilanParcours"),
+      document.getElementById("zoneResultat"),
+      document.querySelector(".bilan-fin-parcours")
+    ].filter((el) => el && el.offsetParent !== null && el.innerHTML.trim().length > 40);
+
+    if (cibles.length === 0) return;
+
+    injecterStylesArene();
+    const banniere = document.createElement("div");
+    banniere.id = "btn-acces-arene-fin";
+    banniere.className = "arene-banniere-fin";
+    banniere.innerHTML = `
+      <div style="font-size:1.15rem;font-weight:800;margin-bottom:6px;">🎮 Tu as terminé ton parcours en avance ?</div>
+      <p style="margin:0 0 12px;font-size:0.93rem;opacity:0.92;">
+        Rejoins tes camarades dans l'arène pour un <strong>Sprint éclair de 10 questions</strong> sur le cours (sans impact sur ta note Pronote) !
+      </p>
+      <button class="arene-btn-lancer" onclick="window.AreneSprint.ouvrir()">⚡ Rejoindre le Sprint éclair</button>
+    `;
+    cibles[0].appendChild(banniere);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const observer = new MutationObserver(() => {
+      tenterInjectionBoutonFinParcours();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+
+  window.AreneSprint = {
+    ouvrir: ouvrirModaleArene,
+    fermer: fermerModaleArene,
+    demarrerSprint: demarrerSprint,
+    repondre: repondre,
+    injecterBouton: tenterInjectionBoutonFinParcours
+  };
+})();

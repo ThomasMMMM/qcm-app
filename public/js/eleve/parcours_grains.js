@@ -56,6 +56,7 @@ function calculerNotesParcoursGrains() {
   let totalPointsBonusMax = 0;
   let totalPointsBonusObtenus = 0;
   const bonusGrainsValides = [];
+  const bonusAmorcesValides = [];
   let totalPointsEvalMax = 0;
   let totalPointsEvalObtenus = 0;
   let nbQuestionsEvalRepondues = 0;
@@ -69,6 +70,9 @@ function calculerNotesParcoursGrains() {
     const estBonus = Boolean(g.est_bonus);
     const estEvalFinale = Boolean(g.est_evaluation_finale);
     const estActif = (g.statut === "ouvert" || g.statut === "cloture");
+    if (g.amorce && etatG.amorce_reussie_1er_coup) {
+      bonusAmorcesValides.push(`${g.id}__amorce`);
+    }
 
     if (!estBonus && !estEvalFinale && estActif) grainsActifsCount++;
     if (!estBonus && !estEvalFinale && estActif && etatG.termine) grainsCompletesCount++;
@@ -137,6 +141,7 @@ function calculerNotesParcoursGrains() {
     noteGlobale20,
     noteEvalFinale20,
     bonusGrainsValides,
+    bonusAmorcesValides,
     totalPointsObtenus,
     totalPointsActifs: totalPointsTraites,
     grainsActifsCount,
@@ -163,11 +168,17 @@ async function verifierEtOuvrirGrain(grainId) {
 
   try {
     const url = `/api/eleve_quiz?code=${encodeURIComponent(codeSess)}&code_eleve=${encodeURIComponent(codeEl)}&t=${Date.now()}`;
-    const res = await fetch(url, { cache: "no-store" });
-    const data = await res.json();
+    let res = await fetch(url, { cache: "no-store" });
+    if (!res.ok && res.status >= 500) {
+      await new Promise(r => setTimeout(r, 400));
+      res = await fetch(url, { cache: "no-store" });
+    }
+    let data = null;
+    try { data = await res.json(); } catch (eJson) {}
 
     if (!res.ok || !data || !data.parcours || !Array.isArray(data.parcours.grains)) {
-      window.messageVerrouillageGrain = "⚠️ Impossible de joindre le serveur. Vérifie ta connexion puis réessaie.";
+      const motif = (data && data.error) ? ` (${data.error})` : ` [HTTP ${res.status}]`;
+      window.messageVerrouillageGrain = `⚠️ Connexion au serveur interrompue${motif}. Réessaie dans un instant.`;
       rendreInterfaceParcoursGrains();
       return;
     }
@@ -260,12 +271,18 @@ function individualiserParcoursPourEleve(parcours) {
     if (Array.isArray(g.questions)) {
       g.questions = g.questions.map((qBase, qIdx) => {
         let q = qBase;
+                const cleQ = codeEl + "_" + g.id + "_q" + qIdx;
         if (Array.isArray(qBase.variantes) && qBase.variantes.length > 0) {
           const idxVar = hashFnv1a(codeEl + "_" + g.id + "_q" + qIdx) % qBase.variantes.length;
           q = Object.assign({}, qBase, qBase.variantes[idxVar]);
           delete q.variantes;
         }
-        const cleQ = codeEl + "_" + g.id + "_q" + qIdx;
+        if (q.type === "matching") {
+          const baseChoices = Array.isArray(q.choices) ? q.choices : [];
+          const subChoices = Array.isArray(q.subquestions) ? q.subquestions.map(s => s.answer) : [];
+          const merged = [...new Set([...baseChoices, ...subChoices].filter(Boolean))];
+          q.choices = melangerAvecCle(merged, cleQ + "_choices");
+        }
         if (q.type === "multichoice" && Array.isArray(q.answers)) {
           q.answers = melangerAvecCle(q.answers, cleQ + "_ans");
         } else if (q.type === "matching" && Array.isArray(q.subquestions)) {
@@ -965,12 +982,24 @@ function retourSommaireGrains() {
 function repondreAmorceGrain(idxChoisi) {
   const grain = window.parcoursGrainsActif?.grains.find(g => g.id === window.grainCourantId);
   if (!grain || !grain.amorce) return;
+  if (!window.etatProgressionGrains[grain.id]) window.etatProgressionGrains[grain.id] = {};
+  const etatG = window.etatProgressionGrains[grain.id];
+  const dejaTentee = Boolean(etatG.amorce_tentee);
+  etatG.amorce_tentee = true;
   const estJuste = Number(idxChoisi) === Number(grain.amorce.correct);
+  let badgeBonusHtml = "";
+  const ptsAmorce = Number(grain.amorce.points_bonus ?? window.parcoursGrainsActif?.parametres?.points_bonus_amorce ?? 5);
+  if (estJuste && (!dejaTentee || etatG.amorce_reussie_1er_coup)) {
+    etatG.amorce_reussie_1er_coup = true;
+    badgeBonusHtml = `<div style="margin-top:6px; display:inline-block; background:#fef9c3; border:1px solid #eab308; color:#854d0e; font-weight:800; padding:3px 10px; border-radius:99px; font-size:0.8rem;">🌟 +${ptsAmorce} points bonus cagnottés ! (50 pts = +1 pt en éval)</div>`;
+  }
+  if (typeof sauvegarderProgressionGrainsLocale === "function") sauvegarderProgressionGrainsLocale();
   const fbBox = document.getElementById('feedbackAmorceBox');
   if (fbBox) {
     fbBox.innerHTML = `
       <div style="background:${estJuste ? '#dcfce7' : '#fef3c7'}; border:1px solid ${estJuste ? '#86efac' : '#fcd34d'}; border-radius:8px; padding:10px 12px; color:#0f172a; font-size:0.88rem;">
         <strong>${estJuste ? '✅ Bien vu !' : '💡 Réponse attendue : ' + grain.amorce.options[grain.amorce.correct]}</strong>
+        ${badgeBonusHtml}
         <p style="margin:4px 0 10px 0;">${grain.amorce.explication || ''}</p>
         <button type="button" class="btn btn-success" style="margin:0; padding:8px 16px;" onclick="window.etapeGrainCourante='capsule'; rendreInterfaceParcoursGrains();">
           Découvrir le mini-cours →
@@ -988,6 +1017,7 @@ function passerAuxQuestionsGrain() {
 }
 
 function validerQuestionDansGrain() {
+  try {
   const grain = window.parcoursGrainsActif?.grains.find(g => g.id === window.grainCourantId);
   if (!grain) return;
   const q = grain.questions[window.indexQuestionDansGrain];
@@ -1035,7 +1065,7 @@ function validerQuestionDansGrain() {
       if (!sel || !sel.value) complet = false;
       else {
         assoc.push(`${sub.question} → ${sel.value}`);
-        if (sel.value === sub.answer) {
+        if (String(sel.value || '').trim() === String(sub.answer || '').trim()) {
           corrects++;
         } else {
           feedbacksDetails.push(`<li><strong>${sub.question} :</strong> attendu → <em>${sub.answer}</em></li>`);
@@ -1117,8 +1147,14 @@ function validerQuestionDansGrain() {
   }
 
   // Enregistrement de la réponse dans l'état du grain
-  if (!window.etatProgressionGrains[grain.id]) {
+  if (!window.etatProgressionGrains || typeof window.etatProgressionGrains !== "object") {
+    window.etatProgressionGrains = {};
+  }
+  if (!window.etatProgressionGrains[grain.id] || typeof window.etatProgressionGrains[grain.id] !== "object") {
     window.etatProgressionGrains[grain.id] = { reponses_q: {}, termine: false };
+  }
+  if (!window.etatProgressionGrains[grain.id].reponses_q || typeof window.etatProgressionGrains[grain.id].reponses_q !== "object") {
+    window.etatProgressionGrains[grain.id].reponses_q = {};
   }
   const etatRep = scoreObtenu >= (ptsMax - 0.01) ? "juste" : (scoreObtenu > 0 ? "partiel" : "faux");
   window.etatProgressionGrains[grain.id].reponses_q[window.indexQuestionDansGrain] = {
@@ -1151,8 +1187,9 @@ function validerQuestionDansGrain() {
       const row = document.getElementById(`grain_match_row_${sIdx}`);
       if (sel) sel.disabled = true;
       if (row && sel) {
-        row.style.background = (sel.value === sub.answer) ? "#dcfce7" : "#fee2e2";
-        row.style.borderColor = (sel.value === sub.answer) ? "#22c55e" : "#ef4444";
+        const okRow = String(sel.value || '').trim() === String(sub.answer || '').trim();
+        row.style.background = okRow ? "#dcfce7" : "#fee2e2";
+        row.style.borderColor = okRow ? "#22c55e" : "#ef4444";
       }
     });
   } else if (q.type === "cloze" && Array.isArray(q.etapes)) {
@@ -1185,6 +1222,9 @@ function validerQuestionDansGrain() {
   const btnSuivGrain = document.getElementById('btnSuivanteQuestionGrain');
   if (btnValGrain) btnValGrain.style.display = 'none';
   if (btnSuivGrain) btnSuivGrain.style.display = 'flex';
+  } catch (errVal) {
+    alert("Erreur lors de la validation de la réponse : " + (errVal && errVal.message ? errVal.message : errVal));
+  }
 }
 
 function passerQuestionSuivanteDansGrain() {
@@ -1283,6 +1323,7 @@ function sauvegarderCopieGrainsSilencieuse(statutForce) {
           note_proportionnelle: bilan.noteGlobale20,
           note_eval_finale: bilan.noteEvalFinale20,
           bonus_grains_valides: bilan.bonusGrainsValides,
+          bonus_amorces_valides: bilan.bonusAmorcesValides,
           reponses_detaillees: bilan.detailsReponses
         })
       });
@@ -1326,6 +1367,7 @@ async function enregistrerEtTerminerSessionGrains() {
         note_proportionnelle: bilan.noteGlobale20,
           note_eval_finale: bilan.noteEvalFinale20,
           bonus_grains_valides: bilan.bonusGrainsValides,
+          bonus_amorces_valides: bilan.bonusAmorcesValides,
         reponses_detaillees: bilan.detailsReponses
       })
     });
