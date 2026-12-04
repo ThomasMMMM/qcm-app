@@ -53,13 +53,13 @@
     const estPap = Number(eleve.est_pap || quiz.est_pap || 0) === 1;
     const parcoursData = window.parcoursDataActuel || quiz.data_json || quiz.questions || quiz;
 
-    STATE.seanceId = seanceId ? parseInt(seanceId, 10) : null;
-    STATE.codeEleve = String(codeEleve).trim();
-    STATE.prenomEleve = String(prenomEleve).trim() || "Élève";
+    { const _sid = seanceId ? parseInt(seanceId, 10) : null; if (_sid) STATE.seanceId = _sid; }
+    { const _cel = String(codeEleve).trim(); if (_cel) STATE.codeEleve = _cel; }
+    { const _pel = String(prenomEleve).trim() || "Élève"; if (_pel && _pel !== "Élève") STATE.prenomEleve = _pel; }
     STATE.estPap = estPap;
-    if (typeof parcoursData === "string") {
-      try { STATE.parcoursData = JSON.parse(parcoursData); } catch (e) { STATE.parcoursData = null; }
-    } else {
+    if (typeof parcoursData === "string" && parcoursData.trim()) {
+      try { STATE.parcoursData = JSON.parse(parcoursData); } catch (e) {}
+    } else if (parcoursData && typeof parcoursData === "object" && Object.keys(parcoursData).length > 0) {
       STATE.parcoursData = parcoursData;
     }
     STATE.dureeQuestion = estPap ? 25 : 15;
@@ -331,7 +331,7 @@
   async function ouvrirModaleArene() {
     recupererContexteEleve();
     const codeDetecte = typeof trouverCodeEleveConnecte === "function" ? trouverCodeEleveConnecte() : "";
-    if (!STATE.codeEleve && codeDetecte) STATE.codeEleve = codeDetecte;
+    if (!STATE.codeEleve && codeDetecte) { const _cel = codeDetecte; if (_cel) STATE.codeEleve = _cel; }
 
     const conteneur = creerOuRecupererModale();
 
@@ -447,7 +447,7 @@
         return;
       }
       try {
-        const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
+        if (!STATE.seanceId) return; const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
         const d = await r.json();
         if (!d.arene_active) {
           clearInterval(STATE.pollingInterval);
@@ -630,7 +630,7 @@
         return;
       }
       try {
-        const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
+        if (!STATE.seanceId) return; const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
         const d = await r.json();
         if (!d.arene_active) {
           clearInterval(STATE.pollingInterval);
@@ -681,7 +681,7 @@
       if (pool.length < 3) return;
 
       try {
-        const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
+        if (!STATE.seanceId) return; const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
         const d = await r.json();
         if (d.success && d.arene_active && d.mode_direct) {
           STATE.modeDirectDejaOuvert = true;
@@ -726,25 +726,41 @@
     return "";
   }
 
-  async function ouvrirDepuisEspaceEleve(seanceId, codeEleve, prenomEleve, estPap) {
-    STATE.seanceId = parseInt(seanceId, 10);
-    STATE.codeEleve = String(codeEleve || "").trim();
-    STATE.prenomEleve = String(prenomEleve || "Élève").trim();
-    STATE.estPap = Number(estPap || 0) === 1;
+  async function ouvrirDepuisParcours(seanceId, codeEleve, prenomEleve, estPap) {
+    const sid = parseInt(
+      seanceId ||
+      (window.parcoursGrainsActif && window.parcoursGrainsActif.seance_id) ||
+      (typeof currentSeanceId !== "undefined" ? currentSeanceId : 0),
+      10
+    );
+    const elSess = (typeof sessionEleve !== "undefined" && sessionEleve && sessionEleve.eleve) ? sessionEleve.eleve : null;
+    const code = String(codeEleve || (elSess && (elSess.code_eleve || elSess.code_perso)) || trouverCodeEleveConnecte() || "").trim();
+    const prenom = String(prenomEleve || (elSess && elSess.prenom) || "Eleve").trim();
+    const pap = estPap !== undefined ? Number(estPap || 0) === 1 : Number((elSess && elSess.est_pap) || 0) === 1;
+
+    if (sid) STATE.seanceId = sid;
+    if (code) STATE.codeEleve = code;
+    if (prenom) STATE.prenomEleve = prenom;
+    STATE.estPap = pap;
     STATE.dureeQuestion = STATE.estPap ? 25 : 15;
 
+    if (window.parcoursGrainsActif && Array.isArray(window.parcoursGrainsActif.grains)) {
+      STATE.parcoursData = window.parcoursGrainsActif;
+    }
+
     const conteneur = creerOuRecupererModale();
-    conteneur.innerHTML = `<p style="text-align:center;padding:24px;">⏳ Chargement des questions du Sprint éclair...</p>`;
+    conteneur.innerHTML = `<p style="text-align:center;padding:24px;">&#9203; Chargement de l'Ar&egrave;ne Sprint &eacute;clair...</p>`;
 
     try {
-      const resp = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}&include_data=1&t=${Date.now()}`, { cache: "no-store" });
+      const besoinData = STATE.parcoursData ? "" : "&include_data=1";
+      const resp = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}${besoinData}&t=${Date.now()}`, { cache: "no-store" });
       const data = await resp.json();
       if (!data.arene_active) {
         conteneur.innerHTML = `
           <div style="text-align:center;padding:12px;">
-            <h3>⏸️ Arène en pause</h3>
-            <p>Ton enseignant a fermé ou mis en pause le Sprint éclair.</p>
-            <button class="arene-btn-lancer" style="background:#e2e8f0;" onclick="window.AreneSprint.fermer()">Fermer</button>
+            <h3>&#9208;&#65039; Ar&egrave;ne en pause</h3>
+            <p>Ton enseignant a ferm&eacute; ou mis en pause le Sprint &eacute;clair.</p>
+            <button class="arene-btn-lancer" style="background:#e2e8f0;color:#1e293b;" onclick="window.AreneSprint.fermer()">Fermer</button>
           </div>`;
         return;
       }
@@ -757,53 +773,93 @@
     }
   }
 
-  async function verifierAreneEspaceEleve() {
-    const code = trouverCodeEleveConnecte();
-    if (!code) return;
-    if (document.getElementById("arene-sprint-overlay")) return;
+  async function verifierPourSommaireParcours(seanceId) {
+    const zone = document.getElementById("zone-arene-sommaire-parcours");
+    if (!zone) return;
+
+    const sid = parseInt(
+      seanceId ||
+      (window.parcoursGrainsActif && window.parcoursGrainsActif.seance_id) ||
+      (typeof currentSeanceId !== "undefined" ? currentSeanceId : 0),
+      10
+    );
+    if (!sid || isNaN(sid)) {
+      zone.innerHTML = "";
+      return;
+    }
 
     try {
-      const resp = await fetch(`/api/arene?code_eleve=${encodeURIComponent(code)}&t=${Date.now()}`, { cache: "no-store" });
+      const resp = await fetch(`/api/arene?seance_id=${encodeURIComponent(sid)}&t=${Date.now()}`, { cache: "no-store" });
       const data = await resp.json();
-      const existant = document.getElementById("bandeau-arene-espace-eleve");
+      const zoneActuelle = document.getElementById("zone-arene-sommaire-parcours");
+      if (!zoneActuelle) return;
 
-      if (!data.success || !Array.isArray(data.arenes) || data.arenes.length === 0) {
-        if (existant) existant.remove();
+      if (!data.success || !data.arene_active) {
+        zoneActuelle.innerHTML = "";
         return;
       }
 
-      const arene = data.arenes[0];
-      const eleve = data.eleve || { prenom: "Élève", code_eleve: code, est_pap: 0 };
-
-      // Ouverture automatique si l'enseignant a activé le Mode Sprint direct
-      if (arene.mode_direct && !STATE.modeDirectDejaOuvert) {
+      if (data.mode_direct && !STATE.modeDirectDejaOuvert && !document.getElementById("arene-sprint-overlay")) {
         STATE.modeDirectDejaOuvert = true;
-        ouvrirDepuisEspaceEleve(arene.seance_id, eleve.code_eleve, eleve.prenom, eleve.est_pap);
+        ouvrirDepuisParcours(sid);
       }
+
+      const classement = Array.isArray(data.classement) ? data.classement : [];
+      const infoPodium = classement.length > 0
+        ? `&#127942; En t&ecirc;te : <strong>${classement[0].prenom_eleve}</strong> (${classement[0].meilleur_score} pts) &bull; ${classement.length} participant(s)`
+        : `Sois le premier de la classe &agrave; fixer le score &agrave; battre !`;
 
       injecterStylesArene();
-      let bandeau = document.getElementById("bandeau-arene-espace-eleve");
-      if (!bandeau) {
-        bandeau = document.createElement("div");
-        bandeau.id = "bandeau-arene-espace-eleve";
-        bandeau.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9000;background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,0.35);max-width:320px;font-family:inherit;";
-        document.body.appendChild(bandeau);
-      }
-      bandeau.innerHTML = `
-        <div style="font-size:0.82rem;opacity:0.88;margin-bottom:4px;">🎮 Arène Sprint éclair ouverte</div>
-        <div style="font-weight:700;font-size:0.92rem;margin-bottom:8px;">${arene.titre}</div>
-        <button class="arene-btn-lancer" style="font-size:0.9rem;padding:8px 14px;width:100%;justify-content:center;"
-          onclick="window.AreneSprint.ouvrirDepuisEspace(${arene.seance_id}, '${eleve.code_eleve.replace(/'/g, "\\'")}', '${eleve.prenom.replace(/'/g, "\\'")}', ${eleve.est_pap})">
-          ⚡ Rejoindre le Sprint éclair
-        </button>
+      zoneActuelle.innerHTML = `
+        <div style="margin-top:14px; background:linear-gradient(135deg,#1e1b4b,#312e81); color:#ffffff; border-radius:12px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; box-shadow:0 6px 18px rgba(30,27,75,0.18);">
+          <div style="flex:1; min-width:220px;">
+            <div style="display:inline-block; background:rgba(255,255,255,0.14); color:#fde68a; font-size:0.74rem; font-weight:800; padding:2px 9px; border-radius:99px; margin-bottom:5px;">
+              &#9889; AR&Egrave;NE SPRINT &Eacute;CLAIR OUVERTE
+            </div>
+            <div style="font-size:0.98rem; font-weight:800; margin-bottom:3px;">
+              D&eacute;fie la classe sur les notions de ce parcours !
+            </div>
+            <div style="font-size:0.8rem; color:#e0e7ff;">
+              10 questions chrono &bull; S&eacute;ries x2 / x3 &bull; ${infoPodium}
+            </div>
+          </div>
+          <button type="button" class="arene-btn-lancer" style="margin:0; padding:10px 16px; font-size:0.88rem; white-space:nowrap;"
+            onclick="window.AreneSprint.ouvrirDepuisParcours(${sid})">
+            &#9889; Rejoindre le Sprint &eacute;clair
+          </button>
+        </div>
       `;
     } catch (e) {}
   }
 
+  async function verifierModeDirectSilencieux() {
+    if (document.getElementById("arene-sprint-overlay")) return;
+    if (document.getElementById("zone-arene-sommaire-parcours")) {
+      verifierPourSommaireParcours();
+      return;
+    }
+    const code = trouverCodeEleveConnecte();
+    if (!code) return;
+    try {
+      const resp = await fetch(`/api/arene?code_eleve=${encodeURIComponent(code)}&t=${Date.now()}`, { cache: "no-store" });
+      const data = await resp.json();
+      if (!data.success || !Array.isArray(data.arenes) || data.arenes.length === 0) return;
+      const arene = data.arenes[0];
+      const eleve = data.eleve || { prenom: "Eleve", code_eleve: code, est_pap: 0 };
+      if (arene.mode_direct && !STATE.modeDirectDejaOuvert) {
+        STATE.modeDirectDejaOuvert = true;
+        ouvrirDepuisParcours(arene.seance_id, eleve.code_eleve, eleve.prenom, eleve.est_pap);
+      }
+    } catch (e) {}
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    setTimeout(verifierAreneEspaceEleve, 1500);
-    setInterval(verifierAreneEspaceEleve, 8000);
+    const vieuxBandeau = document.getElementById("bandeau-arene-espace-eleve");
+    if (vieuxBandeau) vieuxBandeau.remove();
+    setInterval(verifierModeDirectSilencieux, 5000);
   });
 
-  window.AreneSprint.ouvrirDepuisEspace = ouvrirDepuisEspaceEleve;
+  window.AreneSprint.ouvrirDepuisEspace = ouvrirDepuisParcours;
+  window.AreneSprint.ouvrirDepuisParcours = ouvrirDepuisParcours;
+  window.AreneSprint.verifierPourSommaire = verifierPourSommaireParcours;
 })();

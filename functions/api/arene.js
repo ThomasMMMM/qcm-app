@@ -38,7 +38,7 @@ export async function onRequest(context) {
             JOIN qcm_banque q ON q.id = s.qcm_id
             WHERE s.classe_id = ? AND s.actif = 1
             ORDER BY s.id DESC
-            LIMIT 5
+            LIMIT 1
           `)
           .bind(eleve.classe_id)
           .all();
@@ -139,7 +139,7 @@ export async function onRequest(context) {
 
       if (body.action === "toggle_arene" || body.action === "toggle_mode_direct") {
         const seance = await db
-          .prepare("SELECT id, config_grains_json FROM seances WHERE id = ?")
+          .prepare("SELECT id, classe_id, config_grains_json FROM seances WHERE id = ?")
           .bind(seanceId)
           .first();
 
@@ -156,9 +156,30 @@ export async function onRequest(context) {
         }
 
         if (body.action === "toggle_arene") {
-          config.activer_minijeu = body.activer_minijeu !== undefined
+          const nouvelEtat = body.activer_minijeu !== undefined
             ? Boolean(body.activer_minijeu)
             : config.activer_minijeu === false;
+          config.activer_minijeu = nouvelEtat;
+          if (!nouvelEtat) {
+            config.mode_arene_directe = false;
+            if (seance.classe_id) {
+              const { results: autres } = await db
+                .prepare("SELECT id, config_grains_json FROM seances WHERE classe_id = ? AND actif = 1 AND id != ?")
+                .bind(seance.classe_id, seanceId)
+                .all();
+              for (const autre of (autres || [])) {
+                let c = {};
+                try { c = autre.config_grains_json ? JSON.parse(autre.config_grains_json) : {}; } catch (e) {}
+                if (c.activer_minijeu !== false || c.mode_arene_directe) {
+                  c.activer_minijeu = false;
+                  c.mode_arene_directe = false;
+                  await db.prepare("UPDATE seances SET config_grains_json = ? WHERE id = ?")
+                    .bind(JSON.stringify(c), autre.id)
+                    .run();
+                }
+              }
+            }
+          }
         } else if (body.action === "toggle_mode_direct") {
           const nouveauModeDirect = body.mode_arene_directe !== undefined
             ? Boolean(body.mode_arene_directe)

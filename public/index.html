@@ -2441,14 +2441,15 @@
       const qcmAFaire = toutAFaire.filter(q => Number(q.est_parcours_grains) !== 1);
 
       const bParcours = document.getElementById('navBadgeEleveParcours');
-      if (bParcours) bParcours.innerText = parcoursAFaire.length;
+      if (bParcours) bParcours.innerText = parcoursAFaire.filter(q => !q.parcours_termine).length;
       const bDevoirs = document.getElementById('navBadgeEleveDevoirs');
       if (bDevoirs) bDevoirs.innerText = qcmAFaire.length;
 
       const genererCarteActiviteEleve = (q) => {
         const titrePropre = String(q.qcm_titre || "").replace(/^\$course\$\/(?:[^/]+\/)*/i, "").trim() || q.qcm_titre;
         const estParcours = Number(q.est_parcours_grains) === 1;
-        const enCours = Boolean(q.deja_entame) || (typeof aUneSessionEnCours === "function" && aUneSessionEnCours(q.code_session));
+        const estParcoursTermine = estParcours && Boolean(q.parcours_termine);
+        const enCours = !estParcoursTermine && (Boolean(q.deja_entame) || (typeof aUneSessionEnCours === "function" && aUneSessionEnCours(q.code_session)));
         let dateFr = "Séance en cours";
         if (q.date_seance) {
           const dObj = new Date(q.date_seance + "T12:00:00");
@@ -2472,14 +2473,19 @@
                 <i class="fa-regular fa-calendar"></i> <span>${dateFr}</span>
               </div>
             </div>
-            <div>
-              ${enCours
-                ? `<button type="button" class="btn btn-simu" style="background:#d97706; margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
-                     <i class="fa-solid fa-rotate-right"></i> Continuer →
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              ${estParcoursTermine
+                ? `<span style="background:#dcfce7; color:#15803d; padding:4px 10px; border-radius:99px; font-size:0.76rem; font-weight:800;">&#9989; Termin&eacute;${q.note_obtenue !== null && q.note_obtenue !== undefined ? ' (' + q.note_obtenue + '/20)' : ''}</span>
+                   <button type="button" class="btn" style="background:#4f46e5; color:#ffffff; margin:0; padding:9px 15px; font-size:0.85rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
+                     &#128218; Sommaire &amp; Ar&egrave;ne &rarr;
                    </button>`
-                : `<button type="button" class="btn btn-success" style="margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
-                     Commencer →
-                   </button>`}
+                : (enCours
+                  ? `<button type="button" class="btn btn-simu" style="background:#d97706; margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
+                       <i class="fa-solid fa-rotate-right"></i> Continuer &rarr;
+                     </button>`
+                  : `<button type="button" class="btn btn-success" style="margin:0; padding:9px 16px; font-size:0.86rem; font-weight:700;" onclick="demarrerQuizDepuisEspace('${q.code_session}')">
+                       Commencer &rarr;
+                     </button>`)}
             </div>
           </div>
         `;
@@ -2526,7 +2532,7 @@
             <tbody>
               ${passes.map(p => `
                 <tr>
-                  <td><strong>${p.qcm_titre}</strong></td>
+                  <td><strong>${p.qcm_titre}</strong>${(Number(p.est_parcours_grains) === 1 && Number(p.seance_actif) === 1 && p.code_session) ? '<div style="margin-top:4px;"><button type="button" data-code="' + String(p.code_session).replace(/"/g, '&quot;') + '" onclick="demarrerQuizDepuisEspace(this.dataset.code)" style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; border-radius:6px; padding:3px 9px; font-size:0.75rem; font-weight:700; cursor:pointer;">&#128218; Revoir le sommaire &amp; Ar&egrave;ne</button></div>' : ''}</td>
                   <td>${new Date(p.date_soumission).toLocaleDateString()} à ${new Date(p.date_soumission).toLocaleTimeString()}</td>
                   <td style="text-align:center;">
                     <strong style="color:var(--pronote-blue); font-size:1.05rem;">${p.note} / ${p.total}</strong>
@@ -5149,8 +5155,8 @@
       });
     })();
   </script>
-  <script src="/js/eleve/parcours_grains.js?v=334970"></script>
-  <script src="/js/eleve/arene_sprint.js?v=1796379342"></script>
+  <script src="/js/eleve/parcours_grains.js?v=1796390523"></script>
+  <script src="/js/eleve/arene_sprint.js?v=1796390523"></script>
 </body>
 </html>
 

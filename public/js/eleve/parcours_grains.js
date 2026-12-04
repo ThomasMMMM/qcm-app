@@ -700,6 +700,8 @@ function rendreInterfaceParcoursGrains() {
           `;
         })()}
 
+        <div id="zone-arene-sommaire-parcours"></div>
+
         <div style="margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <button type="button" class="btn" style="background:#64748b; margin:0; padding:8px 14px; font-size:0.84rem;" onclick="quitterVersTableauBordGrains()">
             ← Retour à mon espace
@@ -710,6 +712,10 @@ function rendreInterfaceParcoursGrains() {
         </div>
       </div>
     `;
+    if (!estSimuProf && window.AreneSprint && typeof window.AreneSprint.verifierPourSommaire === "function") {
+      const sidSommaire = p.seance_id || (typeof currentSeanceId !== "undefined" ? currentSeanceId : null);
+      window.AreneSprint.verifierPourSommaire(sidSommaire);
+    }
     return;
   }
 
