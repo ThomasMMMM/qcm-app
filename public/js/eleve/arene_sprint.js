@@ -1,7 +1,7 @@
 /**
  * arene_sprint.js
- * Mini-jeu asynchrone "drop-in" : Sprint éclair de 10 questions tirées du parcours en cours.
- * Compatible mobile-first, PAP (tiers-temps visuel + filtrage essentielles) et mode Confort Dys.
+ * Mini-jeu asynchrone "drop-in" : Sprint éclair de 10 questions tirées d'un parcours en grains OU d'un QCM classique.
+ * Compatible fin de parcours ET mode Sprint direct activable en cours de séance.
  */
 (function () {
   "use strict";
@@ -22,6 +22,8 @@
     dureeQuestion: 15,
     timerInterval: null,
     pollingInterval: null,
+    veilleModeDirectInterval: null,
+    modeDirectDejaOuvert: false,
     verrouReponse: false,
     areneActive: true
   };
@@ -49,39 +51,49 @@
     const codeEleve = eleve.code_eleve || localStorage.getItem("code_eleve") || "";
     const prenomEleve = eleve.prenom || localStorage.getItem("prenom_eleve") || "Élève";
     const estPap = Number(eleve.est_pap || quiz.est_pap || 0) === 1;
-    const parcoursData = window.parcoursDataActuel || quiz.data_json || quiz;
+    const parcoursData = window.parcoursDataActuel || quiz.data_json || quiz.questions || quiz;
 
     STATE.seanceId = seanceId ? parseInt(seanceId, 10) : null;
     STATE.codeEleve = String(codeEleve).trim();
     STATE.prenomEleve = String(prenomEleve).trim() || "Élève";
     STATE.estPap = estPap;
-    STATE.parcoursData = typeof parcoursData === "string" ? JSON.parse(parcoursData) : parcoursData;
+    if (typeof parcoursData === "string") {
+      try { STATE.parcoursData = JSON.parse(parcoursData); } catch (e) { STATE.parcoursData = null; }
+    } else {
+      STATE.parcoursData = parcoursData;
+    }
     STATE.dureeQuestion = estPap ? 25 : 15;
   }
 
   /**
-   * Construit un pool de questions flash (multichoice à réponse unique + paires matching converties)
+   * Construit un pool de questions flash depuis un Parcours en grains OU un QCM classique
    */
   function construirePoolQuestions(data, estPap) {
     const pool = [];
-    if (!data || !Array.isArray(data.grains)) return pool;
+    if (!data) return pool;
 
     const pairesMatchingGlobales = [];
+    const blocs = Array.isArray(data.grains)
+      ? data.grains.map((g) => ({ titre: g.titre || "", questions: g.questions || [] }))
+      : Array.isArray(data)
+        ? [{ titre: "", questions: data }]
+        : Array.isArray(data.questions)
+          ? [{ titre: data.titre || "", questions: data.questions }]
+          : [];
 
-    data.grains.forEach((grain) => {
-      if (!Array.isArray(grain.questions)) return;
-      const titreGrain = grain.titre || "";
+    blocs.forEach((bloc) => {
+      if (!Array.isArray(bloc.questions)) return;
+      const titreBloc = bloc.titre || "";
 
-      grain.questions.forEach((q) => {
+      bloc.questions.forEach((q) => {
         if (estPap && q.est_essentielle === false) return;
 
-        // Rassembler la question principale et ses éventuelles variantes
         const candidats = [q];
         if (Array.isArray(q.variantes)) {
           q.variantes.forEach((v) => {
             if (v && (v.question || v.enonce) && Array.isArray(v.answers || q.answers)) {
               candidats.push({
-                type: q.type,
+                type: q.type || "multichoice",
                 question: v.question || v.enonce,
                 answers: v.answers || q.answers,
                 subquestions: v.subquestions || q.subquestions
@@ -91,13 +103,13 @@
         }
 
         const source = candidats[Math.floor(Math.random() * candidats.length)];
+        const typeQ = source.type || (Array.isArray(source.answers) ? "multichoice" : "");
 
-        // 1. Questions QCM à 1 seule bonne réponse
-        if (source.type === "multichoice" && Array.isArray(source.answers)) {
+        if (typeQ === "multichoice" && Array.isArray(source.answers)) {
           const bonnes = source.answers.filter((a) => Number(a.fraction) >= 100 || a.correct === true);
           if (bonnes.length === 1 && source.answers.length >= 2) {
             const enoncePropre = nettoyerHtml(source.question || source.enonce);
-            if (enoncePropre && enoncePropre.length <= 260) {
+            if (enoncePropre && enoncePropre.length <= 280) {
               const choix = melanger(
                 source.answers.map((a) => ({
                   texte: nettoyerHtml(a.text || a.texte),
@@ -105,13 +117,12 @@
                 }))
               ).slice(0, 5);
 
-              // S'assurer que la bonne réponse est bien présente si on a tronqué à 5
               if (!choix.some((c) => c.correct)) {
                 choix[0] = { texte: nettoyerHtml(bonnes[0].text || bonnes[0].texte), correct: true };
               }
 
               pool.push({
-                grain: titreGrain,
+                grain: titreBloc,
                 enonce: enoncePropre,
                 choix: melanger(choix)
               });
@@ -119,20 +130,18 @@
           }
         }
 
-        // 2. Collecter les paires d'appariement (matching) pour en faire des questions flash
-        if (source.type === "matching" && Array.isArray(source.subquestions)) {
+        if (typeQ === "matching" && Array.isArray(source.subquestions)) {
           source.subquestions.forEach((sq) => {
             const terme = nettoyerHtml(sq.text || sq.question);
             const assoc = nettoyerHtml(sq.answer || sq.reponse);
             if (terme && assoc && terme.length <= 160 && assoc.length <= 140) {
-              pairesMatchingGlobales.push({ grain: titreGrain, terme, assoc });
+              pairesMatchingGlobales.push({ grain: titreBloc, terme, assoc });
             }
           });
         }
       });
     });
 
-    // Générer des questions flash à 4 choix à partir des paires matching
     if (pairesMatchingGlobales.length >= 4) {
       const reponsesUniques = [...new Set(pairesMatchingGlobales.map((p) => p.assoc))];
       if (reponsesUniques.length >= 4) {
@@ -312,12 +321,29 @@
 
   async function ouvrirModaleArene() {
     recupererContexteEleve();
+    const codeDetecte = typeof trouverCodeEleveConnecte === "function" ? trouverCodeEleveConnecte() : "";
+    if (!STATE.codeEleve && codeDetecte) STATE.codeEleve = codeDetecte;
+
     const conteneur = creerOuRecupererModale();
+
+    // Si la séance ou les questions ne sont pas en mémoire, on les récupère via l'API avec le code élève
+    if ((!STATE.seanceId || !STATE.parcoursData) && STATE.codeEleve) {
+      conteneur.innerHTML = `<p style="text-align:center;padding:24px;">⏳ Recherche de l'arène active...</p>`;
+      try {
+        const r = await fetch(`/api/arene?code_eleve=${encodeURIComponent(STATE.codeEleve)}&t=${Date.now()}`, { cache: "no-store" });
+        const d = await r.json();
+        if (d.success && Array.isArray(d.arenes) && d.arenes.length > 0) {
+          const arene = d.arenes[0];
+          const el = d.eleve || { prenom: STATE.prenomEleve, code_eleve: STATE.codeEleve, est_pap: STATE.estPap ? 1 : 0 };
+          return ouvrirDepuisEspaceEleve(arene.seance_id, el.code_eleve, el.prenom, el.est_pap);
+        }
+      } catch (e) {}
+    }
 
     if (!STATE.seanceId || !STATE.codeEleve) {
       conteneur.innerHTML = `
         <h3>⚡ Sprint éclair</h3>
-        <p>Impossible d'identifier la séance active. Vérifie que tu es bien connecté avec ton code élève.</p>
+        <p>Aucune arène active n'a été trouvée pour ta classe actuellement.</p>
         <button class="arene-btn-lancer" onclick="window.AreneSprint.fermer()">Fermer</button>
       `;
       return;
@@ -326,7 +352,7 @@
     conteneur.innerHTML = `<p style="text-align:center;padding:24px;">⏳ Connexion à l'arène de la classe...</p>`;
 
     try {
-      const resp = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
+      const resp = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}&include_data=1&t=${Date.now()}`, { cache: "no-store" });
       const data = await resp.json();
 
       if (!data.arene_active) {
@@ -334,12 +360,15 @@
           <div style="text-align:center;padding:12px;">
             <h3>⏸️ Arène en pause</h3>
             <p>Ton enseignant a fermé ou mis en pause le Sprint éclair pour reprendre le cours en classe.</p>
-            <button class="arene-btn-lancer" style="background:#e2e8f0;" onclick="window.AreneSprint.fermer()">Retourner à mon bilan</button>
+            <button class="arene-btn-lancer" style="background:#e2e8f0;" onclick="window.AreneSprint.fermer()">Retourner à mon espace</button>
           </div>
         `;
         return;
       }
 
+      if (data.data_json && !STATE.parcoursData) {
+        STATE.parcoursData = typeof data.data_json === "string" ? JSON.parse(data.data_json) : data.data_json;
+      }
       afficherEcranAccueilArene(conteneur, data.classement || []);
     } catch (err) {
       conteneur.innerHTML = `
@@ -387,13 +416,13 @@
         <button onclick="window.AreneSprint.fermer()" style="border:none;background:#e2e8f0;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700;">✖</button>
       </div>
       <p style="margin:6px 0 12px;color:#334155;">
-        Enchaîne <strong>10 questions éclair</strong> tirées du parcours. Les bonnes réponses d'affilée activent un multiplicateur <strong>x2</strong> puis <strong>x3</strong> !
+        Enchaîne <strong>10 questions éclair</strong> tirées du module. Les bonnes réponses d'affilée activent un multiplicateur <strong>x2</strong> puis <strong>x3</strong> !
         ${STATE.estPap ? `<br><span style="color:#0369a1;font-weight:600;">♿ Aménagement PAP actif : ${STATE.dureeQuestion} secondes par question.</span>` : ""}
       </p>
       <div style="text-align:center;margin:16px 0;">
         ${pool.length >= 3
           ? `<button class="arene-btn-lancer" onclick="window.AreneSprint.demarrerSprint()">🚀 Lancer un sprint (10 questions)</button>`
-          : `<p style="color:#b91c1c;">Pas assez de questions disponibles dans ce parcours pour lancer un sprint.</p>`
+          : `<p style="color:#b91c1c;">Pas assez de questions disponibles dans ce support pour lancer un sprint.</p>`
         }
       </div>
       <div style="margin-top:16px;">
@@ -402,7 +431,6 @@
       </div>
     `;
 
-    // Rafraîchissement automatique du podium toutes les 4 secondes (arrivée progressive des camarades)
     STATE.pollingInterval = setInterval(async () => {
       const zone = document.getElementById("arene-zone-classement");
       if (!zone) {
@@ -490,7 +518,7 @@
       }
       if (STATE.tempsRestant <= 0) {
         clearInterval(STATE.timerInterval);
-        repondre(-1); // Temps écoulé
+        repondre(-1);
       }
     }, 250);
   }
@@ -605,17 +633,14 @@
     }, 4000);
   }
 
-  /**
-   * Injecte automatiquement le bouton d'accès à l'arène sur l'écran de bilan de fin de parcours
-   */
   function tenterInjectionBoutonFinParcours() {
     if (document.getElementById("btn-acces-arene-fin")) return;
     recupererContexteEleve();
-    if (!STATE.seanceId || !STATE.parcoursData || !Array.isArray(STATE.parcoursData.grains)) return;
+    const pool = construirePoolQuestions(STATE.parcoursData, STATE.estPap);
+    if (!STATE.seanceId || pool.length < 3) return;
 
-    // Cibler le conteneur de résultat / fin de parcours dans l'interface élève
     const cibles = [
-      document.getElementById("resultatQuiz"),
+      document.getElementById("viewEleveFin"), document.getElementById("resultatQuiz"),
       document.getElementById("bilanParcours"),
       document.getElementById("zoneResultat"),
       document.querySelector(".bilan-fin-parcours")
@@ -628,7 +653,7 @@
     banniere.id = "btn-acces-arene-fin";
     banniere.className = "arene-banniere-fin";
     banniere.innerHTML = `
-      <div style="font-size:1.15rem;font-weight:800;margin-bottom:6px;">🎮 Tu as terminé ton parcours en avance ?</div>
+      <div style="font-size:1.15rem;font-weight:800;margin-bottom:6px;">🎮 Tu as terminé en avance ?</div>
       <p style="margin:0 0 12px;font-size:0.93rem;opacity:0.92;">
         Rejoins tes camarades dans l'arène pour un <strong>Sprint éclair de 10 questions</strong> sur le cours (sans impact sur ta note Pronote) !
       </p>
@@ -637,11 +662,32 @@
     cibles[0].appendChild(banniere);
   }
 
+  // Surveillance légère : si l'enseignant bascule la séance en "Mode Sprint direct", ouverture auto côté élève
+  function demarrerVeilleModeDirect() {
+    if (STATE.veilleModeDirectInterval) return;
+    STATE.veilleModeDirectInterval = setInterval(async () => {
+      recupererContexteEleve();
+      if (!STATE.seanceId || !STATE.codeEleve || STATE.modeDirectDejaOuvert) return;
+      const pool = construirePoolQuestions(STATE.parcoursData, STATE.estPap);
+      if (pool.length < 3) return;
+
+      try {
+        const r = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}`);
+        const d = await r.json();
+        if (d.success && d.arene_active && d.mode_direct) {
+          STATE.modeDirectDejaOuvert = true;
+          ouvrirModaleArene();
+        }
+      } catch (e) {}
+    }, 6000);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const observer = new MutationObserver(() => {
       tenterInjectionBoutonFinParcours();
     });
     observer.observe(document.body, { childList: true, subtree: true });
+    demarrerVeilleModeDirect();
   });
 
   window.AreneSprint = {
@@ -651,4 +697,104 @@
     repondre: repondre,
     injecterBouton: tenterInjectionBoutonFinParcours
   };
+
+  // --- Accès direct depuis l'Espace Élève (pour ceux qui ont déjà fini ou rechargé la page) ---
+  function trouverCodeEleveConnecte() {
+    try {
+      if (typeof sessionEleve !== "undefined" && sessionEleve?.eleve?.code_eleve) {
+        return String(sessionEleve.eleve.code_eleve).trim();
+      }
+      if (typeof sessionEleve !== "undefined" && sessionEleve?.code_eleve) {
+        return String(sessionEleve.code_eleve).trim();
+      }
+      const qcmSess = JSON.parse(localStorage.getItem("qcm_eleve_session") || "null");
+      if (qcmSess?.eleve?.code_eleve) return String(qcmSess.eleve.code_eleve).trim();
+      if (qcmSess?.code_eleve) return String(qcmSess.code_eleve).trim();
+
+      const dernier = localStorage.getItem("dernier_code_eleve");
+      if (dernier && dernier !== "INCONNU") return String(dernier).trim();
+    } catch (e) {}
+    return "";
+  }
+
+  async function ouvrirDepuisEspaceEleve(seanceId, codeEleve, prenomEleve, estPap) {
+    STATE.seanceId = parseInt(seanceId, 10);
+    STATE.codeEleve = String(codeEleve || "").trim();
+    STATE.prenomEleve = String(prenomEleve || "Élève").trim();
+    STATE.estPap = Number(estPap || 0) === 1;
+    STATE.dureeQuestion = STATE.estPap ? 25 : 15;
+
+    const conteneur = creerOuRecupererModale();
+    conteneur.innerHTML = `<p style="text-align:center;padding:24px;">⏳ Chargement des questions du Sprint éclair...</p>`;
+
+    try {
+      const resp = await fetch(`/api/arene?seance_id=${encodeURIComponent(STATE.seanceId)}&include_data=1&t=${Date.now()}`, { cache: "no-store" });
+      const data = await resp.json();
+      if (!data.arene_active) {
+        conteneur.innerHTML = `
+          <div style="text-align:center;padding:12px;">
+            <h3>⏸️ Arène en pause</h3>
+            <p>Ton enseignant a fermé ou mis en pause le Sprint éclair.</p>
+            <button class="arene-btn-lancer" style="background:#e2e8f0;" onclick="window.AreneSprint.fermer()">Fermer</button>
+          </div>`;
+        return;
+      }
+      if (data.data_json) {
+        STATE.parcoursData = typeof data.data_json === "string" ? JSON.parse(data.data_json) : data.data_json;
+      }
+      afficherEcranAccueilArene(conteneur, data.classement || []);
+    } catch (e) {
+      conteneur.innerHTML = `<p>Erreur de chargement : ${e.message}</p><button class="arene-btn-lancer" onclick="window.AreneSprint.fermer()">Fermer</button>`;
+    }
+  }
+
+  async function verifierAreneEspaceEleve() {
+    const code = trouverCodeEleveConnecte();
+    if (!code) return;
+    if (document.getElementById("arene-sprint-overlay")) return;
+
+    try {
+      const resp = await fetch(`/api/arene?code_eleve=${encodeURIComponent(code)}&t=${Date.now()}`, { cache: "no-store" });
+      const data = await resp.json();
+      const existant = document.getElementById("bandeau-arene-espace-eleve");
+
+      if (!data.success || !Array.isArray(data.arenes) || data.arenes.length === 0) {
+        if (existant) existant.remove();
+        return;
+      }
+
+      const arene = data.arenes[0];
+      const eleve = data.eleve || { prenom: "Élève", code_eleve: code, est_pap: 0 };
+
+      // Ouverture automatique si l'enseignant a activé le Mode Sprint direct
+      if (arene.mode_direct && !STATE.modeDirectDejaOuvert) {
+        STATE.modeDirectDejaOuvert = true;
+        ouvrirDepuisEspaceEleve(arene.seance_id, eleve.code_eleve, eleve.prenom, eleve.est_pap);
+      }
+
+      injecterStylesArene();
+      let bandeau = document.getElementById("bandeau-arene-espace-eleve");
+      if (!bandeau) {
+        bandeau = document.createElement("div");
+        bandeau.id = "bandeau-arene-espace-eleve";
+        bandeau.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9000;background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,0.35);max-width:320px;font-family:inherit;";
+        document.body.appendChild(bandeau);
+      }
+      bandeau.innerHTML = `
+        <div style="font-size:0.82rem;opacity:0.88;margin-bottom:4px;">🎮 Arène Sprint éclair ouverte</div>
+        <div style="font-weight:700;font-size:0.92rem;margin-bottom:8px;">${arene.titre}</div>
+        <button class="arene-btn-lancer" style="font-size:0.9rem;padding:8px 14px;width:100%;justify-content:center;"
+          onclick="window.AreneSprint.ouvrirDepuisEspace(${arene.seance_id}, '${eleve.code_eleve.replace(/'/g, "\\'")}', '${eleve.prenom.replace(/'/g, "\\'")}', ${eleve.est_pap})">
+          ⚡ Rejoindre le Sprint éclair
+        </button>
+      `;
+    } catch (e) {}
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(verifierAreneEspaceEleve, 1500);
+    setInterval(verifierAreneEspaceEleve, 8000);
+  });
+
+  window.AreneSprint.ouvrirDepuisEspace = ouvrirDepuisEspaceEleve;
 })();

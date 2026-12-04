@@ -14,12 +14,57 @@ export async function onRequest(context) {
   }
 
   try {
-    // =========================================================================
-    // GET /api/arene?seance_id=...
-    // =========================================================================
     if (request.method === "GET") {
       const url = new URL(request.url);
+      const codeEleveParam = (url.searchParams.get("code_eleve") || "").trim();
       const seanceId = parseInt(url.searchParams.get("seance_id"), 10);
+      const includeData = url.searchParams.get("include_data") === "1";
+
+      // --- Mode Espace Élève : lister les arènes actives de la classe de l'élève ---
+      if (codeEleveParam && (!seanceId || isNaN(seanceId))) {
+        const eleve = await db
+          .prepare("SELECT id, classe_id, prenom, code_eleve, est_pap FROM eleves WHERE code_eleve = ?")
+          .bind(codeEleveParam)
+          .first();
+
+        if (!eleve) {
+          return new Response(JSON.stringify({ success: true, arenes: [] }), { headers: corsHeaders });
+        }
+
+        const { results: seances } = await db
+          .prepare(`
+            SELECT s.id AS seance_id, s.config_grains_json, q.titre
+            FROM seances s
+            JOIN qcm_banque q ON q.id = s.qcm_id
+            WHERE s.classe_id = ? AND s.actif = 1
+            ORDER BY s.id DESC
+            LIMIT 5
+          `)
+          .bind(eleve.classe_id)
+          .all();
+
+        const arenes = (seances || [])
+          .map((s) => {
+            let cfg = {};
+            try { cfg = s.config_grains_json ? JSON.parse(s.config_grains_json) : {}; } catch (e) {}
+            return {
+              seance_id: s.seance_id,
+              titre: s.titre,
+              arene_active: cfg.activer_minijeu !== false,
+              mode_direct: Boolean(cfg.mode_arene_directe)
+            };
+          })
+          .filter((a) => a.arene_active);
+
+        return new Response(
+          JSON.stringify({
+            success: true,
+            eleve: { prenom: eleve.prenom, code_eleve: eleve.code_eleve, est_pap: Number(eleve.est_pap || 0) },
+            arenes
+          }),
+          { headers: corsHeaders }
+        );
+      }
 
       if (!seanceId || isNaN(seanceId)) {
         return new Response(JSON.stringify({ error: "seance_id manquant ou invalide" }), {
@@ -29,7 +74,12 @@ export async function onRequest(context) {
       }
 
       const seance = await db
-        .prepare("SELECT id, actif, config_grains_json FROM seances WHERE id = ?")
+        .prepare(`
+          SELECT s.id, s.actif, s.config_grains_json, q.titre, q.data_json
+          FROM seances s
+          JOIN qcm_banque q ON q.id = s.qcm_id
+          WHERE s.id = ?
+        `)
         .bind(seanceId)
         .first();
 
@@ -42,14 +92,11 @@ export async function onRequest(context) {
 
       let configGrains = {};
       if (seance.config_grains_json) {
-        try {
-          configGrains = JSON.parse(seance.config_grains_json);
-        } catch (e) {
-          configGrains = {};
-        }
+        try { configGrains = JSON.parse(seance.config_grains_json); } catch (e) {}
       }
 
       const areneActive = Number(seance.actif) === 1 && configGrains.activer_minijeu !== false;
+      const modeDirect = Boolean(configGrains.mode_arene_directe);
 
       const { results: classement } = await db
         .prepare(`
@@ -62,21 +109,23 @@ export async function onRequest(context) {
         .bind(seanceId)
         .all();
 
-      return new Response(
-        JSON.stringify({
-          success: true,
-          seance_id: seanceId,
-          seance_ouverte: Number(seance.actif) === 1,
-          arene_active: areneActive,
-          classement: classement || []
-        }),
-        { headers: corsHeaders }
-      );
+      const payload = {
+        success: true,
+        seance_id: seanceId,
+        titre: seance.titre,
+        seance_ouverte: Number(seance.actif) === 1,
+        arene_active: areneActive,
+        mode_direct: modeDirect,
+        classement: classement || []
+      };
+
+      if (includeData && areneActive) {
+        payload.data_json = seance.data_json;
+      }
+
+      return new Response(JSON.stringify(payload), { headers: corsHeaders });
     }
 
-    // =========================================================================
-    // POST /api/arene
-    // =========================================================================
     if (request.method === "POST") {
       const body = await request.json();
       const seanceId = parseInt(body.seance_id, 10);
@@ -88,8 +137,7 @@ export async function onRequest(context) {
         });
       }
 
-      // --- Action Enseignant : Activer / Couper l'arène en direct ---
-      if (body.action === "toggle_arene") {
+      if (body.action === "toggle_arene" || body.action === "toggle_mode_direct") {
         const seance = await db
           .prepare("SELECT id, config_grains_json FROM seances WHERE id = ?")
           .bind(seanceId)
@@ -104,18 +152,20 @@ export async function onRequest(context) {
 
         let config = {};
         if (seance.config_grains_json) {
-          try {
-            config = JSON.parse(seance.config_grains_json);
-          } catch (e) {
-            config = {};
-          }
+          try { config = JSON.parse(seance.config_grains_json); } catch (e) {}
         }
 
-        const nouvelEtat = body.activer_minijeu !== undefined
-          ? Boolean(body.activer_minijeu)
-          : config.activer_minijeu === false;
-
-        config.activer_minijeu = nouvelEtat;
+        if (body.action === "toggle_arene") {
+          config.activer_minijeu = body.activer_minijeu !== undefined
+            ? Boolean(body.activer_minijeu)
+            : config.activer_minijeu === false;
+        } else if (body.action === "toggle_mode_direct") {
+          const nouveauModeDirect = body.mode_arene_directe !== undefined
+            ? Boolean(body.mode_arene_directe)
+            : !Boolean(config.mode_arene_directe);
+          config.mode_arene_directe = nouveauModeDirect;
+          if (nouveauModeDirect) config.activer_minijeu = true;
+        }
 
         await db
           .prepare("UPDATE seances SET config_grains_json = ? WHERE id = ?")
@@ -126,13 +176,13 @@ export async function onRequest(context) {
           JSON.stringify({
             success: true,
             seance_id: seanceId,
-            arene_active: nouvelEtat
+            arene_active: config.activer_minijeu !== false,
+            mode_direct: Boolean(config.mode_arene_directe)
           }),
           { headers: corsHeaders }
         );
       }
 
-      // --- Action Élève : Enregistrer le score d'un sprint terminé ---
       const codeEleve = String(body.code_eleve || "").trim();
       const prenomEleve = String(body.prenom_eleve || "Élève").trim();
       const score = Math.max(0, Math.min(5000, parseInt(body.score, 10) || 0));
@@ -158,11 +208,7 @@ export async function onRequest(context) {
 
       let configGrains = {};
       if (seance.config_grains_json) {
-        try {
-          configGrains = JSON.parse(seance.config_grains_json);
-        } catch (e) {
-          configGrains = {};
-        }
+        try { configGrains = JSON.parse(seance.config_grains_json); } catch (e) {}
       }
 
       if (configGrains.activer_minijeu === false) {
@@ -172,7 +218,6 @@ export async function onRequest(context) {
         });
       }
 
-      // Vérifier si c'est le 1er sprint de l'élève sur cette séance (pour le bonus +5)
       const existant = await db
         .prepare("SELECT id, meilleur_score, nb_sprints FROM arene_seance WHERE seance_id = ? AND code_eleve = ?")
         .bind(seanceId, codeEleve)
@@ -194,16 +239,13 @@ export async function onRequest(context) {
         .bind(seanceId, codeEleve, prenomEleve, score)
         .run();
 
-      // Crédit unique de +5 bonus dans la cagnotte élève lors du 1er sprint terminé
       let bonusCredite = 0;
       if (estPremierSprint) {
         const resBonus = await db
           .prepare("UPDATE eleves SET solde_bonus = COALESCE(solde_bonus, 0) + 5 WHERE code_eleve = ?")
           .bind(codeEleve)
           .run();
-        if (resBonus?.meta?.changes > 0) {
-          bonusCredite = 5;
-        }
+        if (resBonus?.meta?.changes > 0) bonusCredite = 5;
       }
 
       const { results: classement } = await db
