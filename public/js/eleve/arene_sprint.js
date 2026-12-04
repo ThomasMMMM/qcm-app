@@ -73,8 +73,14 @@
     if (!data) return pool;
 
     const pairesMatchingGlobales = [];
-    const blocs = Array.isArray(data.grains)
-      ? data.grains.map((g) => ({ titre: g.titre || "", questions: g.questions || [] }))
+    const sourceGrains = Array.isArray(data.grains)
+      ? data.grains
+      : (data.parcours && Array.isArray(data.parcours.grains))
+        ? data.parcours.grains
+        : null;
+
+    const blocs = sourceGrains
+      ? sourceGrains.map((g) => ({ titre: g.titre || g.nom || "", questions: g.questions || [] }))
       : Array.isArray(data)
         ? [{ titre: "", questions: data }]
         : Array.isArray(data.questions)
@@ -86,55 +92,58 @@
       const titreBloc = bloc.titre || "";
 
       bloc.questions.forEach((q) => {
+        if (!q || typeof q !== "object") return;
         if (estPap && q.est_essentielle === false) return;
 
         const candidats = [q];
         if (Array.isArray(q.variantes)) {
           q.variantes.forEach((v) => {
-            if (v && (v.question || v.enonce) && Array.isArray(v.answers || q.answers)) {
-              candidats.push({
-                type: q.type || "multichoice",
-                question: v.question || v.enonce,
-                answers: v.answers || q.answers,
-                subquestions: v.subquestions || q.subquestions
-              });
-            }
+            if (v && typeof v === "object") candidats.push(Object.assign({}, q, v));
           });
         }
 
-        const source = candidats[Math.floor(Math.random() * candidats.length)];
-        const typeQ = source.type || (Array.isArray(source.answers) ? "multichoice" : "");
+        const src = candidats[Math.floor(Math.random() * candidats.length)];
+        const typeQ = String(src.type || "").toLowerCase();
+        const enoncePropre = nettoyerHtml(src.question || src.enonce || src.intitule || src.texte || src.text || "");
 
-        if (typeQ === "multichoice" && Array.isArray(source.answers)) {
-          const bonnes = source.answers.filter((a) => Number(a.fraction) >= 100 || a.correct === true);
-          if (bonnes.length === 1 && source.answers.length >= 2) {
-            const enoncePropre = nettoyerHtml(source.question || source.enonce);
-            if (enoncePropre && enoncePropre.length <= 280) {
-              const choix = melanger(
-                source.answers.map((a) => ({
-                  texte: nettoyerHtml(a.text || a.texte),
-                  correct: Number(a.fraction) >= 100 || a.correct === true
-                }))
-              ).slice(0, 5);
+        // 1. QCM / Choix unique (tous formats : answers, reponses, options, choix, propositions)
+        const listeRep = src.answers || src.reponses || src.options || src.choix || src.propositions;
+        if (Array.isArray(listeRep) && listeRep.length >= 2 && enoncePropre && enoncePropre.length <= 320) {
+          const bonneRepVal = src.bonne_reponse !== undefined ? src.bonne_reponse
+            : (src.reponse_correcte !== undefined ? src.reponse_correcte : src.correct_index);
 
-              if (!choix.some((c) => c.correct)) {
-                choix[0] = { texte: nettoyerHtml(bonnes[0].text || bonnes[0].texte), correct: true };
-              }
-
-              pool.push({
-                grain: titreBloc,
-                enonce: enoncePropre,
-                choix: melanger(choix)
-              });
+          const choixNormalises = listeRep.map((a, idx) => {
+            if (typeof a === "string") {
+              const txt = nettoyerHtml(a);
+              const estOk = (bonneRepVal === idx) || (typeof bonneRepVal === "string" && nettoyerHtml(bonneRepVal) === txt);
+              return { texte: txt, correct: Boolean(estOk) };
             }
+            const txt = nettoyerHtml(a.text || a.texte || a.label || a.libelle || a.valeur || "");
+            const estOk = Number(a.fraction) >= 100
+              || a.correct === true
+              || a.est_correcte === true
+              || a.is_correct === true
+              || a.vrai === true
+              || bonneRepVal === idx
+              || (typeof bonneRepVal === "string" && nettoyerHtml(bonneRepVal) === txt);
+            return { texte: txt, correct: Boolean(estOk) };
+          }).filter((c) => c.texte.length > 0);
+
+          const bonnes = choixNormalises.filter((c) => c.correct);
+          if (bonnes.length === 1 && choixNormalises.length >= 2) {
+            const selection = melanger(choixNormalises).slice(0, 5);
+            if (!selection.some((c) => c.correct)) selection[0] = bonnes[0];
+            pool.push({ grain: titreBloc, enonce: enoncePropre, choix: melanger(selection) });
           }
         }
 
-        if (typeQ === "matching" && Array.isArray(source.subquestions)) {
-          source.subquestions.forEach((sq) => {
-            const terme = nettoyerHtml(sq.text || sq.question);
-            const assoc = nettoyerHtml(sq.answer || sq.reponse);
-            if (terme && assoc && terme.length <= 160 && assoc.length <= 140) {
+        // 2. Appariement / Matching (subquestions, paires, associations)
+        const listePaires = src.subquestions || src.paires || src.associations;
+        if (Array.isArray(listePaires) && listePaires.length > 0) {
+          listePaires.forEach((sq) => {
+            const terme = nettoyerHtml(sq.text || sq.question || sq.gauche || sq.terme || sq.item || "");
+            const assoc = nettoyerHtml(sq.answer || sq.reponse || sq.droite || sq.definition || sq.cible || "");
+            if (terme && assoc && terme.length <= 180 && assoc.length <= 160) {
               pairesMatchingGlobales.push({ grain: titreBloc, terme, assoc });
             }
           });
