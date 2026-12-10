@@ -54,7 +54,7 @@ function chargerProgressionGrainsLocale(codeSession, data) {
   }
 }
 
-function sauvegarderProgressionGrainsLocale(window.parcoursGrainsActif) {
+function sauvegarderProgressionGrainsLocale(parcoursArg) {
   if (!window.parcoursGrainsActif) return;
   try {
     localStorage.setItem(getCleStorageGrains((typeof currentCode !== "undefined" && currentCode) ? currentCode : "simu"), JSON.stringify(window.etatProgressionGrains));
@@ -1682,4 +1682,5 @@ async function rehydraterProgressionGrainsDepuisServeur(data) {
     }
   } catch (e) {}
 }
+
 
