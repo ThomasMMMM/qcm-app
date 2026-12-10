@@ -1,4 +1,4 @@
-function melangerAvecCle(liste, cle) {
+﻿function melangerAvecCle(liste, cle) {
   const arr = [...liste];
   let h = 2166136261;
   const s = String(cle || "seed");
@@ -24,13 +24,28 @@ window.etapeGrainCourante = "sommaire"; // "sommaire" | "amorce" | "capsule" | "
 window.indexQuestionDansGrain = 0;
 window.secondEssaiEnCours = false;
 
-function getCleStorageGrains(codeSession) {
-  const el = (typeof sessionEleve !== "undefined" && sessionEleve && sessionEleve.eleve) ? sessionEleve.eleve : null;
-  const codeEl = el ? (el.code_eleve || el.code_perso || "simu") : "simu";
-  return `qcm_grains_v2_${codeSession || "simu"}_${codeEl}`;
+function getIdentifiantModuleGrain(dataObj) {
+  const src = dataObj || window.parcoursGrainsActif || window.parcoursGrainsBrut || {};
+  const idMod = src.qcm_id || src.module_id || src.id || "";
+  const titreMod = src.titre || (src.parcours && src.parcours.titre) || "";
+  const rawKey = `${idMod}__${titreMod}`.trim();
+  if (!rawKey || rawKey === "__") return "default";
+  let h = 2166136261;
+  for (let i = 0; i < rawKey.length; i++) {
+    h ^= rawKey.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `m_${(h >>> 0).toString(36)}`;
 }
 
-function chargerProgressionGrainsLocale(codeSession) {
+function getCleStorageGrains(codeSession, dataObj) {
+  const el = (typeof sessionEleve !== "undefined" && sessionEleve && sessionEleve.eleve) ? sessionEleve.eleve : null;
+  const codeEl = el ? (el.code_eleve || el.code_perso || "simu") : "simu";
+  const modKey = getIdentifiantModuleGrain(dataObj);
+  return `qcm_grains_v2_${codeSession || "simu"}_${modKey}_${codeEl}`;
+}
+
+function chargerProgressionGrainsLocale(codeSession, data) {
   try {
     const raw = localStorage.getItem(getCleStorageGrains(codeSession));
     return raw ? JSON.parse(raw) : {};
@@ -39,12 +54,14 @@ function chargerProgressionGrainsLocale(codeSession) {
   }
 }
 
-function sauvegarderProgressionGrainsLocale() {
+function sauvegarderProgressionGrainsLocale(window.parcoursGrainsActif) {
   if (!window.parcoursGrainsActif) return;
   try {
     localStorage.setItem(getCleStorageGrains((typeof currentCode !== "undefined" && currentCode) ? currentCode : "simu"), JSON.stringify(window.etatProgressionGrains));
   } catch (e) {}
 }
+
+function estGrainEvaluationFinale(g) { if (!g) return false; if (g.est_evaluation_finale === true) return true; var id = String(g.id || "").toLowerCase(); if (id === "grain_eval" || id === "eval_finale" || id === "evaluation_finale") return true; var t = String(g.titre || "").toLowerCase(); return (/évaluation\s+(finale|sommative)|qcm\s+final|test\s+final/.test(t) && !/révision|correction/.test(t)); }
 
 function calculerNotesParcoursGrains() {
   if (!window.parcoursGrainsActif) {
@@ -68,7 +85,7 @@ function calculerNotesParcoursGrains() {
   window.parcoursGrainsActif.grains.forEach((g) => {
     const etatG = window.etatProgressionGrains[g.id] || {};
     const estBonus = Boolean(g.est_bonus);
-    const estEvalFinale = Boolean(g.est_evaluation_finale);
+    const estEvalFinale = estGrainEvaluationFinale(g);
     const estActif = (g.statut === "ouvert" || g.statut === "cloture");
     if (g.amorce && etatG.amorce_reussie_1er_coup) {
       bonusAmorcesValides.push(`${g.id}__amorce`);
@@ -313,7 +330,7 @@ window.changerVarianteTestProf = function(seedCode) {
 function demarrerLecteurParcoursGrains(data) {
   window.parcoursGrainsBrut = JSON.parse(JSON.stringify(data.parcours));
   window.parcoursGrainsActif = individualiserParcoursPourEleve(window.parcoursGrainsBrut); window.etatAnalyseIntro = {}; window.indexQuestionIntro = 0; window.revoirAnalyseIntro = false;
-  window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu");
+  window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "", data) || "simu");
   window.grainCourantId = null;
   const estSimuInit = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
   if (estSimuInit) {
@@ -389,7 +406,7 @@ function rendreInterfaceParcoursGrains() {
           <button type="button" class="btn" style="background:#0284c7; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="ouvrirCoursCompletParcours()">
             📖 Cours complet
           </button>
-          ${p.introduction ? '<button type="button" class="btn" style="background:#f59e0b; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="ouvrirIntroductionParcours()">🎯 Départ</button>' : ''}
+          ${p.introduction ? '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn" style="background:#f59e0b; color:#ffffff; margin:0; padding:6px 11px; font-size:0.8rem;" onclick="ouvrirIntroductionParcours()">🎯 Départ</button><button type="button" class="btn" style="background:#eff6ff; color:#0369a1; border:1px solid #93c5fd; padding:5px 12px; font-size:0.82rem; font-weight:700;" onclick="ouvrirCoursCompletParcours()">📖 Revoir le cours</button></div>' : ''}
           
           <button type="button" class="btn btn-success" style="margin:0; padding:6px 12px; font-size:0.8rem; ${pos.index >= pos.total - 1 ? 'opacity:0.45; cursor:not-allowed;' : ''}" ${pos.index >= pos.total - 1 ? 'disabled' : ''} onclick="naviguerSimuGrains(1)">
             Suivant ➡️
@@ -612,7 +629,7 @@ function rendreInterfaceParcoursGrains() {
           <div>
             <h3 style="margin:0; color:#0f172a; font-size:1.08rem;">📚 Étapes de votre séquence d'apprentissage</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:#475569;">Réalisez les grains ouverts par votre professeur. Chaque grain comporte un mini-cours et des exercices guidés.</p>
-            ${p.introduction ? `<div style="margin-top:8px;"><button type="button" class="btn" style="background:#fffbeb; color:#92400e; border:1px solid #fcd34d; padding:5px 12px; font-size:0.82rem; font-weight:700;" onclick="ouvrirIntroductionParcours()">🎯 Revoir la situation de départ</button></div>` : ''}
+            ${p.introduction ? `<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><div style="margin-top:8px;"><button type="button" class="btn" style="background:#fffbeb; color:#92400e; border:1px solid #fcd34d; padding:5px 12px; font-size:0.82rem; font-weight:700;" onclick="ouvrirIntroductionParcours()">🎯 Revoir la situation de départ</button></div><button type="button" class="btn" style="background:#eff6ff; color:#0369a1; border:1px solid #93c5fd; padding:5px 12px; font-size:0.82rem; font-weight:700;" onclick="ouvrirCoursCompletParcours()">📖 Revoir le cours</button></div>` : ''}
           </div>
           <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px 14px; text-align:center;">
             <div style="font-size:0.72rem; font-weight:700; color:#1d4ed8; text-transform:uppercase;">Note provisoire</div>
@@ -957,18 +974,63 @@ function retirerOrderingGrain(selIdx) {
   rafraichirZonesOrderingGrain();
 }
 
-function ouvrirGrainEleve(grainId, reinitialiser = false) {
-  const grain = window.parcoursGrainsActif?.grains.find(g => g.id === grainId);
-  if (!grain) return;
-  if (reinitialiser) {
-    window.etatProgressionGrains[grainId] = { reponses_q: {}, termine: false };
-    sauvegarderProgressionGrainsLocale();
+function afficherAvertissementEvalFinale(grainId, reinitialiser) {
+  let mod = document.getElementById("modalAvertissementEvalFinale");
+  if (mod) mod.remove();
+  mod = document.createElement("div");
+  mod.id = "modalAvertissementEvalFinale";
+  mod.setAttribute("style", "position:fixed !important; top:0 !important; left:0 !important; width:100vw !important; height:100vh !important; background:rgba(15,23,42,0.75) !important; z-index:99999 !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:16px !important; box-sizing:border-box !important;");
+  mod.innerHTML = "<div style=\"background:#ffffff;border-radius:12px;max-width:480px;width:100%;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,0.35);border:2px solid #16a34a;color:#0f172a;\"><div style=\"font-size:1.1rem;font-weight:800;color:#0f172a;margin-bottom:10px;\">🎯 Évaluation finale</div><p style=\"margin:0 0 18px 0;font-size:0.96rem;line-height:1.55;color:#334155;\">Tu as bien revu le cours ? Alors tu peux commencer le QCM final.</p><div style=\"display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;\"><button type=\"button\" id=\"btnVoirCoursEvalFinale\" class=\"btn\" style=\"background:#eff6ff;color:#0369a1;border:1px solid #93c5fd;margin:0;padding:10px 14px;font-weight:700;\">📖 Voir le cours</button><button type=\"button\" id=\"btnDemarrerEvalFinale\" class=\"btn btn-success\" style=\"margin:0;padding:10px 16px;font-weight:700;\">▶️ Commencer l\x27évaluation finale</button></div></div>";
+  (document.body || document.documentElement).appendChild(mod);
+  const btnCours = document.getElementById("btnVoirCoursEvalFinale");
+  const btnDemarrer = document.getElementById("btnDemarrerEvalFinale");
+  if (btnCours) {
+    btnCours.addEventListener("click", function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      mod.remove();
+      if (typeof ouvrirCoursCompletParcours === "function") ouvrirCoursCompletParcours();
+    });
   }
-  window.grainCourantId = grainId;
+  if (btnDemarrer) {
+    btnDemarrer.addEventListener("click", function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      mod.remove();
+      ouvrirGrainEleve(grainId, reinitialiser, true);
+    });
+  }
+}
+function ouvrirGrainEleve(grainId, reinitialiser = false, confirmeEvalFinale = false) {
+  if (typeof window.ajouterLogDiagEleve === "function") window.ajouterLogDiagEleve("ouvrirGrainEleve(" + grainId + ", reinit=" + reinitialiser + ", conf=" + confirmeEvalFinale + ")");
+  const grainsArr = (window.parcoursGrainsActif && Array.isArray(window.parcoursGrainsActif.grains)) ? window.parcoursGrainsActif.grains : [];
+  const grain = grainsArr.find(g => String(g.id) === String(grainId));
+  if (!grain) {
+    return;
+  }
+  const estEval = estGrainEvaluationFinale(grain);
+  if (estEval && !confirmeEvalFinale) {
+    afficherAvertissementEvalFinale(grain.id, reinitialiser);
+    return;
+  }
+  if (reinitialiser) {
+    window.etatProgressionGrains[grain.id] = { reponses_q: {}, termine: false };
+    if (typeof sauvegarderProgressionGrainsLocale === "function") sauvegarderProgressionGrainsLocale(window.parcoursGrainsActif);
+  }
+  window.grainCourantId = grain.id;
   window.lectureSeuleCapsuleGrain = false;
   window.indexQuestionDansGrain = 0;
   window.secondEssaiEnCours = false;
-  window.etapeGrainCourante = grain.amorce ? "amorce" : "capsule";
+  const aCapsule = Boolean(grain.capsule_html && String(grain.capsule_html).replace(/<[^>]*>/g, "").trim() !== "");
+  const aQuestions = Array.isArray(grain.questions) && grain.questions.length > 0;
+  if (grain.amorce) {
+    window.etapeGrainCourante = "amorce";
+  } else if (!aCapsule && aQuestions) {
+    window.etapeGrainCourante = "question";
+  } else {
+    window.etapeGrainCourante = "capsule";
+  }
+  if (typeof window.ajouterLogDiagEleve === "function") window.ajouterLogDiagEleve("Rendu etape=" + window.etapeGrainCourante + " qs=" + (grain.questions ? grain.questions.length : 0));
   rendreInterfaceParcoursGrains();
 }
 
@@ -999,7 +1061,7 @@ function repondreAmorceGrain(idxChoisi) {
     etatG.amorce_reussie_1er_coup = true;
     badgeBonusHtml = `<div style="margin-top:6px; display:inline-block; background:#fef9c3; border:1px solid #eab308; color:#854d0e; font-weight:800; padding:3px 10px; border-radius:99px; font-size:0.8rem;">🌟 +${ptsAmorce} points bonus cagnottés ! (50 pts = +1 pt en éval)</div>`;
   }
-  if (typeof sauvegarderProgressionGrainsLocale === "function") sauvegarderProgressionGrainsLocale();
+  if (typeof sauvegarderProgressionGrainsLocale === "function") sauvegarderProgressionGrainsLocale(window.parcoursGrainsActif);
   const fbBox = document.getElementById('feedbackAmorceBox');
   if (fbBox) {
     fbBox.innerHTML = `
@@ -1170,7 +1232,7 @@ function validerQuestionDansGrain() {
     reponse_eleve: repTexte,
     correction: corrTexte
   };
-  sauvegarderProgressionGrainsLocale();
+  sauvegarderProgressionGrainsLocale(window.parcoursGrainsActif);
 
   if (q.type === "multichoice") {
     document.querySelectorAll('input[name="grain_q_ans"]').forEach(inp => {
@@ -1265,7 +1327,7 @@ function terminerGrainCourant() {
   etatG.note_grain = ptsMaxG > 0 ? Math.round(((ptsObtG / ptsMaxG) * 20) * 10) / 10 : 0;
   etatG.termine = true;
   window.etatProgressionGrains[grain.id] = etatG;
-  sauvegarderProgressionGrainsLocale();
+  sauvegarderProgressionGrainsLocale(window.parcoursGrainsActif);
 
   // Synchronisation immédiate avec le suivi en direct du professeur
   synchroniserSuiviDirectGrains("en_cours");
@@ -1541,7 +1603,22 @@ async function rehydraterProgressionGrainsDepuisServeur(data) {
     const res = await fetch(`/api/suivi_direct?seance_id=${encodeURIComponent(seanceId)}&code_eleve=${encodeURIComponent(codeEl)}&t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return;
     const payload = await res.json();
-    if (!payload || !payload.found || !payload.suivi || !payload.suivi.reponses_json) return;
+    if (!payload || !payload.found || !payload.suivi) {
+      window.etatProgressionGrains = {};
+      try {
+        localStorage.removeItem(getCleStorageGrains(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu"));
+      } catch (eRm) {}
+      if (typeof rendreInterfaceParcoursGrains === "function") {
+        rendreInterfaceParcoursGrains();
+      }
+      return;
+    }
+    if (!payload.suivi.reponses_json) return;
+    const modCourantId = data.qcm_id || data.module_id || (window.parcoursGrainsActif && window.parcoursGrainsActif.qcm_id) || null;
+    if (modCourantId && payload.suivi.qcm_id && Number(payload.suivi.qcm_id) !== Number(modCourantId)) {
+      window.etatProgressionGrains = {};
+      return;
+    }
 
     let repServeur = [];
     try { repServeur = JSON.parse(payload.suivi.reponses_json || "[]"); } catch (e) {}
@@ -1595,7 +1672,7 @@ async function rehydraterProgressionGrainsDepuisServeur(data) {
     });
 
     if (modifie) {
-      sauvegarderProgressionGrainsLocale();
+      sauvegarderProgressionGrainsLocale(window.parcoursGrainsActif);
       if (window.etapeGrainCourante === "introduction" || window.etapeGrainCourante === "sommaire") {
         window.etapeGrainCourante = "sommaire";
       }
@@ -1605,3 +1682,4 @@ async function rehydraterProgressionGrainsDepuisServeur(data) {
     }
   } catch (e) {}
 }
+

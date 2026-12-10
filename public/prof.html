@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -649,6 +649,26 @@
             <tbody id="tableClassesBody"></tbody>
           </table>
         </div>
+
+        <div id="panneauHistoriqueClasse" style="display:none; margin-top:16px; padding:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div>
+              <h4 style="margin:0; color:var(--pronote-blue); font-size:0.98rem;">
+                <i class="fa-solid fa-clock-rotate-left"></i> Historique des séances — <span id="titreHistoriqueClasseNom">Classe</span>
+              </h4>
+              <div id="resumeHistoriqueClasse" style="font-size:0.8rem; color:#64748b; margin-top:2px;"></div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="filtreHistoriqueClassePortee" class="input-field" style="margin-bottom:0; padding:6px 8px; font-size:0.8rem;" onchange="rendreHistoriqueClasseSelectionnee()">
+                <option value="effectuees">Séances effectuées (clôturées)</option>
+                <option value="toutes">Toutes les séances de la classe</option>
+              </select>
+              <button type="button" class="btn btn-pdf" style="background:#0284c7; margin:0; padding:6px 10px; font-size:0.78rem;" onclick="ouvrirResultatsClasseDepuisHistorique()">📋 Toutes les copies</button>
+              <button type="button" class="btn btn-danger" style="margin:0; padding:6px 10px; font-size:0.78rem;" onclick="fermerHistoriqueClasse()">✖ Fermer</button>
+            </div>
+          </div>
+          <div id="contenuHistoriqueClasse"></div>
+        </div>
       </div>
 
       <!-- RUBRIQUE 4 : BANQUE DE QCM -->
@@ -805,6 +825,22 @@
             Activer la séance
           </button>
 
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:14px; padding:10px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px;">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <label for="filtreSeancesClasse" style="font-size:0.84rem; font-weight:bold; color:#334155; margin:0;">Classe :</label>
+              <select id="filtreSeancesClasse" class="input-field" style="margin-bottom:0; min-width:170px;" onchange="afficherListeSeancesProf()">
+                <option value="">Toutes les classes</option>
+              </select>
+              <label for="filtreSeancesStatut" style="font-size:0.84rem; font-weight:bold; color:#334155; margin:0;">Statut :</label>
+              <select id="filtreSeancesStatut" class="input-field" style="margin-bottom:0; min-width:170px;" onchange="afficherListeSeancesProf()">
+                <option value="toutes">Toutes les séances</option>
+                <option value="effectuees">Séances effectuées (clôturées)</option>
+                <option value="actives">Séances actives</option>
+              </select>
+            </div>
+            <span id="compteurFiltreSeances" style="font-size:0.8rem; color:#64748b; font-weight:600;"></span>
+          </div>
+
           <table style="margin-top:16px;">
             <thead>
               <tr>
@@ -855,8 +891,8 @@
                 <th>Élève</th>
                 <th>Classe</th>
                 <th>Code</th>
-                <th>Note brute /20</th>
-                <th>Note / Q. faites</th>
+                <th>Note Apprentissage /20</th>
+                <th>Note Test final /20</th><th>Note / Q. faites</th>
                 <th>Alertes Sortie</th>
                 <th>Temps hors écran</th>
                 <th style="text-align:center;">Export Pronote</th>
@@ -1358,18 +1394,21 @@
     <div id="regleLectureTopProf" class="regle-lecture-top"></div>
     <div id="regleLectureBottomProf" class="regle-lecture-bottom"></div>
   </div>
-  <script src="/js/prof/auth.js?v=1796202742451"></script>
-  <script src="/js/prof/classes.js?v=1796201961123"></script>
-  <script src="/js/prof/banque.js?v=1796201961123"></script>
-  <script src="/js/prof/fiches.js?v=1796201961123"></script>
-  <script src="/js/prof/seances.js?v=1796202816999"></script>
-  <script src="/js/prof/resultats.js?v=1796202435567"></script>
-  <script src="/js/prof/export_pronote.js?v=1796201961123"></script>
-  <script src="/js/prof/analyse.js?v=1796201961123"></script>
-  <script src="/js/eleve/parcours_grains.js?v=1796202900000"></script>
-  <script src="/js/prof/simulateur.js?v=1796201961123"></script>
-  <script src="/js/prof/suivi_classes.js?v=1796201961123"></script>
-  <script src="/js/prof/arene_prof.js?v=1796377484"></script>
+  <script src="/js/prof/auth.js?v=1796394606"></script>
+  <script src="/js/prof/classes.js?v=1796394606"></script>
+  <script src="/js/prof/banque.js?v=1796394606"></script>
+  <script src="/js/prof/fiches.js?v=1796394606"></script>
+  <script src="/js/prof/seances.js?v=1796394606"></script>
+  <script src="/js/prof/resultats.js?v=1796394606"></script>
+  <script src="/js/prof/export_pronote.js?v=1796394606"></script>
+  <script src="/js/prof/analyse.js?v=1796394606"></script>
+  <script src="/js/eleve/parcours_grains.js?v=1796394606"></script>
+  <script src="/js/prof/simulateur.js?v=1796394606"></script>
+  <script src="/js/prof/suivi_classes.js?v=1796394606"></script>
+  <script src="/js/prof/arene_prof.js?v=1796394606"></script>
+  <script src="/js/prof/bilan_seance.js?v=20261204"></script>
 </body>
 </html>
+
+
 

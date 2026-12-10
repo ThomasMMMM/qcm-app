@@ -1,4 +1,6 @@
-let listeClassesMemoire = [];
+﻿let listeClassesMemoire = [];
+window.listeClassesMemoire = listeClassesMemoire;
+let classeHistoriqueSelectionnee = null;
 let parsedElevesPreview = [];
 let classeSelectionneePapId = null;
 let classeSelectionneeMatieresId = null;
@@ -93,6 +95,7 @@ async function chargerClassesProf() {
   try {
     const res = await fetch('/api/classes?prof_id=' + currentProf.id);
     listeClassesMemoire = await res.json();
+    window.listeClassesMemoire = listeClassesMemoire;
 
     const tbody = document.getElementById('tableClassesBody');
     if (!tbody) return;
@@ -109,6 +112,7 @@ async function chargerClassesProf() {
             </span>
           </td>
           <td style="text-align:center; display:flex; gap:6px; justify-content:center;">
+            <button type="button" class="btn btn-pdf" style="background:#0d9488; padding:4px 8px; font-size:0.75rem;" onclick="selectionnerClasseHistorique(${c.id}, '${c.nom}')">🕒 Séances</button>
             <button type="button" class="btn btn-pdf" style="background:#4f46e5; padding:4px 8px; font-size:0.75rem;" onclick="ouvrirModalMatieresClasse(${c.id}, '${c.nom}')">📚 Matières</button>
             <button type="button" class="btn btn-pdf" style="padding:4px 8px; font-size:0.75rem;" onclick="ouvrirModalGestionEleves(${c.id}, '${c.nom}')">👥 Élèves</button>
             <button type="button" class="btn btn-pdf" style="background:#0284c7; padding:4px 8px; font-size:0.75rem;" onclick="genererPdfClasse(${c.id}, '${c.nom}')">📄 PDF</button>
@@ -412,3 +416,111 @@ async function transfererEleveVersClasse(eleveId, nomComplet, nouvelleClasseId, 
     if (selectEl) selectEl.value = "";
   }
 }
+async function selectionnerClasseHistorique(classeId, nomClasse) {
+  classeHistoriqueSelectionnee = { id: Number(classeId), nom: nomClasse || 'Classe' };
+  const panneau = document.getElementById('panneauHistoriqueClasse');
+  const titreEl = document.getElementById('titreHistoriqueClasseNom');
+  if (titreEl) titreEl.textContent = classeHistoriqueSelectionnee.nom;
+  if (panneau) panneau.style.display = 'block';
+
+  if ((!Array.isArray(listeSeancesMemoire) || listeSeancesMemoire.length === 0) && typeof chargerSeancesProf === 'function') {
+    await chargerSeancesProf();
+  }
+  rendreHistoriqueClasseSelectionnee();
+  if (panneau) panneau.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function fermerHistoriqueClasse() {
+  classeHistoriqueSelectionnee = null;
+  const panneau = document.getElementById('panneauHistoriqueClasse');
+  if (panneau) panneau.style.display = 'none';
+}
+
+function rafraichirHistoriqueClasseSiOuvert() {
+  if (!classeHistoriqueSelectionnee) return;
+  const panneau = document.getElementById('panneauHistoriqueClasse');
+  if (panneau && panneau.style.display !== 'none') {
+    rendreHistoriqueClasseSelectionnee();
+  }
+}
+
+function rendreHistoriqueClasseSelectionnee() {
+  const cont = document.getElementById('contenuHistoriqueClasse');
+  const resumeEl = document.getElementById('resumeHistoriqueClasse');
+  if (!cont || !classeHistoriqueSelectionnee) return;
+
+  const portee = document.getElementById('filtreHistoriqueClassePortee')?.value || 'effectuees';
+  const toutesSeances = Array.isArray(listeSeancesMemoire) ? listeSeancesMemoire : [];
+  const seancesClasse = toutesSeances.filter(s => Number(s.classe_id) === Number(classeHistoriqueSelectionnee.id));
+  const effectuees = seancesClasse.filter(s => Number(s.actif) === 0);
+  const affichees = portee === 'effectuees' ? effectuees : seancesClasse;
+
+  if (resumeEl) {
+    const totalCopies = seancesClasse.reduce((acc, s) => acc + Number(s.nb_copies || 0), 0);
+    resumeEl.textContent = `${effectuees.length} séance(s) effectuée(s) / ${seancesClasse.length} au total • ${totalCopies} copie(s) enregistrée(s)`;
+  }
+
+  if (affichees.length === 0) {
+    cont.innerHTML = `<p style="margin:0; padding:12px; color:#64748b; font-size:0.86rem;">Aucune séance ${portee === 'effectuees' ? 'effectuée (clôturée)' : 'enregistrée'} pour ${classeHistoriqueSelectionnee.nom}.</p>`;
+    return;
+  }
+
+  cont.innerHTML = `
+    <table style="margin-top:6px;">
+      <thead>
+        <tr>
+          <th>Date / Horaire</th>
+          <th>Code</th>
+          <th>Module / Parcours</th>
+          <th style="text-align:center;">Statut</th>
+          <th style="text-align:center;">Copies</th>
+          <th style="text-align:center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${affichees.map(s => {
+          const estCloturee = Number(s.actif) === 0;
+          const badgeParcours = Number(s.est_parcours_grains) === 1
+            ? ' <span class="badge" style="background:#ede9fe; color:#6d28d9; margin-left:4px;">🎓 Parcours</span>'
+            : '';
+          return `
+            <tr>
+              <td>${s.date_seance ? `${s.date_seance}${s.horaire_seance ? ` (${s.horaire_seance})` : ''}` : '-'}</td>
+              <td><span class="badge-session">${s.code_session}</span></td>
+              <td>${s.qcm_titre}${badgeParcours}</td>
+              <td style="text-align:center;"><span class="${estCloturee ? 'badge-closed' : 'badge-active'}">${estCloturee ? 'Effectuée' : 'Active'}</span></td>
+              <td style="text-align:center;"><strong>${Number(s.nb_copies || 0)}</strong></td>
+              <td style="text-align:center; white-space:nowrap;">
+                <div style="display:inline-flex; gap:5px; justify-content:center;">
+                  <button type="button" class="btn btn-pdf" style="background:#4f46e5; margin:0; padding:4px 8px; font-size:0.74rem;" onclick="ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, false)">📋 Copies</button>
+                  <button type="button" class="btn" style="background:#0284c7; margin:0; padding:4px 8px; font-size:0.74rem;" onclick="ouvrirSuiviDirectSeance(${s.id})">📡 Bilan</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+async function ouvrirResultatsClasseDepuisHistorique() {
+  if (!classeHistoriqueSelectionnee) return;
+  const selClasse = document.getElementById('filtreClasseSelect');
+  const selSeance = document.getElementById('filtreSeanceSelect');
+  if (selClasse) {
+    selClasse.value = String(classeHistoriqueSelectionnee.id);
+    if (typeof mettreAJourOptionsSeancesSelonClasse === 'function') {
+      mettreAJourOptionsSeancesSelonClasse();
+    }
+  }
+  if (selSeance) selSeance.value = '';
+  document.querySelectorAll('.rubrique-contenu-prof').forEach(el => el.style.display = 'none');
+  const cible = document.getElementById('rubriqueResultats');
+  if (cible) cible.style.display = 'block';
+  if (typeof chargerResultatsProf === 'function') {
+    await chargerResultatsProf(false, null);
+  }
+}
+
+

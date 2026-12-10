@@ -730,3 +730,163 @@ async function sauvegarderEditionFiche() {
     alert("Erreur réseau lors de l'enregistrement.");
   }
 }
+// === IMPORT DOCUMENT RESSOURCE DEPUIS BANQUE QCM / PARCOURS ===
+let listeSourcesRessourcesFiches = [];
+
+function assurerBarreImportSourceFiche() {
+  const zoneChk = document.getElementById('zoneCheckboxesClassesCreationFiche');
+  if (!zoneChk || document.getElementById('blocImportSourceRessourceFiche')) return;
+
+  const parentSection = zoneChk.closest('.card, .section-box, div') || zoneChk.parentElement;
+  if (!parentSection) return;
+
+  const barre = document.createElement('div');
+  barre.id = 'blocImportSourceRessourceFiche';
+  barre.style.cssText = 'margin-bottom:14px; padding:10px 12px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;';
+  barre.innerHTML = `
+    <span style="font-size:0.82rem; font-weight:700; color:#0369a1;">📥 Importer depuis un QCM / Parcours :</span>
+    <select id="selectSourceRessourceFiche" class="input-field" style="margin:0; padding:6px 10px; font-size:0.83rem; min-width:260px; flex:1; background:#ffffff;" onchange="preRemplirDepuisSourceRessource()">
+      <option value="">-- Chargement des ressources... --</option>
+    </select>
+    <button type="button" class="btn" style="margin:0; padding:6px 12px; font-size:0.82rem; background:#0284c7; color:#ffffff;" onclick="importerSourceRessourceEnFiche()">
+      Importer en Fiche Synthèse
+    </button>
+    <span id="etatImportSourceRessourceFiche" style="font-size:0.78rem; color:#475569;"></span>
+  `;
+  parentSection.insertBefore(barre, parentSection.firstChild);
+}
+
+async function chargerSourcesRessourcesFiches(forcerRechargement = false) {
+  assurerBarreImportSourceFiche();
+  const sel = document.getElementById('selectSourceRessourceFiche');
+  const etat = document.getElementById('etatImportSourceRessourceFiche');
+  if (!sel) return;
+
+  const profId = (typeof currentProf !== 'undefined' && currentProf && currentProf.id) ? currentProf.id : '';
+  if (!profId) {
+    sel.innerHTML = '<option value="">-- Choisir un QCM ou parcours avec ressource --</option>';
+    return;
+  }
+
+  if (!forcerRechargement && listeSourcesRessourcesFiches.length > 0 && sel.options.length > 1) {
+    return;
+  }
+
+  const valAvant = sel.value;
+  try {
+    const res = await fetch(`/api/fiches?mode=sources_ressources&prof_id=${encodeURIComponent(profId)}&t=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    if (!res.ok) {
+      sel.innerHTML = '<option value="">-- Aucune ressource disponible --</option>';
+      if (etat) etat.innerText = data && data.error ? data.error : 'Erreur chargement';
+      return;
+    }
+    listeSourcesRessourcesFiches = Array.isArray(data) ? data : [];
+    sel.innerHTML = '<option value="">-- Choisir un QCM ou parcours avec ressource (' + listeSourcesRessourcesFiches.length + ') --</option>' +
+      listeSourcesRessourcesFiches.map(s => {
+        const tag = s.type_source ? ` [${s.type_source}]` : '';
+        const liee = s.fiche_id ? ' ✓ liée' : '';
+        return `<option value="${s.id}">${s.titre}${tag}${liee}</option>`;
+      }).join('');
+    if (valAvant && Array.from(sel.options).some(o => o.value === valAvant)) {
+      sel.value = valAvant;
+    }
+    if (etat) {
+      etat.innerText = listeSourcesRessourcesFiches.length > 0
+        ? `${listeSourcesRessourcesFiches.length} ressource(s) détectée(s)`
+        : 'Aucune ressource trouvée dans vos QCM/parcours';
+    }
+  } catch (e) {
+    sel.innerHTML = '<option value="">-- Choisir un QCM ou parcours avec ressource --</option>';
+    if (etat) etat.innerText = 'Erreur réseau';
+  }
+}
+
+function preRemplirDepuisSourceRessource() {
+  const sel = document.getElementById('selectSourceRessourceFiche');
+  if (!sel || !sel.value) return;
+  const src = listeSourcesRessourcesFiches.find(item => String(item.id) === String(sel.value));
+  if (!src) return;
+
+  const inputTitre = document.getElementById('titreNouvelleFiche') || document.getElementById('titreFiche');
+  if (inputTitre) {
+    inputTitre.value = src.titre || '';
+  }
+  const selMat = document.getElementById('selectMatiereFiche');
+  if (selMat && src.matiere_id) {
+    selMat.value = String(src.matiere_id);
+    if (typeof majCheckboxesClassesCreationFiche === 'function') {
+      majCheckboxesClassesCreationFiche();
+    }
+  }
+  const selComp = document.getElementById('selectCompetenceFiche') || document.getElementById('competenceNouvelleFiche');
+  if (selComp && src.competence_code) {
+    selComp.value = String(src.competence_code).toUpperCase();
+  }
+}
+
+async function importerSourceRessourceEnFiche() {
+  const profId = (typeof currentProf !== 'undefined' && currentProf && currentProf.id) ? currentProf.id : null;
+  if (!profId) return;
+  const sel = document.getElementById('selectSourceRessourceFiche');
+  const qcmId = sel ? sel.value : '';
+  if (!qcmId) {
+    alert("Sélectionnez d'abord un QCM ou un parcours contenant un document ressource.");
+    return;
+  }
+  const src = listeSourcesRessourcesFiches.find(item => String(item.id) === String(qcmId));
+  const selMat = document.getElementById('selectMatiereFiche');
+  const matId = (selMat && selMat.value) ? selMat.value : (src ? src.matiere_id : '');
+  if (!matId) {
+    alert("Veuillez sélectionner une matière associée pour cette fiche synthèse.");
+    return;
+  }
+  const inputTitre = document.getElementById('titreNouvelleFiche') || document.getElementById('titreFiche');
+  const titreVal = (inputTitre && inputTitre.value.trim()) ? inputTitre.value.trim() : (src ? src.titre : 'Fiche ressource');
+  const selComp = document.getElementById('selectCompetenceFiche') || document.getElementById('competenceNouvelleFiche');
+  const compVal = selComp ? selComp.value : (src ? src.competence_code : '');
+  const classeIds = Array.from(document.querySelectorAll('.chk-classe-creation-fiche:checked')).map(cb => parseInt(cb.value, 10));
+
+  try {
+    const res = await fetch('/api/fiches', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'importer_ressource_qcm',
+        qcm_id: parseInt(qcmId, 10),
+        prof_id: profId,
+        matiere_id: parseInt(matId, 10),
+        titre: titreVal,
+        competence_code: compVal || null,
+        classe_ids: classeIds
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      alert('✓ Document ressource importé dans Fiches Synthèse ! Vous pouvez ajuster les classes à tout moment.');
+      if (typeof chargerFichesProf === 'function') {
+        await chargerFichesProf();
+      }
+      await chargerSourcesRessourcesFiches(true);
+    } else {
+      alert(data.error || "Erreur lors de l'import de la ressource.");
+    }
+  } catch (e) {
+    alert("Erreur réseau lors de l'import.");
+  }
+}
+
+const _origMajChkClassesFiche = (typeof majCheckboxesClassesCreationFiche === 'function') ? majCheckboxesClassesCreationFiche : null;
+if (_origMajChkClassesFiche) {
+  majCheckboxesClassesCreationFiche = function() {
+    _origMajChkClassesFiche.apply(this, arguments);
+    if (listeSourcesRessourcesFiches.length === 0) {
+      chargerSourcesRessourcesFiches(false);
+    }
+  };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  assurerBarreImportSourceFiche();
+  setTimeout(() => chargerSourcesRessourcesFiches(true), 600);
+});

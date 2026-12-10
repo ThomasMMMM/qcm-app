@@ -98,6 +98,7 @@ export async function onRequest(context) {
       }
 
       if (mode === "eleve") {
+        const codeEleveParam = String(url.searchParams.get("code_eleve") || "").trim().toUpperCase();
         if (classe_id) {
           const { results: fiches } = await env.DB.prepare(`
             SELECT DISTINCT f.id, f.titre, f.competence_code, f.date_creation, m.nom AS matiere_nom, m.id AS matiere_id
@@ -105,10 +106,25 @@ export async function onRequest(context) {
             INNER JOIN matieres m ON f.matiere_id = m.id
             LEFT JOIN classes_matieres cm ON m.id = cm.matiere_id AND cm.classe_id = ?
             LEFT JOIN fiches_classes fc ON f.id = fc.fiche_id AND fc.classe_id = ?
-            WHERE (COALESCE(f.ciblage_classes, 0) = 0 AND cm.classe_id IS NOT NULL)
-               OR (COALESCE(f.ciblage_classes, 0) = 1 AND fc.classe_id IS NOT NULL)
+            WHERE (
+              (COALESCE(f.ciblage_classes, 0) = 0 AND cm.classe_id IS NOT NULL)
+              OR (COALESCE(f.ciblage_classes, 0) = 1 AND fc.classe_id IS NOT NULL)
+            )
+            AND (
+              NOT EXISTS (SELECT 1 FROM qcm_banque qb WHERE qb.fiche_id = f.id)
+              OR (
+                ? != '' AND EXISTS (
+                  SELECT 1
+                  FROM qcm_banque qb
+                  INNER JOIN seances s ON s.qcm_id = qb.id
+                  INNER JOIN resultats_qcm r ON r.seance_id = s.id
+                  WHERE qb.fiche_id = f.id
+                    AND (UPPER(r.prenom) LIKE '%[' || ? || ']%' OR UPPER(r.prenom) LIKE '%[CODE: ' || ? || ']%')
+                )
+              )
+            )
             ORDER BY m.nom ASC, f.titre ASC
-          `).bind(classe_id, classe_id).all();
+          `).bind(classe_id, classe_id, codeEleveParam, codeEleveParam, codeEleveParam).all();
           return new Response(JSON.stringify(fiches || []), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache" } });
         }
 
@@ -121,6 +137,63 @@ export async function onRequest(context) {
         return new Response(JSON.stringify(fiches || []), { headers: { "Content-Type": "application/json" } });
       }
 
+      if (mode === "sources_ressources" && prof_id) {
+        try {
+          await env.DB.prepare("ALTER TABLE qcm_banque ADD COLUMN fiche_id INTEGER DEFAULT NULL").run();
+        } catch (eQ1) {}
+        try {
+          await env.DB.prepare("ALTER TABLE qcm_banque ADD COLUMN matiere_id INTEGER DEFAULT NULL").run();
+        } catch (eQ2) {}
+        try {
+          await env.DB.prepare("ALTER TABLE qcm_banque ADD COLUMN competence_code TEXT DEFAULT NULL").run();
+        } catch (eQ3) {}
+
+        const { results: qcRows } = await env.DB.prepare(`
+          SELECT q.id, q.titre, q.matiere_id, q.competence_code, q.fiche_id, q.document_html, q.data_json, q.date_creation,
+                 m.nom AS matiere_nom, fs.titre AS fiche_liee_titre
+          FROM qcm_banque q
+          LEFT JOIN matieres m ON q.matiere_id = m.id
+          LEFT JOIN fiches_synthese fs ON q.fiche_id = fs.id
+          WHERE q.prof_id = ?
+          ORDER BY q.date_creation DESC, q.id DESC
+        `).bind(prof_id).all();
+
+        const sources = (qcRows || []).map(q => {
+          let docHtml = String(q.document_html || "").trim();
+          let typeSource = docHtml ? "Document QCM" : "";
+          if (!docHtml && q.data_json) {
+            try {
+              const pData = typeof q.data_json === "string" ? JSON.parse(q.data_json) : q.data_json;
+              const grains = Array.isArray(pData && pData.grains) ? pData.grains : [];
+              const parts = grains.map((g, idx) => {
+                const tG = String(g.titre || ("Étape " + (idx + 1))).trim();
+                const cap = String(g.capsule_html || "").trim();
+                const syn = String(g.synthese_flash || "").trim();
+                if (!cap && !syn) return "";
+                return `<div style="margin-bottom:14px; padding:12px 14px; border:1px solid #e2e8f0; border-radius:8px; background:#ffffff;"><h4 style="margin:0 0 8px 0; color:#0f172a;">${tG}</h4>${cap ? `<div>${cap}</div>` : ""}${syn ? `<p style="background:#f0f9ff; border-left:4px solid #0284c7; padding:8px 12px; border-radius:6px; margin:8px 0 0 0;"><strong>💡 ${syn}</strong></p>` : ""}</div>`;
+              }).filter(Boolean);
+              if (parts.length > 0) {
+                docHtml = parts.join("\n");
+                typeSource = "Parcours (" + grains.length + " grain" + (grains.length > 1 ? "s" : "") + ")";
+              }
+            } catch (eP) {}
+          }
+          if (!docHtml) return null;
+          return {
+            id: q.id,
+            titre: q.titre,
+            matiere_id: q.matiere_id,
+            matiere_nom: q.matiere_nom || "",
+            competence_code: q.competence_code || "",
+            fiche_id: q.fiche_id || null,
+            fiche_liee_titre: q.fiche_liee_titre || "",
+            type_source: typeSource,
+            date_creation: q.date_creation
+          };
+        }).filter(Boolean);
+
+        return new Response(JSON.stringify(sources), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache" } });
+      }
       if (prof_id) {
         let query = `
           SELECT f.id, f.titre, f.matiere_id, f.competence_code, COALESCE(f.ciblage_classes, 0) AS ciblage_classes,
@@ -234,6 +307,81 @@ export async function onRequest(context) {
         return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json" } });
       }
 
+      if (actionType === "importer_ressource_qcm") {
+        const { qcm_id, prof_id, matiere_id, titre, competence_code, classe_ids } = body;
+        if (!qcm_id || !prof_id) {
+          return new Response(JSON.stringify({ error: "QCM ou parcours et enseignant requis." }), { status: 400 });
+        }
+
+        const qcmRow = await env.DB.prepare(
+          "SELECT id, prof_id, titre, document_html, fiche_id, matiere_id, competence_code, data_json FROM qcm_banque WHERE id = ? LIMIT 1"
+        ).bind(parseInt(qcm_id, 10)).first();
+
+        if (!qcmRow) {
+          return new Response(JSON.stringify({ error: "QCM ou parcours introuvable." }), { status: 404 });
+        }
+
+        let contenuImport = String(qcmRow.document_html || "").trim();
+        if (!contenuImport && qcmRow.data_json) {
+          try {
+            const pData = typeof qcmRow.data_json === "string" ? JSON.parse(qcmRow.data_json) : qcmRow.data_json;
+            const grains = Array.isArray(pData && pData.grains) ? pData.grains : [];
+            const parts = grains.map((g, idx) => {
+              const tG = String(g.titre || ("Étape " + (idx + 1))).trim();
+              const cap = String(g.capsule_html || "").trim();
+              const syn = String(g.synthese_flash || "").trim();
+              if (!cap && !syn) return "";
+              return `<div style="margin-bottom:14px; padding:12px 14px; border:1px solid #e2e8f0; border-radius:8px; background:#ffffff;"><h4 style="margin:0 0 8px 0; color:#0f172a;">${tG}</h4>${cap ? `<div>${cap}</div>` : ""}${syn ? `<p style="background:#f0f9ff; border-left:4px solid #0284c7; padding:8px 12px; border-radius:6px; margin:8px 0 0 0;"><strong>💡 ${syn}</strong></p>` : ""}</div>`;
+            }).filter(Boolean);
+            if (parts.length > 0) contenuImport = parts.join("\n");
+          } catch (eP2) {}
+        }
+
+        if (!contenuImport) {
+          return new Response(JSON.stringify({ error: "Aucune ressource trouvée dans ce QCM ou parcours." }), { status: 400 });
+        }
+
+        const matIdFinal = matiere_id ? parseInt(matiere_id, 10) : (qcmRow.matiere_id ? parseInt(qcmRow.matiere_id, 10) : null);
+        if (!matIdFinal) {
+          return new Response(JSON.stringify({ error: "Veuillez sélectionner une matière associée." }), { status: 400 });
+        }
+
+        const titreFinal = String(titre || qcmRow.titre || "Fiche ressource").trim();
+        const compFinal = competence_code !== undefined
+          ? (String(competence_code || "").trim().toUpperCase() || null)
+          : (qcmRow.competence_code ? String(qcmRow.competence_code).trim().toUpperCase() : null);
+
+        let ficheId = qcmRow.fiche_id ? parseInt(qcmRow.fiche_id, 10) : null;
+        if (ficheId) {
+          const exF = await env.DB.prepare("SELECT id FROM fiches_synthese WHERE id = ? LIMIT 1").bind(ficheId).first();
+          if (!exF) ficheId = null;
+        }
+
+        if (ficheId) {
+          await env.DB.prepare(
+            "UPDATE fiches_synthese SET matiere_id = ?, titre = ?, contenu_html = ?, competence_code = ?, ciblage_classes = 1 WHERE id = ?"
+          ).bind(matIdFinal, titreFinal, contenuImport, compFinal, ficheId).run();
+        } else {
+          const ins = await env.DB.prepare(
+            "INSERT INTO fiches_synthese (prof_id, matiere_id, titre, contenu_html, competence_code, ciblage_classes) VALUES (?, ?, ?, ?, ?, 1)"
+          ).bind(parseInt(prof_id, 10), matIdFinal, titreFinal, contenuImport, compFinal).run();
+          ficheId = ins && ins.meta ? ins.meta.last_row_id : null;
+          if (ficheId) {
+            await env.DB.prepare("UPDATE qcm_banque SET fiche_id = ? WHERE id = ?").bind(ficheId, qcmRow.id).run();
+          }
+        }
+
+        if (ficheId && Array.isArray(classe_ids)) {
+          await env.DB.prepare("DELETE FROM fiches_classes WHERE fiche_id = ?").bind(ficheId).run();
+          for (const cid of classe_ids) {
+            await env.DB.prepare(
+              "INSERT OR IGNORE INTO fiches_classes (fiche_id, classe_id) VALUES (?, ?)"
+            ).bind(ficheId, parseInt(cid, 10)).run();
+          }
+        }
+
+        return new Response(JSON.stringify({ success: true, fiche_id: ficheId }), { headers: { "Content-Type": "application/json" } });
+      }
       if (actionType === "creer_fiche") {
         const { prof_id, matiere_id, titre, contenu_html, competence_code, classe_ids } = body;
         if (!prof_id || !matiere_id || !titre || !contenu_html) {

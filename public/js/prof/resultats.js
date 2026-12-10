@@ -119,7 +119,7 @@ function filtrerResultats() {
   document.getElementById('statCopiesText').innerText = `${filtrees.length} copie(s) ${filtrees.length > 0 ? `(Moyenne : ${moyenne}/20 • ${nbNonExporteesSelection} à exporter)` : ''}`;
 
   const tbody = document.getElementById('tableNotesBody');
-  tbody.innerHTML = filtrees.length === 0 ? "<tr><td colspan='9' style='text-align:center; color:#64748b; padding:14px;'>Aucune copie pour cette sélection.</td></tr>" :
+  tbody.innerHTML = filtrees.length === 0 ? "<tr><td colspan='10' style='text-align:center; color:#64748b; padding:14px;'>Aucune copie pour cette sélection.</td></tr>" :
     filtrees.map(n => {
       const nbS = n.nb_sorties || 0;
       const durS = parseInt(n.duree_sorties) || 0;
@@ -153,7 +153,14 @@ function filtrerResultats() {
           <td><strong>${n.nom}</strong> ${n.prenom}</td>
           <td><span class="badge">${n.classe_nom || n.classe || '-'}</span></td>
           <td><span class="badge-session">${n.code_session || n.session_code || '-'}</span></td>
-          <td><strong style="color:var(--pronote-blue); font-size:1rem;">${n.note} / ${n.total}</strong></td>
+          <td><strong style="color:var(--pronote-blue); font-size:1rem;">${Number(n.note).toFixed(1).replace(/\.0$/, '')} / ${n.total}</strong></td>
+          <td>
+            ${(n.note_eval_finale !== null && n.note_eval_finale !== undefined && n.note_eval_finale !== '')
+              ? `<strong style="color:#1d4ed8; font-size:1rem;">${Number(n.note_eval_finale).toFixed(1).replace(/\.0$/, '')} / 20</strong>`
+              : (Number(n.a_eval_finale) === 1
+                  ? `<span style="color:#94a3b8; font-size:0.8rem; font-style:italic;">Non pass&eacute;</span>`
+                  : `<span style="color:#cbd5e1; font-size:0.8rem;">&mdash;</span>`)}
+          </td>
           <td>
             ${(n.questions_traitees !== null && n.questions_totales !== null)
               ? (n.questions_traitees < n.questions_totales

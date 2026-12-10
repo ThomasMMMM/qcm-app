@@ -88,7 +88,7 @@ export async function onRequestPost(context) {
           UPDATE resultats_qcm
           SET nom = ?, prenom = ?, session_code = ?, note = ?, total = ?, nb_sorties = ?, duree_sorties = ?,
               questions_traitees = ?, questions_totales = ?, note_proportionnelle = ?,
-              note_eval_finale = COALESCE(?, note_eval_finale),
+              note_eval_finale = ?,
               reponses_json = COALESCE(?, reponses_json)
           WHERE id = ?
         `).bind(
@@ -196,6 +196,139 @@ export async function onRequestPost(context) {
       }
     }
 
+    
+    // === PUBLICATION POST-REALISATION VERS FICHES SYNTHESE ===
+    if (seance_id) {
+      try {
+        await env.DB.prepare("ALTER TABLE fiches_synthese ADD COLUMN competence_code TEXT DEFAULT NULL").run();
+      } catch (eC1) {}
+      try {
+        await env.DB.prepare("ALTER TABLE fiches_synthese ADD COLUMN ciblage_classes INTEGER DEFAULT 0").run();
+      } catch (eC2) {}
+      try {
+        await env.DB.prepare(`
+          CREATE TABLE IF NOT EXISTS fiches_classes (
+            fiche_id INTEGER NOT NULL,
+            classe_id INTEGER NOT NULL,
+            PRIMARY KEY (fiche_id, classe_id)
+          )
+        `).run();
+      } catch (eC3) {}
+
+      try {
+        const seanceRow = await env.DB.prepare(
+          "SELECT id, prof_id, qcm_id, classe_id FROM seances WHERE id = ? LIMIT 1"
+        ).bind(seance_id).first();
+
+        if (seanceRow && seanceRow.qcm_id) {
+          const qcmRow = await env.DB.prepare(
+            "SELECT id, prof_id, titre, document_html, fiche_id, matiere_id, competence_code, data_json FROM qcm_banque WHERE id = ? LIMIT 1"
+          ).bind(seanceRow.qcm_id).first();
+
+          if (qcmRow) {
+            let contenuRessource = String(qcmRow.document_html || "").trim();
+            if (!contenuRessource && qcmRow.data_json) {
+              try {
+                const parsedData = typeof qcmRow.data_json === "string" ? JSON.parse(qcmRow.data_json) : qcmRow.data_json;
+                const grains = Array.isArray(parsedData && parsedData.grains) ? parsedData.grains : [];
+                const blocsCapsules = grains.map((g, idx) => {
+                  const titreG = String(g.titre || ("Étape " + (idx + 1))).trim();
+                  const cap = String(g.capsule_html || "").trim();
+                  const synth = String(g.synthese_flash || "").trim();
+                  if (!cap && !synth) return "";
+                  return `<div style="margin-bottom:16px; padding:12px 14px; border:1px solid #e2e8f0; border-radius:8px; background:#ffffff;">
+                    <h4 style="margin:0 0 8px 0; color:#0f172a;">${titreG}</h4>
+                    ${cap ? `<div>${cap}</div>` : ""}
+                    ${synth ? `<p style="background:#f0f9ff; border-left:4px solid #0284c7; padding:8px 12px; border-radius:6px; margin:8px 0 0 0;"><strong>💡 ${synth}</strong></p>` : ""}
+                  </div>`;
+                }).filter(Boolean);
+                if (blocsCapsules.length > 0) {
+                  contenuRessource = blocsCapsules.join("\n");
+                }
+              } catch (eParseDoc) {}
+            }
+
+            if (contenuRessource) {
+              const profId = qcmRow.prof_id || seanceRow.prof_id;
+              let classeCibleId = seanceRow.classe_id || null;
+              if (!classeCibleId && mCodeSoum) {
+                try {
+                  const elCls = await env.DB.prepare(
+                    "SELECT classe_id FROM eleves WHERE UPPER(TRIM(code_eleve)) = ? LIMIT 1"
+                  ).bind(mCodeSoum[1].toUpperCase()).first();
+                  if (elCls && elCls.classe_id) classeCibleId = elCls.classe_id;
+                } catch (eElCls) {}
+              }
+
+              let matiereId = qcmRow.matiere_id || null;
+              if (!matiereId && classeCibleId) {
+                try {
+                  const cmRow = await env.DB.prepare(
+                    "SELECT matiere_id FROM classes_matieres WHERE classe_id = ? LIMIT 1"
+                  ).bind(classeCibleId).first();
+                  if (cmRow && cmRow.matiere_id) matiereId = cmRow.matiere_id;
+                } catch (eCm) {}
+              }
+              if (!matiereId && profId) {
+                try {
+                  const mRow = await env.DB.prepare(
+                    "SELECT id FROM matieres WHERE prof_id = ? ORDER BY id ASC LIMIT 1"
+                  ).bind(profId).first();
+                  if (mRow && mRow.id) matiereId = mRow.id;
+                } catch (eMat) {}
+              }
+
+              let ficheIdFinale = qcmRow.fiche_id || null;
+              if (ficheIdFinale) {
+                const existFiche = await env.DB.prepare(
+                  "SELECT id FROM fiches_synthese WHERE id = ? LIMIT 1"
+                ).bind(ficheIdFinale).first();
+                if (!existFiche) ficheIdFinale = null;
+              }
+
+              if (!ficheIdFinale && profId && matiereId) {
+                const titreFiche = String(qcmRow.titre || "Fiche ressource").trim();
+                const ficheHomonyme = await env.DB.prepare(
+                  "SELECT id FROM fiches_synthese WHERE prof_id = ? AND matiere_id = ? AND TRIM(titre) = ? LIMIT 1"
+                ).bind(profId, matiereId, titreFiche).first();
+
+                if (ficheHomonyme && ficheHomonyme.id) {
+                  ficheIdFinale = ficheHomonyme.id;
+                } else {
+                  const insFiche = await env.DB.prepare(
+                    "INSERT INTO fiches_synthese (prof_id, matiere_id, titre, contenu_html, competence_code, ciblage_classes) VALUES (?, ?, ?, ?, ?, 1)"
+                  ).bind(
+                    profId,
+                    matiereId,
+                    titreFiche,
+                    contenuRessource,
+                    qcmRow.competence_code || null
+                  ).run();
+                  ficheIdFinale = insFiche && insFiche.meta ? insFiche.meta.last_row_id : null;
+                }
+
+                if (ficheIdFinale) {
+                  await env.DB.prepare(
+                    "UPDATE qcm_banque SET fiche_id = ? WHERE id = ?"
+                  ).bind(ficheIdFinale, qcmRow.id).run();
+                }
+              }
+
+              if (ficheIdFinale && classeCibleId) {
+                await env.DB.prepare(
+                  "UPDATE fiches_synthese SET ciblage_classes = 1 WHERE id = ?"
+                ).bind(ficheIdFinale).run();
+                await env.DB.prepare(
+                  "INSERT OR IGNORE INTO fiches_classes (fiche_id, classe_id) VALUES (?, ?)"
+                ).bind(ficheIdFinale, classeCibleId).run();
+              }
+            }
+          }
+        }
+      } catch (ePubFiche) {
+        console.error("Erreur publication fiche post-réalisation :", ePubFiche);
+      }
+    }
     return new Response(JSON.stringify({ success: true, nouveaux_bonus_credites: nouveauxBonusCredites }), {
       headers: { "Content-Type": "application/json" }
     });

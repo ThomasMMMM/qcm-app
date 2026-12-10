@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -1575,6 +1575,19 @@
   <script>
 
         // ==================== GESTION UNIFIÉE DE LA PERSISTANCE QCM ====================
+        function formaterBlocDeuxNotesEleve(noteVal, totalVal, evalFinaleVal) {
+      const tot = totalVal || 20;
+      const hasEval = (evalFinaleVal !== null && evalFinaleVal !== undefined && evalFinaleVal !== "");
+      if (!hasEval) {
+        return `<strong style="color:var(--pronote-blue); font-size:1.05rem;">${noteVal} / ${tot}</strong>`;
+      }
+      const nApp = Number(noteVal);
+      const appFmt = isNaN(nApp) ? noteVal : nApp.toFixed(1).replace(/\.0$/, '');
+      const evalFmt = Number(evalFinaleVal).toFixed(1).replace(/\.0$/, '');
+      return `<div style="font-size:0.9rem; font-weight:800; color:var(--pronote-blue);">Apprentissage : ${appFmt} / ${tot}</div>
+              <div style="font-size:0.9rem; font-weight:800; color:#1d4ed8;">Test final : ${evalFmt} / 20</div>`;
+    }
+
     function getCodeEleveEnCours() {
       if (typeof sessionEleve !== 'undefined' && sessionEleve) {
         if (sessionEleve.eleve && sessionEleve.eleve.code_eleve) return sessionEleve.eleve.code_eleve;
@@ -1814,20 +1827,24 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ prenom, date_naissance: dateNaissance, code_eleve: code })
         });
-        const data = await res.json();
+        const rawTxt = await res.text();
+        let data = {};
+        try { data = JSON.parse(rawTxt); } catch (eJson) { data = { error: rawTxt }; }
 
         if (!res.ok) {
-          alert(data.error || "Identifiants non reconnus.");
+          alert((data && data.error) ? data.error : ("Identifiants non reconnus (HTTP " + res.status + ")."));
           return;
         }
 
         sessionEleve = data;
-        if (data && data.eleve && data.eleve.code_eleve) localStorage.setItem('dernier_code_eleve', data.eleve.code_eleve);
-        localStorage.setItem('qcm_eleve_session', JSON.stringify(sessionEleve));
+        try {
+          if (data && data.eleve && data.eleve.code_eleve) localStorage.setItem('dernier_code_eleve', data.eleve.code_eleve);
+          localStorage.setItem('qcm_eleve_session', JSON.stringify(sessionEleve));
+        } catch (eStor) {}
         afficherEspaceEleve();
 
       } catch(err) {
-        alert("Erreur de connexion au serveur.");
+        alert("Erreur de connexion : " + (err && err.message ? err.message : "réseau ou navigateur"));
       }
     }
 
@@ -1856,7 +1873,7 @@
       const conteneur = document.getElementById('conteneurFichesSyntheseEleve');
       if (!conteneur) return;
       try {
-        const res = await fetch(`/api/fiches?mode=eleve&classe_id=${sessionEleve && sessionEleve.eleve ? sessionEleve.eleve.classe_id : ''}`);
+        const res = await fetch(`/api/fiches?mode=eleve&classe_id=${sessionEleve && sessionEleve.eleve ? sessionEleve.eleve.classe_id : ''}&code_eleve=${encodeURIComponent(sessionEleve && sessionEleve.eleve ? (sessionEleve.eleve.code_eleve || '') : '')}`);
         const fiches = await res.json();
         window.fichesEleveMemoire = Array.isArray(fiches) ? fiches : [];
         const badgeFichesNav = document.getElementById('navBadgeEleveFiches');
@@ -2526,7 +2543,7 @@
               <tr>
                 <th>Évaluation</th>
                 <th>Date de réalisation</th>
-                <th style="text-align:center; width:130px;">Note obtenue</th><th style="text-align:center; width:150px;">Statut Pronote</th>
+                <th style="text-align:center; width:115px;">Apprentissage</th><th style="text-align:center; width:115px;">Test final</th><th style="text-align:center; width:150px;">Statut Pronote</th>
               </tr>
             </thead>
             <tbody>
@@ -2534,13 +2551,19 @@
                 <tr>
                   <td><strong>${p.qcm_titre}</strong>${(Number(p.est_parcours_grains) === 1 && Number(p.seance_actif) === 1 && p.code_session) ? '<div style="margin-top:4px;"><button type="button" data-code="' + String(p.code_session).replace(/"/g, '&quot;') + '" onclick="demarrerQuizDepuisEspace(this.dataset.code)" style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; border-radius:6px; padding:3px 9px; font-size:0.75rem; font-weight:700; cursor:pointer;">&#128218; Revoir le sommaire &amp; Ar&egrave;ne</button></div>' : ''}</td>
                   <td>${new Date(p.date_soumission).toLocaleDateString()} à ${new Date(p.date_soumission).toLocaleTimeString()}</td>
-                  <td style="text-align:center;">
-                    <strong style="color:var(--pronote-blue); font-size:1.05rem;">${p.note} / ${p.total}</strong>
+                  <td style="text-align:center; white-space:nowrap;">
+  <strong style="color:var(--pronote-blue); font-size:0.98rem;">${p.note} / ${p.total || 20}</strong>
                     ${Number(p.bonus_points_utilises) > 0 ? '<div style="font-size:0.72rem; color:#b45309; font-weight:700;">⭐ +1 pt bonus appliqué</div>' : ''}
                     ${(Number(el.solde_bonus || 0) >= 100 && Number(p.note) < Number(p.total || 20) && Number(p.exporte_pronote) !== 1 && Number(p.bonus_points_utilises || 0) === 0)
                       ? `<div style="margin-top:4px;"><button type="button" onclick="utiliserCagnotteBonusSurCopie(${p.id})" style="background:#f59e0b; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.74rem; font-weight:800; cursor:pointer;">⭐ +1 pt (100 bonus)</button></div>`
                       : ''}
-                  </td>
+                  
+</td>
+<td style="text-align:center; white-space:nowrap;">
+  ${(p.note_eval_finale !== null && p.note_eval_finale !== undefined && p.note_eval_finale !== "")
+    ? `<strong style="color:#1d4ed8; font-size:0.98rem;">${Number(p.note_eval_finale).toFixed(1).replace(/\.0$/, '')} / 20</strong>`
+    : `<span style="color:#94a3b8; font-size:0.82rem;">&mdash;</span>`}
+</td>
                     <td style="text-align:center;">
                       ${Number(p.exporte_pronote) === 1
                         ? '<span class="badge" style="background:#dcfce7; color:#15803d; font-weight:700;">✓ Sur Pronote</span>'
@@ -5155,8 +5178,9 @@
       });
     })();
   </script>
-  <script src="/js/eleve/parcours_grains.js?v=1796390523"></script>
-  <script src="/js/eleve/arene_sprint.js?v=1796390523"></script>
+  <script src="/js/eleve/parcours_grains.js?v=1796916616"></script>
+  <script src="/js/eleve/arene_sprint.js?v=1796916616"></script>
 </body>
 </html>
+
 

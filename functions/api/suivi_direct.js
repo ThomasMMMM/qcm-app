@@ -1,3 +1,4 @@
+function extraireQuestionsMetaDepuisDataJson(rawDataJson) { if (!rawDataJson) return []; const extraireTexteQ = (q) => (!q || typeof q !== "object") ? "" : (q.enonce || q.question || q.consigne || q.texte || q.text || q.titre || q.title || q.label || ""); try { const parsed = typeof rawDataJson === "string" ? JSON.parse(rawDataJson) : rawDataJson; let liste = []; if (Array.isArray(parsed)) { liste = parsed.map((q, idx) => ({ index: idx, question: extraireTexteQ(q), grain: q?.grain || "", type: q?.type || "" })); } else if (parsed && Array.isArray(parsed.grains)) { let k = 0; for (const g of parsed.grains) { const gTitre = g?.titre || g?.id || ""; const qs = Array.isArray(g?.questions) ? g.questions : []; for (const q of qs) { liste.push({ index: k++, question: extraireTexteQ(q), grain: gTitre, type: q?.type || "" }); } } } else if (parsed && Array.isArray(parsed.questions)) { liste = parsed.questions.map((q, idx) => ({ index: idx, question: extraireTexteQ(q), grain: q?.grain || "", type: q?.type || "" })); } return liste; } catch (e) { return []; } }
 let schemaSuiviEtIndexVerifies = false;
 
 async function ensureTableSuiviDirect(db) {
@@ -226,7 +227,7 @@ export async function onRequestGet(context) {
                   if (!d || d.score === undefined || d.score === null) return null;
                   const ptsMax = Number(d.points || 1);
                   const sc = Number(d.score || 0);
-                  return { etat: sc >= ptsMax ? "juste" : (sc > 0 ? "partiel" : "faux"), score: sc, max: ptsMax };
+                  return { etat: sc >= ptsMax ? "juste" : (sc > 0 ? "partiel" : "faux"), score: sc, max: ptsMax, reponse_eleve: d.reponse_eleve ?? d.reponses_eleve ?? null, question: d.question ?? null };
                 });
               }
             } catch (e) {}
@@ -263,7 +264,7 @@ export async function onRequestGet(context) {
                 if (!d || d.score === undefined || d.score === null) return null;
                 const ptsMax = Number(d.points || 1);
                 const sc = Number(d.score || 0);
-                return { etat: sc >= ptsMax ? "juste" : (sc > 0 ? "partiel" : "faux"), score: sc, max: ptsMax };
+                return { etat: sc >= ptsMax ? "juste" : (sc > 0 ? "partiel" : "faux"), score: sc, max: ptsMax, reponse_eleve: d.reponse_eleve ?? d.reponses_eleve ?? null, question: d.question ?? null };
               });
             }
           } catch (e) {}
@@ -341,6 +342,7 @@ export async function onRequestGet(context) {
         total_alertes_sorties: totalAlertesSorties,
         moyenne_provisoire: moyenneProvisoire
       },
+      questions_meta: extraireQuestionsMetaDepuisDataJson(seance.data_json),
       stats_questions: statsQuestions,
       eleves: fusionEleves
     }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache" } });

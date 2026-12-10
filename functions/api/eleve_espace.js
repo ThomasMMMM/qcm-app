@@ -35,6 +35,7 @@ export async function onRequestPost(context) {
     
     // Migration colonnes bonus si absentes
     try { await env.DB.prepare("ALTER TABLE eleves ADD COLUMN solde_bonus INTEGER DEFAULT 0").run(); } catch (e) {}
+    try { await env.DB.prepare("ALTER TABLE eleves ADD COLUMN est_pap INTEGER DEFAULT 0").run(); } catch (ePap) {}
     try { await env.DB.prepare("ALTER TABLE resultats_qcm ADD COLUMN bonus_points_utilises INTEGER DEFAULT 0").run(); } catch (e) {}
     try { await env.DB.prepare("ALTER TABLE resultats_qcm ADD COLUMN bonus_notif_prof INTEGER DEFAULT 0").run(); } catch (e) {}
 
@@ -99,10 +100,12 @@ export async function onRequestPost(context) {
       SELECT e.id, e.prenom, e.date_naissance, e.code_eleve, e.classe_id, COALESCE(e.est_pap, 0) AS est_pap, COALESCE(e.solde_bonus, 0) AS solde_bonus,
              c.nom AS classe_nom
       FROM eleves e
-      INNER JOIN classes c ON e.classe_id = c.id
-      WHERE UPPER(e.code_eleve) = ? AND LOWER(e.prenom) LIKE ?
+      LEFT JOIN classes c ON e.classe_id = c.id
+      WHERE UPPER(TRIM(e.code_eleve)) = ?
+      LIMIT 1
     `;
-    const eleve = await env.DB.prepare(queryEleve).bind(cleanCode, `%${cleanPrenom}%`).first();
+    const eleve = await env.DB.prepare(queryEleve).bind(cleanCode).first();
+    if (eleve && !eleve.classe_nom) eleve.classe_nom = "Classe";
 
     if (!eleve) {
       return new Response(JSON.stringify({ error: "Identifiants incorrects. Vérifiez votre prénom et votre code." }), { status: 404 });
@@ -167,7 +170,7 @@ export async function onRequestPost(context) {
     try {
       const prenomBase = cleanPrenom.split(/\s+/)[0];
       const resCopies = await env.DB.prepare(`
-        SELECT DISTINCT r.id, COALESCE(r.seance_id, s.id) AS seance_id, r.note, r.total, r.note_proportionnelle, r.questions_traitees, r.questions_totales, COALESCE(r.exporte_pronote, 0) AS exporte_pronote, COALESCE(r.bonus_points_utilises, 0) AS bonus_points_utilises,
+        SELECT DISTINCT r.id, COALESCE(r.seance_id, s.id) AS seance_id, r.note, r.total, r.note_proportionnelle, r.note_eval_finale, r.questions_traitees, r.questions_totales, COALESCE(r.exporte_pronote, 0) AS exporte_pronote, COALESCE(r.bonus_points_utilises, 0) AS bonus_points_utilises,
                r.date_soumission, COALESCE(s.code_session, r.session_code) AS code_session, COALESCE(s.actif, 1) AS seance_actif,
                COALESCE(q.titre, r.qcm_titre) AS qcm_titre, q.matiere_id, q.competence_code, CASE WHEN q.data_json LIKE '%"parcours_grains"%' THEN 1 ELSE 0 END AS est_parcours_grains
         FROM resultats_qcm r
@@ -254,6 +257,7 @@ export async function onRequestPost(context) {
         note: copie ? copie.note : null,
         total: copie ? copie.total : 20,
         note_proportionnelle: copie ? copie.note_proportionnelle : null,
+        note_eval_finale: copie ? copie.note_eval_finale : null,
         questions_traitees: copie ? copie.questions_traitees : null,
         questions_totales: copie ? copie.questions_totales : null,
         date_soumission: copie ? copie.date_soumission : null,

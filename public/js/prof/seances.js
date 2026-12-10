@@ -1,4 +1,4 @@
-let listeSeancesMemoire = [];
+﻿let listeSeancesMemoire = [];
 let offsetSemaine = 0;
 
 async function creerNouvelleSeance() {
@@ -98,6 +98,9 @@ async function chargerSeancesProf() {
         </tr>
       `).join('');
 
+    synchroniserFiltreClassesSeances();
+    afficherListeSeancesProf();
+    if (typeof rafraichirHistoriqueClasseSiOuvert === 'function') rafraichirHistoriqueClasseSiOuvert();
     afficherPlanningSemaine();
   } catch (e) {}
 }
@@ -223,6 +226,16 @@ let seanceSuiviDirectId = null;
 let donneesSuiviDirectCache = null;
 
 function ouvrirSuiviDirectSeance(seanceId) {
+  const modalExistante = document.getElementById('modalSuiviDirectClasse');
+  if (
+    seanceSuiviDirectId !== null &&
+    String(seanceSuiviDirectId) === String(seanceId) &&
+    modalExistante &&
+    modalExistante.style.display === 'flex'
+  ) {
+    fermerSuiviDirectSeance();
+    return;
+  }
   seanceSuiviDirectId = seanceId;
   const modal = document.getElementById('modalSuiviDirectClasse');
   if (modal) modal.style.display = 'flex';
@@ -632,4 +645,74 @@ async function ouvrirCopiesSeanceDepuisPlanning(seanceId, classeId, ouvrirPronot
   if (ouvrirPronoteDirect && typeof ouvrirModalExportPronote === 'function') {
     await ouvrirModalExportPronote();
   }
+}
+
+
+function synchroniserFiltreClassesSeances() {
+  const sel = document.getElementById('filtreSeancesClasse');
+  if (!sel) return;
+  const valeurActuelle = sel.value;
+  const classesSource = Array.isArray(window.listeClassesMemoire) ? window.listeClassesMemoire : [];
+  let optionsHtml = '<option value="">Toutes les classes</option>';
+  if (classesSource.length > 0) {
+    optionsHtml += classesSource.map(c => `<option value="${c.id}">${c.nom}</option>`).join('');
+  } else {
+    const vues = new Map();
+    (listeSeancesMemoire || []).forEach(s => {
+      if (s.classe_id && s.classe_nom && !vues.has(String(s.classe_id))) {
+        vues.set(String(s.classe_id), s.classe_nom);
+      }
+    });
+    optionsHtml += Array.from(vues.entries()).map(([id, nom]) => `<option value="${id}">${nom}</option>`).join('');
+  }
+  sel.innerHTML = optionsHtml;
+  if (valeurActuelle && Array.from(sel.options).some(o => String(o.value) === String(valeurActuelle))) {
+    sel.value = valeurActuelle;
+  }
+}
+
+function afficherListeSeancesProf() {
+  const tbody = document.getElementById('tableSeancesBody');
+  if (!tbody) return;
+  const filtreClasseId = document.getElementById('filtreSeancesClasse')?.value || '';
+  const filtreStatut = document.getElementById('filtreSeancesStatut')?.value || 'toutes';
+
+  const filtre = (listeSeancesMemoire || []).filter(s => {
+    const okClasse = !filtreClasseId || String(s.classe_id) === String(filtreClasseId);
+    const estCloturee = Number(s.actif) === 0;
+    const okStatut = filtreStatut === 'toutes'
+      || (filtreStatut === 'effectuees' && estCloturee)
+      || (filtreStatut === 'actives' && !estCloturee);
+    return okClasse && okStatut;
+  });
+
+  const compteur = document.getElementById('compteurFiltreSeances');
+  if (compteur) {
+    const nbEffectuees = filtre.filter(s => Number(s.actif) === 0).length;
+    compteur.textContent = `${filtre.length} séance(s) affichée(s) dont ${nbEffectuees} effectuée(s)`;
+  }
+
+  tbody.innerHTML = filtre.length === 0
+    ? "<tr><td colspan='7' style='text-align:center; color:#94a3b8; padding:14px;'>Aucune séance correspondante.</td></tr>"
+    : filtre.map(s => `
+        <tr>
+          <td><span class="badge-session">${s.code_session}</span></td>
+          <td>${s.qcm_titre}${Number(s.est_parcours_grains) === 1 ? ' <span class="badge" style="background:#ede9fe; color:#6d28d9; margin-left:4px;">🎓 Parcours</span>' : ''}</td>
+          <td><strong>${s.classe_nom}</strong></td>
+          <td>${s.date_seance ? `${s.date_seance} (${s.horaire_seance || ''})` : '-'}</td>
+          <td style="text-align:center;">
+            <span class="${s.actif ? 'badge-active' : 'badge-closed'}">${s.actif ? 'Active' : 'Effectuée (Clôturée)'}</span>
+          </td>
+          <td style="text-align:center;">${s.nb_copies || 0}</td>
+          <td style="white-space:nowrap; text-align:center;">
+            <div style="display:inline-flex; gap:5px; align-items:center; justify-content:center; flex-wrap:nowrap;">
+              <button type="button" class="btn" style="background:#0284c7; margin:0; padding:5px 9px; font-size:0.75rem; line-height:1.2; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; height:28px;" onclick="ouvrirSuiviDirectSeance(${s.id})">📡 Direct</button>
+              <button type="button" class="btn btn-pdf" style="background:#4f46e5; margin:0; padding:5px 9px; font-size:0.75rem; line-height:1.2; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; height:28px;" onclick="ouvrirCopiesSeanceDepuisPlanning(${s.id}, ${s.classe_id || 'null'}, false)">📋 Copies</button>
+              <button type="button" class="btn btn-simu" style="margin:0; padding:5px 9px; font-size:0.75rem; line-height:1.2; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; height:28px;" onclick="lancerSimulationSeance(${s.id})">🔍 Tester</button>
+              <button type="button" class="btn btn-pdf" style="background:${s.actif ? '#eab308' : '#16a34a'}; margin:0; padding:5px 9px; font-size:0.75rem; line-height:1.2; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; height:28px;" onclick="toggleEtatSeance(${s.id}, ${s.actif})">${s.actif ? '🔒 Fermer' : '🔓 Rouvrir'}</button>
+              <button type="button" class="btn btn-danger" style="margin:0; padding:5px 9px; font-size:0.75rem; line-height:1.2; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; height:28px;" onclick="supprimerSeance(${s.id}, '${s.code_session}')">🗑️ Suppr</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
 }

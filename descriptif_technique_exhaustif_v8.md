@@ -1,4 +1,4 @@
-# Descriptif Technique Exhaustif (v7) — Application Web QCM & Parcours (PSE / Lycée Professionnel)
+# Descriptif Technique Exhaustif (v8) — Application Web QCM & Parcours (PSE / Lycée Professionnel)
 
 Ce document constitue le référentiel technique complet de l'application QCM & Parcours d'apprentissage (architecture des fichiers, routes API, schéma intégral des 16 tables de la base de données Cloudflare D1, fonctionnalités déployées, garde-fous de résilience et pistes d'évolution). Il permet de reprendre immédiatement le développement dans une nouvelle session ou avec une autre IA sans perte de contexte.
 
@@ -23,7 +23,7 @@ qcm-app/
 ├── schema.sql                                          # Schéma initial historique (remplacé par la base D1 distante)
 ├── update.ps1                                          # Script utilitaire PowerShell de mise à jour
 ├── CADRAGE_CREATION_COURS_GRAINS.md                    # Référentiel de génération IA des parcours JSON v2.1 et script de contrôle qualité pré-vol
-├── descriptif_technique_exhaustif_v7.md                # Référentiel technique exhaustif à jour
+├── descriptif_technique_exhaustif_v8.md                # Référentiel technique exhaustif à jour
 ├── qrcode.png                                          # QR Code d'accès rapide à l'application élève
 │
 ├── functions/
@@ -51,8 +51,8 @@ qcm-app/
 └── public/
     ├── _headers                                        # Directives anti-cache Cloudflare Pages (/index.html, /prof.html, /js/*)
     ├── index.html                                      # Interface Élève complète (cagnotte bonus, parcours en grains, QCM, cahier de texte, fiches, compétences)
-    ├── lecteur.html                                    # Visionneuse autonome de ressources pédagogiques
-    ├── prof.html                                       # Tableau de bord Enseignant (6 tuiles KPI + Planning interactif sur l'accueil, Banques QCM/Parcours séparées)
+    ├── lecteur.html                                  # Visionneuse autonome de ressources pédagogiques
+    ├── prof.html                                       # Tableau de bord Enseignant (6 tuiles KPI + Planning interactif sur l'accueil, Banques QCM/Parcours séparées, modale #modalSuiviDirectClasse)
     ├── robots.txt
     ├── css/
     │   ├── commun.css                                  # Styles partagés (typographie, boutons, cartes, modales)
@@ -67,10 +67,12 @@ qcm-app/
             ├── classes.js                              # Gestion des classes, élèves, PAP, codes individuels, import Pronote et matières par classe
             ├── export_pronote.js                       # Modale d'export Pronote (presse-papier / CSV, déduction auto de la classe depuis la séance, verrouillage auto)
             ├── fiches.js                               # Gestion des matières, éditeur de compétences par matière et fiches de synthèse HTML
-            ├── resultats.js                            # Tableau des copies (chargement SQL ciblé par séance/classe, badge +1 pt bonus, alerte bonus, filtre non exportées)
+            ├── resultats.js                              # Tableau des copies (chargement SQL ciblé par séance/classe, badge +1 pt bonus, alerte bonus, filtre non exportées)
             ├── seances.js                              # Planification, double planning hebdomadaire (Accueil + Onglet Planning), navigation directe vers copies/Pronote, Suivi direct
             ├── simulateur.js                           # Mode simulation enseignant avec bandeau Aperçu anti-triche (Élève A / Élève B / Élève C)
-            └── suivi_classes.js                        # Suivi longitudinal des performances par classe
+            ├── suivi_classes.js                        # Suivi longitudinal des performances par classe
+            ├── arene_prof.js                           # Panneau de pilotage enseignant pour l'Arène Sprint éclair dans #modalSuiviDirectClasse
+            └── bilan_seance.js                         # Module autonome de bilan post-séance (Top 3 des erreurs, pièges fréquents & remédiation dans #modalSuiviDirectClasse)
 ```
 
 ## 3. Schéma Intégral de la Base de Données D1 (`qcm-db`)
@@ -299,7 +301,7 @@ Tables historiques conservées pour rétrocompatibilité (`quiz_sessions` pour l
   5. **Séances actives** (`#kpiNbSeances`) → ouvre `rubriqueSeances`.
   6. **Copies rendues** (`#kpiNbCopies`) → affiche le compteur de copies à exporter vers Pronote et ouvre `rubriqueResultats`.
 * **Planning Hebdomadaire Interactif directement sur l'Accueil (synchronisé avec `rubriquePlanning`) :**
-  * Les deux panneaux inférieurs (*Séances actives en cours* et *Dernières copies soumises*) ont été remplassés par la grille **Planning de la Semaine** (`#grillePlanningSemaineAccueil`).
+  * Les deux panneaux inférieurs (*Séances actives en cours* et *Dernières copies soumises*) ont été remplacés par la grille **Planning de la Semaine** (`#grillePlanningSemaineAccueil`).
   * Navigation fluide entre les semaines (`← Semaine précédente`, `Aujourd'hui`, `Semaine suivante →`) avec mise en évidence de la journée courante.
   * Chaque tuile de séance affiche son horaire, code d'épreuve, classe, titre, badge d'état Pronote (`✓ Exporté Pronote`, `⏳ Partiel Pronote`, `⏳ À exporter`) et le compteur de copies.
   * **Navigation directe & Export Pronote (`ouvrirCopiesSeanceDepuisPlanning`) :**
@@ -339,14 +341,19 @@ Tables historiques conservées pour rétrocompatibilité (`quiz_sessions` pour l
 
 ### 4.5 Types de Questions Supportés & Pilotage Granulaire en Suivi Temps Réel
 * **4 typologies de questions obligatoirement mobilisées par parcours :** `multichoice` (radio/checkbox avec fractions, $\ge 5$ propositions et images base64), `matching` (appariement via `subquestions`), `cloze` (texte à trous via `enonce_template` + `etapes`) et `ordering` (mise en ordre chronologique via `items` avec intrus et boutons `▲`, `▼`, `✖`).
-* **Suivi en Direct (`📡 Direct` — `suivi_direct.js` + `seances.js`) :**
-  * Télémétrie toutes les 4 secondes, détection des sorties d'écran, gestion des absents (`absences_seances`) et attribution automatique du `0 / 20` aux absents non déclarés lors de la clôture (`🔒 Fermer`).
+* **Suivi en Direct (`📡 Direct` — `seances.js` + `suivi_direct.js` + `#modalSuiviDirectClasse`) :**
+  * Télémétrie régulière, détection des sorties d'écran, gestion des absents (`absences_seances`) et attribution automatique du `0 / 20` aux absents non déclarés lors de la clôture (`🔒 Fermer`).
   * **Pilotage grain par grain (`config_grains_json`) :** possibilité depuis le suivi en direct d'ouvrir/verrouiller des grains ou de réinitialiser l'état d'un grain précis (`termine: false`, suppression de `reponses_q`) afin qu'un élève puisse le refaire pendant la séance.
 
 ### 4.6 Garde-fous & Résilience du Lecteur Élève (`parcours_grains.js` + `index.html`)
 * **Ordre d'initialisation des variantes (`cleQ`) :** dans `parcours_grains.js`, `const cleQ` doit impérativement être déclaré **avant** le traitement du tableau `variantes` afin d'éviter toute `ReferenceError: Cannot access 'cleQ' before initialization` (*Temporal Dead Zone*) lors de la fusion des choix d'appariement (`matching`).
 * **Initialisation défensive de l'état (`validerQuestionDansGrain`) :** avant toute écriture dans `window.etatProgressionGrains[grain.id].reponses_q`, vérifier et reconstruire au besoin `window.etatProgressionGrains`, `window.etatProgressionGrains[grain.id]` et la sous-propriété `.reponses_q` (protection contre les objets partiels restaurés depuis `localStorage`), normaliser les comparaisons `matching` avec `.trim()`, et encadrer la validation dans un bloc `try/catch` explicite.
 * **Résilience réseau au chargement (`demarrerQuizDepuisEspace`) :** mécanisme de réessai automatique sur les appels `fetch` vers `/api/eleve_quiz` et séparation claire entre les erreurs réseau et les exceptions JavaScript internes post-chargement.
+
+### 4.7 Bilan Post-Séance « Top 3 des Erreurs » (`public/js/prof/bilan_seance.js` + `public/prof.html`)
+* **Module autonome injecté dans `#modalSuiviDirectClasse` :** suit le même modèle d'encart modulaire que `arene_prof.js`, avec un bouton **`🎯 Top 3 erreurs`** dans l'en-tête de la modale de suivi en direct et un conteneur dédié (`#bilanTop3SeanceContainer`).
+* **Affichage automatique ou à la demande :** s'affiche automatiquement lorsque la séance est clôturée (`seance.actif === 0`) et peut être basculé à tout moment en cours de séance via le bouton dédié.
+* **Calcul et restitution pédagogique :** agrège les réponses par question en excluant les élèves absents (`est_absent` / `absent`), calcule le taux d'erreur ($\text{erreurs} / \text{tentatives}$) et le taux de réussite, affiche une jauge visuelle avec podium (`🥇`, `🥈`, `🥉`) et met en avant la réponse fausse / le piège le plus fréquent pour faciliter la remédiation collective.
 
 ## 5. Pistes d'Évolution & Roadmap Prioritaire
 
@@ -357,10 +364,10 @@ Tables historiques conservées pour rétrocompatibilité (`quiz_sessions` pour l
    * Ajouter une colonne **Cagnotte Bonus** (`solde_bonus`) avec des boutons rapides **`+25`** / **`-25`** face à chaque élève afin de valoriser l'oral, l'entraide ou la tenue de classe directement depuis le bureau, tout en conservant le gain automatique sur les parcours.
 3. **Clonage & programmation groupée de séances (`public/js/prof/seances.js`) :**
    * Ajouter un bouton **« Dupliquer vers une autre classe »** pour éviter de ressaisir le QCM/Parcours, le créneau et les paramètres lors d'un même cours ou d'une même évaluation sur plusieurs groupes (ex. 2de ASSP A et B).
-4. **Bilan post-séance « Top 3 des erreurs » (`public/js/prof/analyse.js`) :**
-   * Afficher en un clic les 3 questions les plus ratées d'une séance fraîchement terminée avec leur pourcentage de réussite afin de lancer immédiatement une remédiation ciblée au tableau avant le cours suivant.
+4. **Bilan post-séance « Top 3 des erreurs » (`public/js/prof/bilan_seance.js` dans `#modalSuiviDirectClasse`) :**
+   * Déployé dans la modale de suivi en direct (affichage auto à la clôture ou via le bouton `🎯 Top 3 erreurs`) avec taux d'erreur, barres visuelles et piège fréquent ; pourra être étendu à l'onglet Analyse (`analyse.js`).
 5. **Sécurité des sessions (`functions/api/auth.js`) :**
-   * Remplacer le stockage simple de l'ID professeur côté client par un jeton signé (**HMAC / JWT** avec expiration) dans un cookie `HttpOnly` ou un header `Authorization` afin de sécuriser l'ensemble des endpoints `/api/*` contre toute requête forgée.
+   * Remplacer le stockage simple de l'ID professeur côté client par un jeton signé (**HMAC / JWT** avec expiration) dans un cookie `HttpOnly` ou un en-tête `Authorization` afin de sécuriser l'ensemble des endpoints `/api/*` contre toute requête forgée.
 6. **Distinguer visuellement Parcours et QCM dans l'onglet Séances (`public/js/prof/seances.js`) :**
    * Ajouter un préfixe `[🎓 Parcours]` / `[📝 QCM]` dans le menu déroulant de création de séance (`selectSeanceQcm`).
 
@@ -368,7 +375,7 @@ Tables historiques conservées pour rétrocompatibilité (`quiz_sessions` pour l
 1. **Mode « Révision ciblée / Mes erreurs » (`public/index.html`) :**
    * Permettre à l'élève de relancer un mini-quiz d'entraînement généré uniquement à partir des questions ratées lors de ses évaluations précédentes, sans impact sur sa note Pronote, pour transformer l'historique des copies en véritable outil de révision.
 2. **Aménagements PAP renforcés (`public/index.html` & `public/js/eleve/parcours_grains.js`) :**
-   * Pour les élèves marqués `est_pap = 1` dans la base, proposer automatiquement un **tiers-temps visuel** (si un chrono est actif), une option **lecture vocale** (synthèse vocale du navigateur `speechSynthesis`) des consignes et capsules, ainsi qu'un **mode police espacée / contraste doux (dyslexie)** pour répondre aux besoins d'inclusion en Bac Pro sans charge supplémentaire pour l'enseignant.
+   * Pour les élèves marqués `est_pap = 1` dans la base, proposer automatiquement un **tiers-temps visuel** (si un chronomètre est actif), une option **lecture vocale** (synthèse vocale du navigateur `speechSynthesis`) des consignes et capsules, ainsi qu'un **mode police espacée / contraste doux (dyslexie)** pour répondre aux besoins d'inclusion en Bac Pro sans charge supplémentaire pour l'enseignant.
 3. **Utilisation des bonus directement dans le Cahier de texte (`public/index.html`) :**
    * Afficher le bouton **`⭐ +1 pt (100 bonus)`** directement sur la carte du devoir dans le cahier de texte (et pas uniquement dans l'onglet d'historique des notes) pour rendre la récompense plus visible et motivante.
 4. **Feedback de progression & paliers de compétences :**

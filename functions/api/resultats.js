@@ -1,3 +1,4 @@
+﻿function deduireNoteEvalFinaleDepuisReponses(reponsesJsonStr) { if (!reponsesJsonStr) return null; try { var arr = typeof reponsesJsonStr === 'string' ? JSON.parse(reponsesJsonStr) : reponsesJsonStr; if (!Array.isArray(arr) || arr.length === 0) return null; var ptsMax = 0, ptsObt = 0, nbRep = 0; for (var i = 0; i < arr.length; i++) { var item = arr[i]; var gTitre = String((item && item.grain) || '').toLowerCase(); var estEval = (/évaluation\s+(finale|sommative)|evaluation\s+(finale|sommative)|qcm\s+final|test\s+final/.test(gTitre) && !/révision|revision|correction/.test(gTitre)); if (!estEval) continue; var pm = Number(item && item.points_max) || 1; ptsMax += pm; var rep = String((item && item.reponse_eleve) || '').trim(); if (rep && rep !== 'Non traitée') { nbRep++; ptsObt += Number((item && item.score) || 0); } } if (nbRep > 0 && ptsMax > 0) { return Math.round(((ptsObt / ptsMax) * 20) * 10) / 10; } } catch (e) {} return null; }
 async function synchroniserCopiesDepuisSuiviDirect(db, profId, seanceIdFiltre = null) {
   try {
     await db.prepare(`
@@ -198,8 +199,8 @@ export async function onRequestGet(context) {
     let queryNotes = `
       SELECT r.id, r.nom, r.prenom, r.classe, r.qcm_titre, r.note, r.total, r.session_code, r.seance_id, r.date_soumission,
              r.nb_sorties, COALESCE(r.duree_sorties, 0) AS duree_sorties, r.questions_traitees, r.questions_totales,
-             r.note_proportionnelle, r.note_eval_finale, COALESCE(r.bonus_points_utilises, 0) AS bonus_points_utilises, COALESCE(r.bonus_notif_prof, 0) AS bonus_notif_prof, COALESCE(r.exporte_pronote, 0) AS exporte_pronote,
-             s.code_session, c.nom AS classe_nom, q.titre AS qcm_nom
+             r.note_proportionnelle, r.note_eval_finale, r.reponses_json, COALESCE(r.bonus_points_utilises, 0) AS bonus_points_utilises, COALESCE(r.bonus_notif_prof, 0) AS bonus_notif_prof, COALESCE(r.exporte_pronote, 0) AS exporte_pronote,
+             s.code_session, c.nom AS classe_nom, q.titre AS qcm_nom, CASE WHEN LOWER(q.data_json) LIKE '%"est_evaluation_finale":true%' OR LOWER(q.data_json) LIKE '%"grain_eval"%' OR LOWER(q.data_json) LIKE '%évaluation finale%' OR LOWER(q.data_json) LIKE '%évaluation sommative%' THEN 1 ELSE 0 END AS a_eval_finale
       FROM resultats_qcm r
       LEFT JOIN seances s ON r.seance_id = s.id
       LEFT JOIN classes c ON s.classe_id = c.id
@@ -225,7 +226,8 @@ export async function onRequestGet(context) {
       "SELECT * FROM sorties_ecran ORDER BY horodatage DESC LIMIT 100"
     ).all();
 
-    return new Response(JSON.stringify({ notes, sorties, stats }), { headers: jsonHeaders });
+    const notesEnrichies = (Array.isArray(notes) ? notes : []).map(function(n) { var noteEval = (n.note_eval_finale !== null && n.note_eval_finale !== undefined && n.note_eval_finale !== '') ? Number(n.note_eval_finale) : deduireNoteEvalFinaleDepuisReponses(n.reponses_json); var copiePropre = Object.assign({}, n); delete copiePropre.reponses_json; copiePropre.note_eval_finale = noteEval; copiePropre.a_eval_finale = (noteEval !== null ? 1 : Number(n.a_eval_finale || 0)); return copiePropre; });
+    return new Response(JSON.stringify({ notes: notesEnrichies, sorties, stats }), { headers: jsonHeaders });
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {
       status: 500,

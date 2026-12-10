@@ -28,7 +28,7 @@ function obtenirNotesTrieesPourExport() {
 }
 
 function selectionContientEvalFinale(notesTriees) {
-  return notesTriees.some(n => n.note_eval_finale !== null && n.note_eval_finale !== undefined && n.note_eval_finale !== "");
+  return notesTriees.some(n => Number(n.a_eval_finale) === 1 || (n.note_eval_finale !== null && n.note_eval_finale !== undefined && n.note_eval_finale !== ""));
 }
 
 function trouverCopieEleve(notesTriees, el) {
@@ -126,7 +126,7 @@ function afficherApercuExport() {
 
   document.getElementById('previewExportContainer').innerHTML = aEvalFinale
     ? `<table>
-        <thead><tr><th style="width:40px; text-align:center;">N°</th><th>Élève</th><th style="text-align:center; width:145px;">Note Apprentissage</th><th style="text-align:center; width:145px; color:#1d4ed8;">Note Évaluation</th></tr></thead>
+        <thead><tr><th style="width:40px; text-align:center;">N°</th><th>Élève</th><th style="text-align:center; width:145px;">Note Apprentissage</th><th style="text-align:center; width:145px; color:#1d4ed8;">Note Test final</th></tr></thead>
         <tbody>${htmlRows}</tbody>
       </table>`
     : `<table>
@@ -207,7 +207,7 @@ function telechargerCsvPronote() {
   const aEvalFinale = selectionContientEvalFinale(notesTriees);
 
   let csvContent = aEvalFinale
-    ? "\uFEFFNom;Prenom;Date_naissance;Note_Apprentissage;Note_Evaluation\r\n"
+    ? "\uFEFFNom;Prenom;Date_naissance;Note_Apprentissage;Note_Test_Final\r\n"
     : "\uFEFFNom;Prenom;Date_naissance;Note\r\n";
 
   elevesClassePourExport.forEach(el => {
