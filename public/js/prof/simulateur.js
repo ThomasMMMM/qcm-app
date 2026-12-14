@@ -856,3 +856,42 @@ function basculerModeFocusProf() {
     }
   }, true);
 })();
+
+
+// Recadrage des textes SVG commencant par "•" dans [data-carte-heuristique]
+(function () {
+  if (window.__fixSvgCarteBulletsBound) return;
+  window.__fixSvgCarteBulletsBound = true;
+
+  function fixCarteSvgBullets() {
+    var cartes = document.querySelectorAll("[data-carte-heuristique]");
+    for (var c = 0; c < cartes.length; c++) {
+      var texts = cartes[c].querySelectorAll("svg text");
+      for (var i = 0; i < texts.length; i++) {
+        var t = texts[i];
+        var raw = (t.textContent || "").trim();
+        if (!raw.startsWith("\u2022")) continue;
+
+        // Chercher un rectangle/boite englobant proche pour caler x a gauche + marge
+        var parent = t.parentElement;
+        var rect = parent && parent.querySelector ? parent.querySelector("rect") : null;
+        if (rect && typeof rect.getAttribute === "function") {
+          var rx = parseFloat(rect.getAttribute("x"));
+          if (!isNaN(rx)) {
+            var targetX = rx + 14;
+            if (t.getAttribute("data-orig-x") === null) {
+              t.setAttribute("data-orig-x", t.getAttribute("x") || "");
+            }
+            t.setAttribute("x", String(targetX));
+            t.setAttribute("text-anchor", "start");
+          }
+        } else {
+          t.setAttribute("text-anchor", "start");
+        }
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", fixCarteSvgBullets);
+  setInterval(fixCarteSvgBullets, 500);
+})();
