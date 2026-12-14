@@ -895,3 +895,63 @@ function basculerModeFocusProf() {
   document.addEventListener("DOMContentLoaded", fixCarteSvgBullets);
   setInterval(fixCarteSvgBullets, 500);
 })();
+
+// === FIX_SVG_CARTE_COLUMNS_START ===
+(function () {
+  if (window.__fixSvgCarteColumnsBound) return;
+  window.__fixSvgCarteColumnsBound = true;
+
+  function alignSvgColumnTexts() {
+    var svgs = document.querySelectorAll("svg");
+    for (var s = 0; s < svgs.length; s++) {
+      var texts = svgs[s].querySelectorAll("text");
+      for (var i = 0; i < texts.length; i++) {
+        var t = texts[i];
+        var anchor = (t.getAttribute("text-anchor") || "").trim();
+        var origAttr = t.getAttribute("data-orig-x");
+        var curX = parseFloat(t.getAttribute("x"));
+
+        // Si origAttr n'est pas encore defini et curX n'est pas un x de recadrage (24, 700, 364), le sauvegarder
+        if ((origAttr === null || origAttr === "") && !isNaN(curX) && curX !== 24 && curX !== 700 && curX !== 364) {
+          t.setAttribute("data-orig-x", String(curX));
+          origAttr = String(curX);
+        }
+
+        var refX = (origAttr !== null && origAttr !== "" && !isNaN(parseFloat(origAttr)))
+          ? parseFloat(origAttr)
+          : curX;
+
+        if (isNaN(refX)) continue;
+
+        var txt = (t.textContent || "").trim();
+        var hasSavedOrig = (origAttr !== null && origAttr !== "" && !isNaN(parseFloat(origAttr)));
+        var isDetail = txt.startsWith("\u2022") || anchor === "start" || hasSavedOrig;
+        if (!isDetail) continue;
+
+        // Ignorer la boite centrale (x entre 340 et 580)
+        if (refX >= 340 && refX <= 580) continue;
+
+        var targetX = (refX < 340) ? 24 : 700;
+        t.setAttribute("text-anchor", "start");
+        t.setAttribute("x", String(targetX));
+
+        // Si le DOM affiche encore 364 ou un autre x, compenser via transform translate(dx, 0)
+        var actualX = parseFloat(t.getAttribute("x"));
+        if (!isNaN(actualX) && actualX !== targetX) {
+          var dx = targetX - actualX;
+          t.setAttribute("transform", "translate(" + dx + ", 0)");
+        } else {
+          t.removeAttribute("transform");
+        }
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", alignSvgColumnTexts);
+  } else {
+    alignSvgColumnTexts();
+  }
+  setInterval(alignSvgColumnTexts, 400);
+})();
+// === FIX_SVG_CARTE_COLUMNS_END ===
