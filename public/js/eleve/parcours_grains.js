@@ -1888,3 +1888,38 @@ if (typeof demarrerLecteurParcoursGrains === "function") {
     }
   }, true);
 })();
+
+
+// Recadrage ciblé des pseudo-puces ("• ...") dans les nœuds de carte heuristique
+(function () {
+  if (window.__fixPseudoBulletsBound) return;
+  window.__fixPseudoBulletsBound = true;
+
+  function alignPseudoBullets() {
+    var nodes = document.querySelectorAll("div, p, span, li");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children && el.children.length > 0) continue;
+      var txt = (el.textContent || "").trim();
+      if (!txt.startsWith("\u2022")) continue;
+
+      el.style.setProperty("text-align", "left", "important");
+      el.style.setProperty("margin-left", "0px", "important");
+
+      var parent = el.parentElement;
+      if (parent && parent !== document.body) {
+        var pStyle = window.getComputedStyle(parent);
+        if (pStyle.display === "flex" || pStyle.display === "inline-flex") {
+          parent.style.setProperty("align-items", "flex-start", "important");
+          parent.style.setProperty("justify-content", "flex-start", "important");
+        }
+        if (pStyle.marginLeft && pStyle.marginLeft !== "0px" && parent.children.length <= 8) {
+          parent.style.setProperty("margin-left", "0px", "important");
+        }
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", alignPseudoBullets);
+  setInterval(alignPseudoBullets, 600);
+})();
