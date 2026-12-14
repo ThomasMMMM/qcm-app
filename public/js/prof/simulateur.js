@@ -791,3 +791,68 @@ function basculerModeFocusProf() {
   localStorage.setItem('qcm_pref_mode_focus_prof', nouvelEtat ? '1' : '0');
   appliquerEtatModeFocusProf();
 }
+
+// Gestionnaire carte heuristique (déplier / replier / plein écran + repli mode étendu)
+(function () {
+  if (window.__carteHeuristiqueBound) return;
+  window.__carteHeuristiqueBound = true;
+
+  function setExpandedFallback(carte, active) {
+    if (!carte) return;
+    if (active) {
+      carte.setAttribute("data-carte-expanded", "1");
+      if (typeof carte.dataset.prevStyle !== "string") {
+        carte.dataset.prevStyle = carte.getAttribute("style") || "";
+      }
+      carte.style.position = "fixed";
+      carte.style.inset = "12px";
+      carte.style.zIndex = "99999";
+      carte.style.maxHeight = "calc(100vh - 24px)";
+      carte.style.overflow = "auto";
+      carte.style.background = "#f8fafc";
+    } else {
+      carte.removeAttribute("data-carte-expanded");
+      if (typeof carte.dataset.prevStyle === "string") {
+        carte.setAttribute("style", carte.dataset.prevStyle);
+      }
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    var btn = event.target && event.target.closest ? event.target.closest("[data-carte-action]") : null;
+    if (!btn) return;
+
+    var carte = btn.closest ? btn.closest("[data-carte-heuristique]") : null;
+    if (!carte) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    var action = btn.getAttribute("data-carte-action");
+    if (action === "expand-all") {
+      carte.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    } else if (action === "collapse-all") {
+      carte.querySelectorAll("details").forEach(function (d) { d.open = false; });
+    } else if (action === "fullscreen") {
+      var isExpanded = carte.getAttribute("data-carte-expanded") === "1";
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+        setExpandedFallback(carte, false);
+        return;
+      }
+      if (isExpanded) {
+        setExpandedFallback(carte, false);
+        return;
+      }
+      if (carte.requestFullscreen) {
+        carte.requestFullscreen().catch(function () {
+          setExpandedFallback(carte, true);
+        });
+      } else {
+        setExpandedFallback(carte, true);
+      }
+    }
+  }, true);
+})();

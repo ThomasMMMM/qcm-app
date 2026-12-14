@@ -1,0 +1,750 @@
+{
+  "version": 2,
+  "type": "parcours_grains",
+  "titre": "Module B2 — Les risques majeurs",
+  "matiere_suggeree": "PSE",
+  "niveau": "2de Bac Pro",
+  "parametres": {
+    "mode_defaut": "apprentissage",
+    "seuil_reussite_grain": 60,
+    "autoriser_second_essai": true,
+    "coeff_second_essai": 1.0,
+    "notation_par_grain": true,
+    "noter_uniquement_grains_actifs": true,
+    "notation_sur": 20
+  },
+  "introduction": {
+    "situation_declenchante": "<div style=\"background:#f8fafc;border-left:4px solid #dc2626;padding:14px 16px;border-radius:8px;line-height:1.6;\"><strong>Situation d'actualité : Incendie dans l'Aube (Corbières) — le plus ravageur du XXI<sup>e</sup> siècle</strong><br>L'après-midi du 5 août, le plus important feu de forêt depuis près de soixante-quinze ans en France métropolitaine s'est déclaré dans les Corbières, sur la commune de Ribaute.<br><br>• <strong>Bilan humain et territorial :</strong> 1 personne décédée, 2 blessés graves et 40 blessés légers (civils et pompiers) ; <strong>16 000 hectares parcourus</strong> dont <strong>11 232 hectares totalement détruits</strong>.<br>• <strong>Population et économie :</strong> 5 massifs forestiers impactés, près de <strong>7 300 habitants de 17 communes</strong> concernés et un impact économique colossal sur les vignobles et les activités locales.</div>",
+    "objectifs": [
+      "Identifier et caractériser un risque majeur (aléa, enjeux, faible fréquence et forte gravité sur la courbe de Farmer) en distinguant risques naturels et technologiques.",
+      "Exploiter l'information préventive locale (DICRIM, Géorisques) et reconnaître les outils et signaux du Système d'Alerte et d'Information des Populations (SAIP / FR-Alert).",
+      "Adopter une conduite appropriée face à un risque majeur identifié et appliquer les postures du Plan Particulier de Mise en Sûreté (PPMS) en établissement scolaire."
+    ],
+    "duree_estimee": "25 à 30 min",
+    "enjeu_examen": "Compétences C2 à C5 de la Thématique B (L'individu responsable dans son environnement) de l'épreuve de PSE en Bac Pro.",
+    "analyse_situation": {
+      "outil": "Analyse méthodologique C2",
+      "consigne": "Analyse la situation de l'incendie dans l'Aube (Corbières) à l'aide de la méthode QQOQCP :",
+      "synthese_problematique": "Comment les citoyens et les collectivités peuvent-ils anticiper les risques majeurs et adopter les bons comportements dès le déclenchement de l'alerte ?",
+      "questions": [
+        {
+          "enonce": "<strong>1. QUOI et OÙ ?</strong> Quelle est la nature précise de la catastrophe survenue le 5 août sur la commune de Ribaute et dans 17 communes des Corbières ?",
+          "single": true,
+          "answers": [
+            { "text": "Un accident technologique provoqué par le déversement d'une cuve industrielle sur un site chimique classé.", "fraction": 0 },
+            { "text": "Un risque majeur d'origine naturelle (mégafeu de forêt) ayant parcouru 16 000 hectares et touché 17 communes.", "fraction": 100 },
+            { "text": "Une inondation torrentielle soudaine ayant submergé les réseaux souterrains et les zones littorales.", "fraction": 0 },
+            { "text": "Un accident courant de la vie quotidienne n'entraînant que des dégâts matériels mineurs sans intervention des secours.", "fraction": 0 },
+            { "text": "Une rupture de barrage hydraulique ayant nécessité l'évacuation préventive de cinq départements voisins.", "fraction": 0 }
+          ],
+          "explication": "Il s'agit d'un feu de forêt de grande ampleur (risque majeur naturel) touchant 17 communes et 5 massifs."
+        },
+        {
+          "enonce": "<strong>2. QUI et COMBIEN (Conséquences) ?</strong> Quels enjeux humains, environnementaux et économiques démontrent qu'il s'agit d'un risque majeur ?",
+          "single": true,
+          "answers": [
+            { "text": "1 mort, 42 blessés, 7 300 habitants concernés, 11 232 ha de forêt détruits et des pertes colossales pour les vignobles.", "fraction": 100 },
+            { "text": "Uniquement la fermeture temporaire d'une route départementale pendant deux heures sans aucune victime ni dégât.", "fraction": 0 },
+            { "text": "La contamination radioactive des nappes phréatiques sur un rayon de 50 kilomètres autour de la commune.", "fraction": 0 },
+            { "text": "La destruction d'un hangar agricole isolé en zone désertique sans aucune habitation ni activité économique à proximité.", "fraction": 0 },
+            { "text": "Une coupure d'électricité limitée à trois foyers ruraux résorbée dans la soirée par les services techniques.", "fraction": 0 }
+          ],
+          "explication": "L'ampleur des victimes (1 décès, 42 blessés), des populations exposées (7 300 habitants) et des pertes écologiques/économiques caractérise un risque majeur."
+        },
+        {
+          "enonce": "<strong>3. PROBLÉMATIQUE :</strong> Quelle problématique résume le mieux l'enjeu citoyen et préventif du Module B2 ?",
+          "single": true,
+          "answers": [
+            { "text": "Comment calculer le coût financier exact de la reconstruction d'un massif forestier après un incendie estival ?", "fraction": 0 },
+            { "text": "Comment identifier les risques majeurs de son territoire et adopter une conduite adaptée dès l'alerte pour protéger les populations ?", "fraction": 100 },
+            { "text": "Quelles sanctions pénales s'appliquent aux entreprises qui ne possèdent pas de Document Unique d'Évaluation des Risques ?", "fraction": 0 },
+            { "text": "Comment mesurer le débit d'une rivière en crue à l'aide d'une station météorologique automatisée ?", "fraction": 0 },
+            { "text": "Pourquoi les établissements scolaires doivent-ils souscrire une assurance spécifique contre les tempêtes hivernales ?", "fraction": 0 }
+          ],
+          "explication": "La problématique relie l'identification préventive des risques majeurs (DICRIM) et la conduite à tenir face à l'alerte (SAIP / PPMS)."
+        }
+      ]
+    }
+  },
+  "grains": [
+    {
+      "id": "grain_1",
+      "titre": "1. Qu'est-ce qu'un risque majeur et comment classe-t-on ses différentes familles ?",
+      "est_bonus": false,
+      "statut_initial": "ouvert",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Une avalanche de grande ampleur se déclenche dans un vallon de haute montagne totalement désert, sans piste de ski, ni route, ni habitation. S'agit-il d'un risque majeur ?",
+        "options": [
+          "Oui, car l'avalanche est un phénomène naturel très violent et imprévisible.",
+          "Non, car il y a bien un aléa naturel mais aucun enjeu humain, matériel ou environnemental exposé.",
+          "Oui, car tout phénomène météorologique ou neigeux est classé risque majeur par la loi."
+        ],
+        "correct": 1,
+        "explication": "On ne parle de risque majeur que lorsqu'un phénomène dangereux (aléa) menace des enjeux (population, biens, environnement). Sans enjeu exposé, il n'y a que l'aléa."
+      },
+      "capsule_html": "<p style=\"line-height:1.65;\">Un <strong>risque majeur</strong> correspond à la possibilité qu'un événement d'origine <strong>naturelle</strong> ou <strong>technologique</strong> (appelé <strong>aléa</strong>) se produise et entraîne des conséquences graves sur des <strong>enjeux</strong> (personnes, biens, environnement), dépassant les capacités de réaction immédiate de la société.</p><svg viewBox=\"0 0 760 270\" style=\"max-width:100%;height:auto;display:block;margin:14px auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;\" xmlns=\"http://www.w3.org/2000/svg\">\n  <style>\n    @keyframes pulseAl { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }\n    .pulse-al { animation: pulseAl 2s ease-in-out infinite; }\n  </style>\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"36\" fill=\"#0f172a\" rx=\"9\"/>\n  <text x=\"380\" y=\"23\" fill=\"#ffffff\" font-family=\"Arial,sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">CARACTÉRISATION D'UN RISQUE MAJEUR : ALÉA × ENJEUX &amp; COURBE DE FARMER</text>\n  <rect x=\"18\" y=\"50\" width=\"335\" height=\"204\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"185\" y=\"72\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">CONDITIONS D'EXISTENCE D'UN RISQUE MAJEUR</text>\n  <rect x=\"32\" y=\"84\" width=\"307\" height=\"46\" fill=\"#fef3c7\" stroke=\"#f59e0b\" rx=\"6\"/>\n  <text x=\"185\" y=\"102\" fill=\"#92400e\" font-family=\"Arial,sans-serif\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\">1. ALÉA (phénomène potentiellement dangereux)</text>\n  <text x=\"185\" y=\"119\" fill=\"#78350f\" font-family=\"Arial,sans-serif\" font-size=\"10\" text-anchor=\"middle\">Origine naturelle (climat/géologie) ou technologique (humaine)</text>\n  <text x=\"185\" y=\"144\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">+</text>\n  <rect x=\"32\" y=\"150\" width=\"307\" height=\"46\" fill=\"#e0f2fe\" stroke=\"#0284c7\" rx=\"6\"/>\n  <text x=\"185\" y=\"168\" fill=\"#0369a1\" font-family=\"Arial,sans-serif\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\">2. ENJEUX (population, biens, environnement exposés)</text>\n  <text x=\"185\" y=\"185\" fill=\"#0c4a6e\" font-family=\"Arial,sans-serif\" font-size=\"10\" text-anchor=\"middle\">Sans enjeu exposé (ex. : avalanche en zone déserte) = pas de risque</text>\n  <rect x=\"32\" y=\"206\" width=\"307\" height=\"38\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\" rx=\"6\" class=\"pulse-al\"/>\n  <text x=\"185\" y=\"223\" fill=\"#991b1b\" font-family=\"Arial,sans-serif\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">= RISQUE MAJEUR (Faible fréquence + Très forte gravité)</text>\n  <text x=\"185\" y=\"237\" fill=\"#7f1d1d\" font-family=\"Arial,sans-serif\" font-size=\"9.8\" text-anchor=\"middle\">Dommages dépassant les capacités de réaction de la société</text>\n  <rect x=\"370\" y=\"50\" width=\"372\" height=\"204\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"556\" y=\"71\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">DIAGRAMME DE FARMER (FRÉQUENCE / GRAVITÉ)</text>\n  <rect x=\"425\" y=\"84\" width=\"95\" height=\"130\" fill=\"#dcfce7\"/>\n  <rect x=\"520\" y=\"84\" width=\"95\" height=\"130\" fill=\"#ffedd5\"/>\n  <rect x=\"615\" y=\"84\" width=\"105\" height=\"130\" fill=\"#fee2e2\"/>\n  <text x=\"472\" y=\"99\" fill=\"#166534\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" font-weight=\"bold\" text-anchor=\"middle\">Risques courants</text>\n  <text x=\"567\" y=\"99\" fill=\"#9a3412\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" font-weight=\"bold\" text-anchor=\"middle\">Risques moyens</text>\n  <text x=\"667\" y=\"99\" fill=\"#991b1b\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" font-weight=\"bold\" text-anchor=\"middle\">RISQUES MAJEURS</text>\n  <line x1=\"425\" y1=\"214\" x2=\"725\" y2=\"214\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"425\" y1=\"82\" x2=\"425\" y2=\"214\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"415\" y=\"148\" fill=\"#334155\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\" transform=\"rotate(-90 415 148)\">Fréquence</text>\n  <text x=\"575\" y=\"244\" fill=\"#334155\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">Gravité des dommages →</text>\n  <text x=\"472\" y=\"227\" fill=\"#475569\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" text-anchor=\"middle\">Faible</text>\n  <text x=\"567\" y=\"227\" fill=\"#475569\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" text-anchor=\"middle\">Moyenne</text>\n  <text x=\"667\" y=\"227\" fill=\"#991b1b\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" font-weight=\"bold\" text-anchor=\"middle\">Élevée</text>\n  <path d=\"M 432 95 Q 485 168 712 182\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <path d=\"M 432 125 Q 485 186 712 197\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <path d=\"M 432 155 Q 485 200 712 208\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <circle cx=\"672\" cy=\"196\" r=\"5.5\" fill=\"#dc2626\"/>\n  <text x=\"667\" y=\"160\" fill=\"#991b1b\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" font-weight=\"bold\" text-anchor=\"middle\">Fréquence faible</text>\n  <text x=\"667\" y=\"172\" fill=\"#991b1b\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" font-weight=\"bold\" text-anchor=\"middle\">+ Gravité élevée</text>\n</svg><div style=\"background:#f8fafc;border-left:4px solid #0284c7;padding:12px 15px;border-radius:8px;margin-bottom:12px;\"><strong>⚙️ Mécanisme d'analyse : croiser Aléa × Enjeux et la courbe de Farmer</strong><ul style=\"margin:6px 0 0 18px;line-height:1.6;\"><li><strong>Aléa + Enjeux = Risque majeur :</strong> l'<strong>aléa</strong> est la manifestation d'un phénomène potentiellement dangereux d'intensité et de fréquence données ; les <strong>enjeux</strong> représentent l'ensemble des personnes, des biens et de l'environnement susceptibles d'être affectés.</li><li><strong>Deux critères caractéristiques (Diagramme de Farmer) :</strong> contrairement aux risques courants (fréquence élevée, gravité faible), le risque majeur se situe dans le <strong>Domaine 3</strong> caractérisé par une <strong>faible fréquence</strong> (événement rare) et une <strong>très forte gravité</strong> (nombreuses victimes, dommages matériels et écologiques immenses).</li><li><strong>Deux grandes familles de risques majeurs :</strong><br>• <em>Risques naturels :</em> liés à l'environnement naturel et au climat (inondation, feu de forêt, tempête, cyclone, séisme, mouvement de terrain, avalanche, éruption volcanique, radon, sécheresse, risques littoraux).<br>• <em>Risques technologiques (anthropiques) :</em> liés à l'activité humaine (accident industriel : incendie/explosion/gaz toxique, accident nucléaire, rupture de barrage, transport de marchandises dangereuses — TMD, canalisations TMD, risque minier).</li></ul></div><div style=\"background:#f0fdf4;border-left:4px solid #16a34a;padding:12px 15px;border-radius:8px;margin-bottom:12px;\"><strong>🧠 À retenir + Moyen mnémotechnique : « A + E = F-G » (Aléa + Enjeux = Faible fréquence / Forte Gravité)</strong><ul style=\"margin:6px 0 0 18px;line-height:1.6;\"><li><strong>A + E :</strong> pas de risque majeur sans la rencontre d'un <strong>A</strong>léa et d'<strong>E</strong>njeux exposés.</li><li><strong>F-G :</strong> <strong>F</strong>aible fréquence + forte <strong>G</strong>ravité = dépassement des capacités habituelles de secours de la société.</li><li><strong>Naturel vs Technologique :</strong> toujours vérifier si la cause première est un phénomène terrestre/climatique ou une installation/activité humaine.</li></ul></div><div style=\"background:#fef2f2;border-left:4px solid #dc2626;padding:12px 15px;border-radius:8px;\"><strong>🛡️ Prévention / Vigilance citoyenne</strong><p style=\"margin:6px 0 0 0;line-height:1.6;\">L'urbanisation croissante dans les zones exposées (littoral, vallées inondables, lisières forestières, proximité de sites industriels SEVESO) augmente considérablement les <strong>enjeux</strong> et transforme un aléa ancien en risque majeur.</p></div>",
+      "questions": [
+        {
+          "id": "b2_g1_q1",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce": "<p>Sur le <strong>diagramme de Farmer</strong> (qui classe les risques selon leur fréquence et leur gravité), quelle combinaison précise permet de distinguer un <strong>risque majeur</strong> (Domaine 3) d'un risque courant de la vie quotidienne (Domaine 1) ?</p>",
+          "indice_etayage": "Compare la position du Domaine 3 (risques majeurs) sur l'axe vertical (fréquence) et sur l'axe horizontal (gravité).",
+          "generalFeedback": "Un risque majeur se caractérise par une faible fréquence (événement rare) associée à une gravité élevée (dommages humains, matériels et environnementaux considérables).",
+          "answers": [
+            { "text": "Une fréquence très élevée associée à une gravité faible ne nécessitant que des secours locaux courants.", "fraction": 0, "feedback": "Faux : Domaine 1 (risques courants)." },
+            { "text": "Une faible fréquence associée à une gravité élevée dépassant les capacités de réaction habituelles de la société.", "fraction": 100, "feedback": "Exact !" },
+            { "text": "Une fréquence moyenne associée à une gravité nulle dès lors que la population est informée par la mairie.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Une fréquence élevée associée à une gravité élevée touchant uniquement des zones naturelles inhabitées.", "fraction": 0, "feedback": "Faux : sans enjeux exposés, il n'y a pas de risque majeur." },
+            { "text": "Une fréquence nulle associée à une gravité moyenne limitée aux seules installations industrielles classées.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "b2_g1_q2",
+          "type": "matching",
+          "title": "",
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": true,
+          "enonce": "<p>Analyse ces événements réels ou scénarios et associe chacun à sa famille de risque majeur (naturel ou technologique) et à son phénomène précis.</p>",
+          "indice_etayage": "Distingue l'origine climatique/géologique (naturelle) de l'origine liée aux activités humaines (technologique).",
+          "generalFeedback": "Cyclone Chido et radon = naturels ; Tricastin (nucléaire), rupture de barrage et TMD = technologiques.",
+          "subquestions": [
+            { "question": "Cyclone Chido frappant Mayotte (14 décembre 2024 : 40 morts, milliers de blessés et destructions immenses)", "answer": "Risque majeur d'origine naturelle (cyclone)" },
+            { "question": "Rejet de 74 kg d'uranium suite au débordement d'une cuve sur le site nucléaire du Tricastin (juillet 2008)", "answer": "Risque majeur d'origine technologique (accident nucléaire)" },
+            { "question": "Cémentation défaillante d'un ouvrage hydraulique menaçant une vallée habitée en aval", "answer": "Risque majeur d'origine technologique (rupture de barrage)" },
+            { "question": "Émanation de gaz radioactif naturel issu du sous-sol granitique dans les habitations mal ventilées", "answer": "Risque majeur d'origine naturelle (radon)" },
+            { "question": "Collision d'un camion-citerne transportant du chlore liquide à proximité d'une zone pavillonnaire", "answer": "Risque majeur d'origine technologique (transport de marchandises dangereuses)" }
+          ]
+        },
+        {
+          "id": "b2_g1_q3",
+          "type": "cloze",
+          "title": "",
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce_template": "<p>Complète la démonstration scientifique permettant de qualifier une situation de risque majeur :</p><p>Pour qu'un risque majeur existe, deux éléments doivent obligatoirement être réunis : d'une part un phénomène potentiellement dangereux appelé [[CLOZE_STEP_0]], et d'autre part la présence de populations, de biens ou d'écosystèmes exposés appelés [[CLOZE_STEP_1]]. Si ce phénomène est lié à l'activité humaine (usine, barrage, transport chimique), il appartient à la famille des risques [[CLOZE_STEP_2]]. Il se distingue des accidents courants par sa [[CLOZE_STEP_3]] fréquence et sa très forte [[CLOZE_STEP_4]].</p>",
+          "indice_etayage": "Mobilise le vocabulaire exact : aléa, enjeux, technologiques, faible, gravité.",
+          "generalFeedback": "Risque majeur = Aléa + Enjeux ; origine humaine = technologique ; profil = faible fréquence + forte gravité.",
+          "etapes": [
+            { "index": 0, "mode": "select", "poids": 1, "bonne_reponse": "aléa", "options": ["aléa", "sinistre", "signal"] },
+            { "index": 1, "mode": "select", "poids": 1, "bonne_reponse": "enjeux", "options": ["enjeux", "secours", "alerte"] },
+            { "index": 2, "mode": "select", "poids": 1, "bonne_reponse": "technologiques", "options": ["technologiques", "naturels", "courants"] },
+            { "index": 3, "mode": "select", "poids": 1, "bonne_reponse": "faible", "options": ["faible", "forte", "constante"] },
+            { "index": 4, "mode": "select", "poids": 1, "bonne_reponse": "gravité", "options": ["gravité", "prévisibilité", "durée"] }
+          ]
+        },
+        {
+          "id": "b2_g1_q4",
+          "type": "ordering",
+          "title": "",
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": false,
+          "enonce": "<p>Ordonne les 4 maillons logiques qui expliquent comment un phénomène naturel ou industriel aboutit à une situation de catastrophe majeure dépassant les capacités de réaction d'une commune. <strong>Attention : un intrus s'est glissé dans la liste.</strong></p>",
+          "indice_etayage": "Pars de l'aléa, ajoute les enjeux, puis les dommages et le débordement des capacités locales.",
+          "generalFeedback": "Ordre logique respecté ; l'absence d'habitation est un intrus.",
+          "items": [
+            { "id": 4001, "text": "Survenue d'un aléa de forte intensité et de faible fréquence (ex. : crue exceptionnelle ou explosion industrielle)", "ordre": 1, "distracteur": false, "feedback": "Étape 1." },
+            { "id": 4002, "text": "Exposition d'enjeux humains, matériels et environnementaux implantés dans la zone d'impact", "ordre": 2, "distracteur": false, "feedback": "Étape 2." },
+            { "id": 4003, "text": "Apparition de dommages graves (victimes nombreuses, destructions d'habitations et d'infrastructures)", "ordre": 3, "distracteur": false, "feedback": "Étape 3." },
+            { "id": 4004, "text": "Dépassement des capacités habituelles de réaction et de secours de la collectivité locale", "ordre": 4, "distracteur": false, "feedback": "Étape 4." },
+            { "id": 4005, "text": "Confinement du phénomène dans une zone désertique totalement dépourvue de population et d'équipement", "ordre": 0, "distracteur": true, "feedback": "Intrus." }
+          ]
+        },
+        {
+          "id": "b2_g1_q5",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C5",
+          "est_essentielle": true,
+          "enonce": "<p>Lors de la fuite d'uranium sur le site nucléaire du Tricastin en juillet 2008 (74 kg rejetés dans l'environnement), le préfet a immédiatement pris des arrêtés interdisant la consommation d'eau, la baignade, la pêche et l'irrigation. Quel argument justifie cette décision préventive ?</p>",
+          "indice_etayage": "Relie l'uranium rejeté à la protection des enjeux sanitaires et agricoles.",
+          "generalFeedback": "Protection immédiate des populations et des cultures contre la contamination par l'uranium.",
+          "answers": [
+            { "text": "Limiter l'exposition des populations et des cultures aux particules toxiques et radioactives d'uranium véhiculées par l'eau.", "fraction": 100, "feedback": "Exact !" },
+            { "text": "Transformer cet accident technologique en risque naturel afin de faciliter l'indemnisation des agriculteurs.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Augmenter la fréquence de l'aléa sur la courbe de Farmer pour le faire passer dans le domaine des risques courants.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Remplacer définitivement l'élaboration du Document d'Information Communal sur les Risques Majeurs par un simple arrêté.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Éviter de déclencher les sirènes du Système d'Alerte et d'Information des Populations dans les communes voisines.", "fraction": 0, "feedback": "Faux." }
+          ]
+        }
+      ],
+      "synthese_flash": "À retenir : Un risque majeur résulte de la rencontre entre un aléa (naturel ou technologique) et des enjeux (populations, biens, environnement) ; il se distingue par une faible fréquence et une très forte gravité. Voyons maintenant comment s'informer localement et reconnaître l'alerte !"
+    },
+    {
+      "id": "grain_2",
+      "titre": "2. Comment s'informer sur les risques majeurs de sa commune et reconnaître l'alerte ?",
+      "est_bonus": false,
+      "statut_initial": "ouvert",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Tu emménages dans une nouvelle commune située en bord de fleuve et à proximité d'une usine chimique. Quel document officiel gratuit élaboré par le maire te permet de connaître les risques majeurs locaux et les consignes de sécurité ?",
+        "options": [
+          "Le Document Unique d'Évaluation des Risques Professionnels (DUERP)",
+          "Le Document d'Information Communal sur les Risques Majeurs (DICRIM)",
+          "Le Plan Particulier de Mise en Sûreté (PPMS)"
+        ],
+        "correct": 1,
+        "explication": "Le DICRIM est établi par le maire et consultable en mairie pour informer tous les citoyens."
+      },
+      "capsule_html": "<p style=\"line-height:1.65;\">Tout citoyen a un <strong>droit à l'information</strong> sur les risques majeurs auxquels il est exposé sur son lieu de vie ou de travail, et doit savoir reconnaître les signaux du <strong>Système d'Alerte et d'Information des Populations (SAIP)</strong>.</p><svg viewBox=\"0 0 760 250\" style=\"max-width:100%;height:auto;display:block;margin:14px auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;\" xmlns=\"http://www.w3.org/2000/svg\">\n  <style>\n    @keyframes wavePulse { 0%, 100% { stroke-width: 3; } 50% { stroke-width: 5; } }\n    .wave-anim { animation: wavePulse 1.4s ease-in-out infinite; }\n  </style>\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"36\" fill=\"#991b1b\" rx=\"9\"/>\n  <text x=\"380\" y=\"23\" fill=\"#ffffff\" font-family=\"Arial,sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">SIGNAL NATIONAL D'ALERTE AUX POPULATIONS (SAIP) &amp; FR-ALERT</text>\n  <rect x=\"18\" y=\"48\" width=\"490\" height=\"186\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"2\" rx=\"8\"/>\n  <rect x=\"18\" y=\"48\" width=\"490\" height=\"28\" fill=\"#dc2626\" rx=\"7\"/>\n  <text x=\"263\" y=\"67\" fill=\"#ffffff\" font-family=\"Arial,sans-serif\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">DÉBUT D'ALERTE : 3 SÉQUENCES DE 1 min 41 s (SON MODULÉ)</text>\n  <rect x=\"30\" y=\"88\" width=\"128\" height=\"58\" fill=\"#ffffff\" stroke=\"#fca5a5\" rx=\"6\"/>\n  <text x=\"94\" y=\"104\" fill=\"#991b1b\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">Séquence 1 : 1 min 41 s</text>\n  <path d=\"M 40 132 Q 52 112 64 132 T 88 132 T 112 132 T 136 132\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3\" class=\"wave-anim\"/>\n  <text x=\"173\" y=\"114\" fill=\"#7f1d1d\" font-family=\"Arial,sans-serif\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Silence</text>\n  <text x=\"173\" y=\"128\" fill=\"#7f1d1d\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">5 s</text>\n  <rect x=\"188\" y=\"88\" width=\"128\" height=\"58\" fill=\"#ffffff\" stroke=\"#fca5a5\" rx=\"6\"/>\n  <text x=\"252\" y=\"104\" fill=\"#991b1b\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">Séquence 2 : 1 min 41 s</text>\n  <path d=\"M 198 132 Q 210 112 222 132 T 246 132 T 270 132 T 294 132\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3\" class=\"wave-anim\"/>\n  <text x=\"331\" y=\"114\" fill=\"#7f1d1d\" font-family=\"Arial,sans-serif\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Silence</text>\n  <text x=\"331\" y=\"128\" fill=\"#7f1d1d\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">5 s</text>\n  <rect x=\"346\" y=\"88\" width=\"128\" height=\"58\" fill=\"#ffffff\" stroke=\"#fca5a5\" rx=\"6\"/>\n  <text x=\"410\" y=\"104\" fill=\"#991b1b\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">Séquence 3 : 1 min 41 s</text>\n  <path d=\"M 356 132 Q 368 112 380 132 T 404 132 T 428 132 T 452 132\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3\" class=\"wave-anim\"/>\n  <rect x=\"30\" y=\"158\" width=\"466\" height=\"64\" fill=\"#ffffff\" stroke=\"#fecaca\" rx=\"6\"/>\n  <text x=\"263\" y=\"176\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">4 réflexes généraux immédiats dès le signal (ou notification FR-Alert) :</text>\n  <text x=\"263\" y=\"194\" fill=\"#1e293b\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" text-anchor=\"middle\">1. Se mettre à l'abri dans le bâtiment le plus proche   •   2. Écouter les consignes (radio/TV/mairie)</text>\n  <text x=\"263\" y=\"211\" fill=\"#dc2626\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">3. NE PAS aller chercher les enfants à l'école (PPMS)   •   4. NE PAS téléphoner (libérer les réseaux)</text>\n  <rect x=\"524\" y=\"48\" width=\"218\" height=\"186\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\" rx=\"8\"/>\n  <rect x=\"524\" y=\"48\" width=\"218\" height=\"28\" fill=\"#16a34a\" rx=\"7\"/>\n  <text x=\"633\" y=\"67\" fill=\"#ffffff\" font-family=\"Arial,sans-serif\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">FIN D'ALERTE : 30 s CONTINU</text>\n  <rect x=\"540\" y=\"88\" width=\"186\" height=\"58\" fill=\"#ffffff\" stroke=\"#86efac\" rx=\"6\"/>\n  <text x=\"633\" y=\"106\" fill=\"#15803d\" font-family=\"Arial,sans-serif\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Son continu de 30 secondes</text>\n  <line x1=\"556\" y1=\"128\" x2=\"710\" y2=\"128\" stroke=\"#16a34a\" stroke-width=\"4\"/>\n  <text x=\"633\" y=\"168\" fill=\"#166534\" font-family=\"Arial,sans-serif\" font-size=\"10.5\" font-weight=\"bold\" text-anchor=\"middle\">Le danger immédiat est écarté.</text>\n  <text x=\"633\" y=\"186\" fill=\"#334155\" font-family=\"Arial,sans-serif\" font-size=\"10\" text-anchor=\"middle\">Sortir prudemment en respectant</text>\n  <text x=\"633\" y=\"201\" fill=\"#334155\" font-family=\"Arial,sans-serif\" font-size=\"10\" text-anchor=\"middle\">les consignes des secours et</text>\n  <text x=\"633\" y=\"216\" fill=\"#334155\" font-family=\"Arial,sans-serif\" font-size=\"10\" text-anchor=\"middle\">des autorités locales.</text>\n</svg><div style=\"background:#f8fafc;border-left:4px solid #0284c7;padding:12px 15px;border-radius:8px;margin-bottom:12px;\"><strong>⚙️ Mécanisme d'information et d'alerte : du DICRIM au signal national SAIP</strong><ul style=\"margin:6px 0 0 18px;line-height:1.6;\"><li><strong>Information préventive locale — Le DICRIM et Géorisques :</strong> le <strong>Document d'Information Communal sur les Risques Majeurs (DICRIM)</strong> est réalisé par le maire et <strong>consultable librement en mairie</strong> (et en ligne, en complément du site national <em>Géorisques</em>). Il recense les risques naturels et technologiques de la commune, explique comment reconnaître l'alerte et précise les consignes à appliquer <strong>avant, pendant et après</strong> l'événement.</li><li><strong>Les 4 vecteurs du Système d'Alerte et d'Information des Populations (SAIP) :</strong> permet d'avertir une population d'un danger imminent via : 1) les <strong>sirènes fixes</strong> ; 2) le dispositif <strong>FR-Alert</strong> (envoi direct de notifications prioritaires sur les téléphones portables présents dans la zone de danger, sans inscription ni application) ; 3) les <strong>équipements mobiles d'alerte</strong> (véhicules équipés de haut-parleurs) ; 4) le <strong>porte-à-porte</strong> par les forces de l'ordre ou les secours.</li><li><strong>Caractéristiques acoustiques du signal national d'alerte :</strong><br>• <em>Début d'alerte :</em> <strong>3 séquences de 1 minute 41 secondes</strong> chacune d'un <strong>son modulé</strong> (montant et descendant), séparées par des intervalles de silence de <strong>5 secondes</strong>.<br>• <em>Fin d'alerte :</em> un <strong>son continu de 30 secondes</strong> indiquant que le danger immédiat est écarté.</li></ul></div><div style=\"background:#f0fdf4;border-left:4px solid #16a34a;padding:12px 15px;border-radius:8px;margin-bottom:12px;\"><strong>🧠 À retenir + Moyen mnémotechnique : « DICRIM-Mairie / 3 × 1 min 41 s Modulé / 30 s Continu »</strong><ul style=\"margin:6px 0 0 18px;line-height:1.6;\"><li><strong>DICRIM :</strong> <strong>D</strong>ocument d'<strong>I</strong>nformation <strong>C</strong>ommunal sur les <strong>RI</strong>sques <strong>M</strong>ajeurs → disponible en <strong>mairie</strong>.</li><li><strong>3 × 1 min 41 s (modulé) :</strong> signal de <strong>début d'alerte</strong> (+ notification <strong>FR-Alert</strong> géolocalisée sur smartphone).</li><li><strong>30 s (continu) :</strong> signal de <strong>fin d'alerte</strong>.</li></ul></div><div style=\"background:#fef2f2;border-left:4px solid #dc2626;padding:12px 15px;border-radius:8px;\"><strong>🛡️ Prévention / Intérêt citoyen</strong><p style=\"margin:6px 0 0 0;line-height:1.6;\">Connaître le DICRIM de sa commune avant toute crise permet d'éviter la panique, d'identifier les zones refuges ou points de rassemblement et d'appliquer immédiatement les gestes qui sauvent dès les premières secondes du signal modulé ou de la notification FR-Alert.</p></div>",
+      "questions": [
+        {
+          "id": "b2_g2_q1",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": true,
+          "enonce": "<p>Un habitant s'interroge sur l'utilité de consulter le <strong>DICRIM</strong> (Document d'Information Communal sur les Risques Majeurs) alors qu'il existe déjà des sirènes d'alerte et des pompiers dans sa ville. Quelle explication justifie l'intérêt de ce document pour le citoyen ?</p>",
+          "indice_etayage": "Relie l'anticipation (avant la crise) à l'efficacité des réactions citoyennes.",
+          "generalFeedback": "Le DICRIM informe préventivement sur les risques communaux et les consignes avant, pendant et après la catastrophe.",
+          "answers": [
+            { "text": "Il permet au citoyen de connaître à l'avance les risques de sa commune et les consignes de sécurité à appliquer avant, pendant et après l'événement.", "fraction": 100, "feedback": "Exact !" },
+            { "text": "Il remplace l'intervention des sapeurs-pompiers et des services de secours préfectoraux lors d'une catastrophe naturelle.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il autorise chaque habitant à circuler librement en voiture dans les zones inondées ou évacuées par arrêté préfectoral.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il constitue le registre médical obligatoire suivi par le médecin du travail pour les salariés exposés aux risques chimiques.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il déclenche automatiquement une alerte sonore sur tous les téléphones portables de la commune dès qu'un orage approche.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "b2_g2_q2",
+          "type": "matching",
+          "title": "",
+          "points": 1,
+          "competence_code": "C1",
+          "est_essentielle": true,
+          "enonce": "<p>Associe chaque outil ou signal du Système d'Alerte et d'Information des Populations (SAIP) à sa caractéristique exacte.</p>",
+          "indice_etayage": "Distingue les 4 outils d'alerte et les 2 signaux sonores.",
+          "generalFeedback": "Associations exactes.",
+          "subquestions": [
+            { "question": "Signal sonore de début d'alerte aux populations", "answer": "3 séquences de 1 min 41 s d'un son modulé (montant et descendant) séparées par 5 s de silence" },
+            { "question": "Signal sonore de fin d'alerte aux populations", "answer": "Son continu d'une durée de 30 secondes indiquant que le danger est écarté" },
+            { "question": "Dispositif FR-Alert du SAIP", "answer": "Envoi d'une notification d'alerte directement sur les téléphones portables présents dans la zone de danger" },
+            { "question": "Équipement mobile d'alerte et porte-à-porte", "answer": "Diffusion locale de consignes par véhicules équipés de haut-parleurs ou passage direct des autorités" },
+            { "question": "DICRIM (Document d'Information Communal sur les Risques Majeurs)", "answer": "Document d'information préventive élaboré par le maire et consultable en mairie" }
+          ]
+        },
+        {
+          "id": "b2_g2_q3",
+          "type": "cloze",
+          "title": "",
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce_template": "<p>Complète l'explication du fonctionnement du dispositif <strong>FR-Alert</strong> et du signal sonore national :</p><p>Intégré au Système d'Alerte et d'Information des Populations (SAIP), le dispositif [[CLOZE_STEP_0]] permet d'avertir en temps réel toute personne détenant un téléphone portable dans une zone confrontée à un danger imminent, sans nécessiter d'inscription préalable. En parallèle, lorsque les sirènes retentissent, le début d'alerte se reconnaît à un son [[CLOZE_STEP_1]] répété [[CLOZE_STEP_2]] fois pendant 1 min 41 s, tandis que la fin d'alerte correspond à un son [[CLOZE_STEP_3]] de 30 secondes.</p>",
+          "indice_etayage": "FR-Alert, modulé, 3, continu.",
+          "generalFeedback": "FR-Alert complète les sirènes SAIP.",
+          "etapes": [
+            { "index": 0, "mode": "select", "poids": 1, "bonne_reponse": "FR-Alert", "options": ["FR-Alert", "DICRIM", "PPMS"] },
+            { "index": 1, "mode": "select", "poids": 1, "bonne_reponse": "modulé", "options": ["modulé", "continu", "intermittent court"] },
+            { "index": 2, "mode": "select", "poids": 1, "bonne_reponse": "3", "options": ["3", "2", "5"] },
+            { "index": 3, "mode": "select", "poids": 1, "bonne_reponse": "continu", "options": ["continu", "modulé", "pulsé"] }
+          ]
+        },
+        {
+          "id": "b2_g2_q4",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C5",
+          "est_essentielle": true,
+          "enonce": "<p>Quel intérêt majeur justifie le déploiement du dispositif <strong>FR-Alert</strong> en complément des sirènes fixes traditionnelles du réseau national d'alerte ?</p>",
+          "indice_etayage": "Compare un simple son de sirène à une notification écrite géolocalisée.",
+          "generalFeedback": "FR-Alert informe immédiatement sur la nature du danger et la conduite à tenir.",
+          "answers": [
+            { "text": "Il touche instantanément les personnes équipées d'un mobile dans la zone ciblée en précisant la nature du danger et la conduite à tenir.", "fraction": 100, "feedback": "Exact !" },
+            { "text": "Il permet aux habitants d'appeler simultanément les pompiers et leurs proches sans saturer les réseaux téléphoniques.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il remplace automatiquement l'exercice annuel de simulation du Plan Particulier de Mise en Sûreté dans les lycées.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il coupe à distance l'alimentation électrique et les arrivées de gaz dans toutes les habitations de la commune.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il supprime l'obligation pour les mairies de rédiger et de mettre à disposition le DICRIM auprès des administrés.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "b2_g2_q5",
+          "type": "ordering",
+          "title": "",
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": false,
+          "enonce": "<p>Reconstitue la chronologie complète d'un épisode d'alerte aux populations via le réseau national des sirènes SAIP. <strong>Attention : un intrus (essai mensuel) s'est glissé dans la liste.</strong></p>",
+          "indice_etayage": "3 séquences modulées séparées par 5 s, puis 30 s continu.",
+          "generalFeedback": "Chronologie officielle du signal SAIP.",
+          "items": [
+            { "id": 4011, "text": "Émission de la 1re séquence de 1 min 41 s de son modulé (montant et descendant)", "ordre": 1, "distracteur": false, "feedback": "Étape 1." },
+            { "id": 4012, "text": "Interruption par un silence de 5 secondes suivie de la 2e séquence modulée de 1 min 41 s", "ordre": 2, "distracteur": false, "feedback": "Étape 2." },
+            { "id": 4013, "text": "Nouveau silence de 5 secondes suivi de la 3e et dernière séquence modulée de 1 min 41 s", "ordre": 3, "distracteur": false, "feedback": "Étape 3." },
+            { "id": 4014, "text": "Émission du signal de fin d'alerte : son continu de 30 secondes une fois le danger écarté", "ordre": 4, "distracteur": false, "feedback": "Étape 4." },
+            { "id": 4015, "text": "Émission d'une unique séquence de test le premier mercredi du mois à midi", "ordre": 0, "distracteur": true, "feedback": "Intrus." }
+          ]
+        }
+      ],
+      "synthese_flash": "À retenir : Chaque commune informe ses habitants via le DICRIM (consultable en mairie) et alerte la population par le SAIP (FR-Alert et sirènes : 3 × 1 min 41 s modulé au début, 30 s continu à la fin). Voyons maintenant quelle conduite tenir et comment fonctionne le PPMS au lycée !"
+    },    {
+      "id": "grain_3",
+      "titre": "3. Quelle conduite adopter face à un risque majeur et comment s'organise le PPMS au lycée ?",
+      "est_bonus": false,
+      "est_grain_synthese_finale": true,
+      "statut_initial": "ouvert",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Lors d'une inondation soudaine dans ta commune, tu es au rez-de-chaussée de ton logement et tu dois récupérer des papiers dans ta voiture garée au sous-sol. Que dois-tu faire ?",
+        "options": [
+          "Descendre rapidement au parking souterrain avant que l'eau n'atteigne la porte.",
+          "Ne jamais descendre dans les caves ou parkings souterrains et monter immédiatement aux étages supérieurs.",
+          "Prendre ta voiture pour quitter la commune tant que la hauteur d'eau sur la route reste inférieure à 30 cm."
+        ],
+        "correct": 1,
+        "explication": "En cas d'inondation, les caves et parkings souterrains sont des pièges mortels et moins de 30 cm d'eau suffisent à emporter un véhicule."
+      },
+      "capsule_html": "<p style=\"line-height:1.65;\">Dès le déclenchement de l'alerte, la survie repose sur l'application immédiate des <strong>4 consignes générales</strong>, des <strong>consignes spécifiques</strong> au risque concerné et, en milieu scolaire, du <strong>Plan Particulier de Mise en Sûreté (PPMS)</strong>.</p><div style=\"background:#f8fafc;border-left:4px solid #0284c7;padding:12px 15px;border-radius:8px;margin-bottom:12px;\"><strong>⚙️ Mécanisme de sauvegarde : consignes générales, spécifiques et postures PPMS</strong><ul style=\"margin:6px 0 0 18px;line-height:1.6;\"><li><strong>Les 4 consignes générales immédiates (quel que soit le risque) :</strong><br>1. <strong>Se mettre à l'abri</strong> dans le bâtiment le plus proche ;<br>2. <strong>Écouter les instructions</strong> (radio locale, télévision, consignes officielles) ;<br>3. <strong>Ne pas aller chercher les enfants à l'école</strong> (ils sont pris en charge par l'équipe éducative dans le cadre du PPMS) ;<br>4. <strong>Ne pas téléphoner</strong> (afin de ne pas saturer les réseaux nécessaires aux secours).</li><li><strong>Consignes spécifiques par aléa :</strong><br>• <em>Feu de forêt (comme dans les Corbières) :</em> alerter les pompiers (18 ou 112), dégager les voies de circulation pour les secours, <strong>fermer le gaz et couper l'électricité</strong>, <strong>calfeutrer les issues</strong> (portes, fenêtres, aérations avec linges humides) et <strong>ne jamais s'exposer aux flammes</strong> (rester dans un bâtiment maçonné plutôt que fuir en voiture).<br>• <em>Inondation :</em> couper l'électricité et le gaz, obstruer les entrées d'eau, <strong>gagner les hauteurs (étages)</strong> ; ne jamais descendre dans les parkings souterrains ni les caves ; ne pas s'engager en zone inondée à pied ou en voiture (<strong>moins de 30 cm d'eau</strong> peut emporter un véhicule).<br>• <em>Tempête et vent violent :</em> ranger ou fixer les objets sensibles au vent, ne pas s'approcher des arbres ni des lignes électriques tombées à terre.</li><li><strong>Le Plan Particulier de Mise en Sûreté (PPMS) en établissement scolaire :</strong><br>Plan d'organisation interne déclenché par le <strong>chef d'établissement</strong> pour protéger les élèves et les personnels jusqu'à l'arrivée des secours (testé par un <strong>exercice annuel</strong>). Il prévoit <strong>4 postures adaptées</strong> :<br>1. <em>Mise à l'abri simple :</em> tempête, orage violent, inondation rapide ;<br>2. <em>Mise à l'abri améliorée (confinement) :</em> accident chimique ou radiologique (fermeture des aérations et calfeutrage) ;<br>3. <em>Évacuation vers un point de regroupement distant :</em> rupture de barrage, éruption volcanique, mouvement de terrain, séisme (après les secousses) ;<br>4. <em>S'échapper / Se cacher :</em> menace majeure de type attentat ou intrusion.</li></ul></div><div style=\"background:#f0fdf4;border-left:4px solid #16a34a;padding:12px 15px;border-radius:8px;margin-bottom:12px;\"><strong>🧠 À retenir + Moyen mnémotechnique : « A-E-E-T » (Abri – Écouter – pas d'École – pas de Téléphone)</strong><ul style=\"margin:6px 0 0 18px;line-height:1.6;\"><li><strong>A-E-E-T :</strong> <strong>A</strong>bri immédiat, <strong>É</strong>couter la radio, pas d'<strong>É</strong>cole (PPMS), pas de <strong>T</strong>éléphone.</li><li><strong>Inondation = Hauteur / Chimique = Confinement / Séisme-Barrage = Évacuation.</strong></li></ul></div><div style=\"background:#fef2f2;border-left:4px solid #dc2626;padding:12px 15px;border-radius:8px;\"><strong>🛡️ Retour sur la situation d'ouverture : Incendie dans l'Aube (Corbières)</strong><p style=\"margin:6px 0 0 0;line-height:1.6;\">Face au mégafeu de forêt de Ribaute (risque majeur d'origine naturelle), les habitants des 17 communes concernées devaient alerter les secours, dégager les accès pour les engins de lutte, fermer le gaz et l'électricité, calfeutrer les ouvertures des habitations en dur et ne pas tenter de fuir au milieu des fumées et des flammes.</p></div><div class=\"carte-heuristique-b2\" data-carte-heuristique=\"b2\" style=\"background:#f8fafc;border:2px solid #0284c7;border-radius:14px;padding:16px;margin:18px 0;box-shadow:0 8px 22px rgba(15,23,42,0.08);\">\n  <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#0f172a;color:#ffffff;padding:12px 16px;border-radius:10px;margin-bottom:14px;\">\n    <div>\n      <div style=\"font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#38bdf8;font-weight:bold;\">Carte heuristique graphique arborescente • Module B2</div>\n      <div style=\"font-size:16px;font-weight:bold;margin-top:2px;\">Les risques majeurs (Seconde Bac Pro)</div>\n    </div>\n    <div style=\"display:flex;flex-wrap:wrap;gap:8px;\">\n      <button type=\"button\" data-carte-action=\"expand-all\" style=\"background:#1e293b;color:#f8fafc;border:1px solid #475569;padding:6px 11px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;\">➕ Tout déplier</button>\n      <button type=\"button\" data-carte-action=\"collapse-all\" style=\"background:#1e293b;color:#f8fafc;border:1px solid #475569;padding:6px 11px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;\">➖ Tout replier</button>\n      <button type=\"button\" data-carte-action=\"fullscreen\" style=\"background:#0284c7;color:#ffffff;border:1px solid #0369a1;padding:6px 12px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer;\">⛶ Plein écran paysage</button>\n    </div>\n  </div>\n  <div style=\"background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:14px;overflow-x:auto;\">\n    <svg viewBox=\"0 0 920 340\" style=\"width:100%;min-width:680px;height:auto;display:block;\" xmlns=\"http://www.w3.org/2000/svg\">\n      <defs>\n        <marker id=\"arrB2Blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0284c7\"/></marker>\n        <marker id=\"arrB2Green\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#16a34a\"/></marker>\n        <marker id=\"arrB2Red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker>\n        <marker id=\"arrB2Amber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#d97706\"/></marker>\n      </defs>\n      <path d=\"M 350 170 C 290 170, 280 65, 232 65\" fill=\"none\" stroke=\"#0284c7\" stroke-width=\"2.5\" marker-end=\"url(#arrB2Blue)\"/>\n      <path d=\"M 350 170 C 290 170, 280 272, 232 272\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2.5\" marker-end=\"url(#arrB2Green)\"/>\n      <path d=\"M 570 170 C 630 170, 640 62, 686 62\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#arrB2Red)\"/>\n      <path d=\"M 570 170 C 630 170, 640 170, 686 170\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"2.5\" marker-end=\"url(#arrB2Amber)\"/>\n      <path d=\"M 570 170 C 630 170, 640 278, 686 278\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrB2Blue)\"/>\n      <line x1=\"120\" y1=\"98\" x2=\"120\" y2=\"124\" stroke=\"#0284c7\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\"/>\n      <line x1=\"120\" y1=\"242\" x2=\"120\" y2=\"262\" stroke=\"#16a34a\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\"/>\n      <rect x=\"350\" y=\"120\" width=\"220\" height=\"100\" rx=\"14\" fill=\"#0f172a\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n      <text x=\"460\" y=\"146\" fill=\"#38bdf8\" font-family=\"Arial,sans-serif\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">MODULE B2 — PSE (2de Bac Pro)</text>\n      <text x=\"460\" y=\"167\" fill=\"#ffffff\" font-family=\"Arial,sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Les risques majeurs</text>\n      <text x=\"460\" y=\"186\" fill=\"#cbd5e1\" font-family=\"Arial,sans-serif\" font-size=\"10.2\" text-anchor=\"middle\">Aléa + Enjeux • Courbe de Farmer</text>\n      <text x=\"460\" y=\"202\" fill=\"#94a3b8\" font-family=\"Arial,sans-serif\" font-size=\"10\" text-anchor=\"middle\">DICRIM • SAIP / FR-Alert • PPMS</text>\n      <rect x=\"12\" y=\"18\" width=\"218\" height=\"80\" rx=\"10\" fill=\"#f0f9ff\" stroke=\"#0284c7\" stroke-width=\"2.2\"/>\n      <text x=\"121\" y=\"37\" fill=\"#0369a1\" font-family=\"Arial,sans-serif\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\">1. DÉFINITION &amp; CRITÈRES</text>\n      <text x=\"121\" y=\"54\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10.2\">• Aléa + Enjeux exposés = Risque majeur</text>\n      <text x=\"121\" y=\"69\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10.2\">• Faible fréquence + Très forte gravité</text>\n      <text x=\"121\" y=\"84\" fill=\"#0369a1\" font-family=\"Arial,sans-serif\" font-size=\"10\" font-weight=\"bold\">• Dépasse les capacités de réaction</text>\n      <rect x=\"24\" y=\"124\" width=\"194\" height=\"44\" rx=\"8\" fill=\"#ffffff\" stroke=\"#7dd3fc\" stroke-width=\"1.5\"/>\n      <text x=\"121\" y=\"141\" fill=\"#0369a1\" font-family=\"Arial,sans-serif\" font-size=\"10.2\" font-weight=\"bold\" text-anchor=\"middle\">2 grandes familles de risques</text>\n      <text x=\"121\" y=\"156\" fill=\"#334155\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" text-anchor=\"middle\">Naturels (12) vs Technologiques (6)</text>\n      <rect x=\"12\" y=\"182\" width=\"218\" height=\"60\" rx=\"10\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2.2\"/>\n      <text x=\"121\" y=\"201\" fill=\"#15803d\" font-family=\"Arial,sans-serif\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\">2. INFORMATION PRÉVENTIVE</text>\n      <text x=\"121\" y=\"218\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10.2\">• DICRIM (consultable en mairie)</text>\n      <text x=\"121\" y=\"233\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10.2\">• Portail national Géorisques</text>\n      <rect x=\"24\" y=\"262\" width=\"194\" height=\"54\" rx=\"8\" fill=\"#ffffff\" stroke=\"#86efac\" stroke-width=\"1.5\"/>\n      <text x=\"121\" y=\"279\" fill=\"#15803d\" font-family=\"Arial,sans-serif\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Contenu du DICRIM</text>\n      <text x=\"121\" y=\"294\" fill=\"#334155\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" text-anchor=\"middle\">Risques locaux, signaux d'alerte</text>\n      <text x=\"121\" y=\"307\" fill=\"#334155\" font-family=\"Arial,sans-serif\" font-size=\"9.5\" text-anchor=\"middle\">et consignes avant / pendant / après</text>\n      <rect x=\"688\" y=\"18\" width=\"220\" height=\"84\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n      <text x=\"798\" y=\"37\" fill=\"#b91c1c\" font-family=\"Arial,sans-serif\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\">3. ALERTE POPULATIONS (SAIP)</text>\n      <text x=\"798\" y=\"54\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">• Sirène début : 3 × 1 min 41 s (modulé)</text>\n      <text x=\"798\" y=\"69\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">• Fin d'alerte : 30 s (son continu)</text>\n      <text x=\"798\" y=\"84\" fill=\"#b91c1c\" font-family=\"Arial,sans-serif\" font-size=\"10\" font-weight=\"bold\">• FR-Alert (notification mobile géolocalisée)</text>\n      <rect x=\"688\" y=\"122\" width=\"220\" height=\"94\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#d97706\" stroke-width=\"2.2\"/>\n      <text x=\"798\" y=\"140\" fill=\"#b45309\" font-family=\"Arial,sans-serif\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\">4. CONDUITES À TENIR</text>\n      <text x=\"798\" y=\"156\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">• 4 réflexes : abri, radio, pas d'école, pas tél.</text>\n      <text x=\"798\" y=\"171\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">• Feu de forêt : calfeutrer, couper gaz/élec</text>\n      <text x=\"798\" y=\"186\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">• Inondation : monter en hauteur (jamais cave)</text>\n      <text x=\"798\" y=\"201\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">• Tempête : rentrer objets, fuir arbres/câbles</text>\n      <rect x=\"688\" y=\"234\" width=\"220\" height=\"84\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2.2\"/>\n      <text x=\"798\" y=\"253\" fill=\"#1d4ed8\" font-family=\"Arial,sans-serif\" font-size=\"11.5\" font-weight=\"bold\" text-anchor=\"middle\">5. PPMS (MILIEU SCOLAIRE)</text>\n      <text x=\"798\" y=\"270\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">• Déclenché par le chef d'établissement</text>\n      <text x=\"798\" y=\"285\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">• 4 postures : abri simple, confinement,</text>\n      <text x=\"798\" y=\"299\" fill=\"#0f172a\" font-family=\"Arial,sans-serif\" font-size=\"10\">  évacuation ou s'échapper/se cacher</text>\n    </svg>\n  </div>\n  <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;\">\n    <details style=\"background:#f0f9ff;border-left:4px solid #0284c7;border-radius:8px;padding:10px 12px;\">\n      <summary style=\"cursor:pointer;font-weight:bold;color:#0369a1;\">1. Caractéristiques &amp; familles de risques majeurs</summary>\n      <div style=\"margin-top:8px;font-size:13px;line-height:1.55;\">\n        <details style=\"background:#ffffff;border:1px solid #bae6fd;border-radius:6px;padding:6px 10px;margin-bottom:6px;\">\n          <summary style=\"cursor:pointer;font-weight:600;color:#0284c7;\">Aléa + Enjeux &amp; Courbe de Farmer</summary>\n          <ul style=\"margin:5px 0 0 16px;\">\n            <li><strong>Risque majeur :</strong> rencontre d'un <strong>aléa</strong> (événement dangereux) et d'<strong>enjeux</strong> (populations, biens, environnement).</li>\n            <li><strong>2 critères (Farmer) :</strong> <strong>faible fréquence</strong> et <strong>gravité élevée</strong> dépassant les capacités de réaction de la société.</li>\n          </ul>\n        </details>\n        <details style=\"background:#ffffff;border:1px solid #bae6fd;border-radius:6px;padding:6px 10px;\">\n          <summary style=\"cursor:pointer;font-weight:600;color:#0284c7;\">Risques naturels vs technologiques</summary>\n          <ul style=\"margin:5px 0 0 16px;\">\n            <li><strong>Naturels :</strong> inondation, feu de forêt, tempête, cyclone, séisme, mouvement de terrain, avalanche, éruption volcanique, radon, sécheresse, risques littoraux.</li>\n            <li><strong>Technologiques (activité humaine) :</strong> accident industriel, accident nucléaire, rupture de barrage, transport de marchandises dangereuses (TMD), canalisations TMD, risque minier.</li>\n          </ul>\n        </details>\n      </div>\n    </details>\n    <details style=\"background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:10px 12px;\">\n      <summary style=\"cursor:pointer;font-weight:bold;color:#15803d;\">2. Information locale (DICRIM) &amp; Alerte (SAIP)</summary>\n      <div style=\"margin-top:8px;font-size:13px;line-height:1.55;\">\n        <details style=\"background:#ffffff;border:1px solid #bbf7d0;border-radius:6px;padding:6px 10px;margin-bottom:6px;\">\n          <summary style=\"cursor:pointer;font-weight:600;color:#16a34a;\">Le DICRIM et Géorisques</summary>\n          <ul style=\"margin:5px 0 0 16px;\">\n            <li><strong>DICRIM :</strong> Document d'Information Communal sur les Risques Majeurs, élaboré par le maire et consultable en mairie.</li>\n            <li>Informe sur les risques locaux, l'alerte et les consignes avant, pendant et après l'événement.</li>\n          </ul>\n        </details>\n        <details style=\"background:#ffffff;border:1px solid #fecaca;border-radius:6px;padding:6px 10px;\">\n          <summary style=\"cursor:pointer;font-weight:600;color:#dc2626;\">Outils et signaux du SAIP</summary>\n          <ul style=\"margin:5px 0 0 16px;\">\n            <li><strong>Outils :</strong> sirènes fixes, <strong>FR-Alert</strong> (notifications sur téléphones portables en zone de danger), équipements mobiles d'alerte, porte-à-porte.</li>\n            <li><strong>Signal national :</strong> début = <strong>3 séquences de 1 min 41 s</strong> (son modulé, séparées par 5 s de silence) ; fin = <strong>son continu de 30 s</strong>.</li>\n          </ul>\n        </details>\n      </div>\n    </details>\n    <details style=\"background:#fffbeb;border-left:4px solid #d97706;border-radius:8px;padding:10px 12px;\">\n      <summary style=\"cursor:pointer;font-weight:bold;color:#b45309;\">3. Conduites à tenir &amp; PPMS scolaire</summary>\n      <div style=\"margin-top:8px;font-size:13px;line-height:1.55;\">\n        <details style=\"background:#ffffff;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;margin-bottom:6px;\">\n          <summary style=\"cursor:pointer;font-weight:600;color:#b45309;\">Consignes générales &amp; spécifiques</summary>\n          <ul style=\"margin:5px 0 0 16px;\">\n            <li><strong>4 réflexes :</strong> se mettre à l'abri, écouter la radio/consignes, ne pas aller chercher les enfants à l'école, ne pas téléphoner.</li>\n            <li><strong>Inondation :</strong> gagner les hauteurs (étages), couper électricité/gaz, ne jamais descendre en cave/parking ni s'engager en voiture (30 cm d'eau emportent un véhicule).</li>\n            <li><strong>Feu de forêt :</strong> alerter les pompiers, dégager les voies, couper gaz/électricité, calfeutrer les issues, ne pas s'exposer aux flammes.</li>\n          </ul>\n        </details>\n        <details style=\"background:#ffffff;border:1px solid #bfdbfe;border-radius:6px;padding:6px 10px;\">\n          <summary style=\"cursor:pointer;font-weight:600;color:#2563eb;\">Le PPMS (exercice annuel)</summary>\n          <ul style=\"margin:5px 0 0 16px;\">\n            <li>Déclenché par le <strong>chef d'établissement</strong> pour protéger élèves et personnels jusqu'à l'arrivée des secours.</li>\n            <li><strong>4 postures :</strong> mise à l'abri simple (tempête/inondation), mise à l'abri améliorée/confinement (accident chimique/radiologique), évacuation (rupture de barrage/séisme), s'échapper/se cacher (intrusion/attentat).</li>\n          </ul>\n        </details>\n      </div>\n    </details>\n  </div>\n</div>",
+      "questions": [
+        {
+          "id": "b2_g3_q1",
+          "type": "multichoice",
+          "title": "",
+          "single": false,
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": true,
+          "enonce": "<p>Dès l'émission du signal national d'alerte aux populations, quelles sont les <strong>DEUX consignes générales</strong> impérativement à respecter quel que soit le risque majeur ?</p>",
+          "indice_etayage": "Vérifie les règles concernant l'école et le téléphone.",
+          "generalFeedback": "Ne pas aller chercher les enfants à l'école (PPMS) et ne pas téléphoner.",
+          "answers": [
+            { "text": "Ne pas aller chercher les enfants à l'école car ils sont pris en charge dans le cadre du PPMS.", "fraction": 50, "feedback": "Exact !" },
+            { "text": "Appeler immédiatement tous ses proches par téléphone pour vérifier qu'ils ont bien entendu la sirène.", "fraction": -50, "feedback": "Faux." },
+            { "text": "Ne pas téléphoner afin de préserver la disponibilité des réseaux pour les services de secours.", "fraction": 50, "feedback": "Exact !" },
+            { "text": "Prendre systématiquement son véhicule personnel pour quitter la commune le plus vite possible.", "fraction": -50, "feedback": "Faux." },
+            { "text": "Ouvrir en grand toutes les fenêtres et bouches d'aération pour évacuer la pression atmosphérique.", "fraction": -50, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "b2_g3_q2",
+          "type": "matching",
+          "title": "",
+          "points": 1,
+          "competence_code": "C4",
+          "est_essentielle": true,
+          "enonce": "<p>Associe chaque risque majeur ou menace en milieu scolaire à la posture réglementaire prévue dans le <strong>Plan Particulier de Mise en Sûreté (PPMS)</strong>.</p>",
+          "indice_etayage": "Distingue mise à l'abri simple, confinement, évacuation et s'échapper/se cacher.",
+          "generalFeedback": "Postures PPMS exactes.",
+          "subquestions": [
+            { "question": "Tempête violente ou inondation rapide autour du lycée", "answer": "Mise à l'abri simple dans les locaux sécurisés de l'établissement" },
+            { "question": "Accident industriel chimique ou radiologique avec nuage toxique à proximité", "answer": "Mise à l'abri améliorée (confinement avec arrêt de la ventilation et calfeutrage)" },
+            { "question": "Rupture de barrage, éruption volcanique, mouvement de terrain ou séisme", "answer": "Évacuation vers un point de regroupement distant hors de la zone menacée" },
+            { "question": "Menace majeure d'attentat ou d'intrusion armée dans l'établissement", "answer": "S'échapper ou se cacher en silence selon les consignes du PPMS" }
+          ]
+        },
+        {
+          "id": "b2_g3_q3",
+          "type": "cloze",
+          "title": "",
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce_template": "<p>Complète le fonctionnement du <strong>Plan Particulier de Mise en Sûreté (PPMS)</strong> :</p><p>Au sein d'un établissement scolaire, le PPMS est déclenché par le [[CLOZE_STEP_0]] dès qu'un risque majeur ou une menace est signalé. Son objectif est d'assurer la sûreté des élèves et des personnels en attendant l'arrivée des [[CLOZE_STEP_1]]. Pour vérifier son caractère opérationnel et entraîner chacun à son rôle, un exercice de simulation est organisé [[CLOZE_STEP_2]].</p>",
+          "indice_etayage": "chef d'établissement, secours, annuellement.",
+          "generalFeedback": "Déclenchement interne par le chef d'établissement et exercice annuel.",
+          "etapes": [
+            { "index": 0, "mode": "select", "poids": 1, "bonne_reponse": "chef d'établissement", "options": ["chef d'établissement", "maire de la commune", "délégué de classe"] },
+            { "index": 1, "mode": "select", "poids": 1, "bonne_reponse": "secours", "options": ["secours", "parents d'élèves", "assureurs"] },
+            { "index": 2, "mode": "select", "poids": 1, "bonne_reponse": "annuellement", "options": ["annuellement", "tous les 5 ans", "uniquement lors de l'ouverture du lycée"] }
+          ]
+        },
+        {
+          "id": "b2_g3_q4",
+          "type": "ordering",
+          "title": "",
+          "points": 1,
+          "competence_code": "C4",
+          "est_essentielle": true,
+          "enonce": "<p>Ordonne les actions prioritaires à mener par un habitant confronté à un <strong>feu de forêt</strong> menaçant son quartier (situation de l'incendie dans l'Aube). <strong>Attention : un intrus (action dangereuse) s'est glissé dans la liste.</strong></p>",
+          "indice_etayage": "Alerter → dégager les voies → couper gaz/électricité → calfeutrer.",
+          "generalFeedback": "Chronologie de protection face à un feu de forêt.",
+          "items": [
+            { "id": 4021, "text": "Alerter immédiatement les sapeurs-pompiers (18 ou 112) en précisant la localisation du départ de feu", "ordre": 1, "distracteur": false, "feedback": "Étape 1." },
+            { "id": 4022, "text": "Dégager les voies de circulation et ouvrir les portails pour faciliter l'accès des engins de secours", "ordre": 2, "distracteur": false, "feedback": "Étape 2." },
+            { "id": 4023, "text": "Fermer les arrivées de gaz et couper l'alimentation électrique du logement pour éviter toute explosion", "ordre": 3, "distracteur": false, "feedback": "Étape 3." },
+            { "id": 4024, "text": "Calfeutrer les issues (portes, fenêtres, aérations) avec des linges humides à l'intérieur du bâtiment", "ordre": 4, "distracteur": false, "feedback": "Étape 4." },
+            { "id": 4025, "text": "S'exposer directement aux flammes en traversant le massif forestier en voiture pour rejoindre la route nationale", "ordre": 0, "distracteur": true, "feedback": "Intrus." }
+          ]
+        },
+        {
+          "id": "b2_g3_q5",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C5",
+          "est_essentielle": true,
+          "enonce": "<p>Lors d'un épisode cévenol provoquant une crue rapide, un automobiliste souhaite franchir un passage souterrain recouvert par <strong>35 cm d'eau</strong> en mouvement au motif que son véhicule est lourd. Quel argument scientifique et sécuritaire démontre que cette conduite est mortelle ?</p>",
+          "indice_etayage": "Rappelle le seuil critique de hauteur d'eau capable d'emporter une voiture.",
+          "generalFeedback": "Moins de 30 cm d'eau suffisent à soulever et emporter un véhicule.",
+          "answers": [
+            { "text": "Moins de 30 cm d'eau suffisent à soulever et emporter un véhicule sous l'effet de la poussée de l'eau et du courant.", "fraction": 100, "feedback": "Exact !" },
+            { "text": "L'eau de pluie provoque immédiatement l'explosion du réservoir de carburant dès qu'elle atteint le bas de caisse.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Le moteur électrique ou thermique déclenche automatiquement la sirène de fin d'alerte de 30 secondes.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Le véhicule risque uniquement d'endommager les canalisations de gaz enterrées sous la chaussée inondée.", "fraction": 0, "feedback": "Faux." },
+            { "text": "La traversée d'une route inondée n'est dangereuse qu'à partir de 1,50 mètre de hauteur d'eau.", "fraction": 0, "feedback": "Faux." }
+          ]
+        }
+      ],
+      "synthese_flash": "À retenir : Face à un risque majeur, applique les 4 réflexes (abri, radio, pas d'école, pas de téléphone), les consignes spécifiques à l'aléa et la posture PPMS au lycée. Explore la carte heuristique arborescente ci-dessus (en plein écran paysage) avant de passer l'évaluation finale !"
+    },    {
+      "id": "grain_eval_finale",
+      "titre": "4. Évaluation finale — Module B2 : Les risques majeurs (12 questions)",
+      "est_bonus": false,
+      "est_eval_finale": true,
+      "statut_initial": "ouvert",
+      "refaire_autorise": false,
+      "capsule_html": "<div style=\"background:#fef2f2;border-left:4px solid #dc2626;padding:12px 16px;border-radius:8px;line-height:1.6;\"><strong>🎯 Consigne d'évaluation sommative (Conditions d'examen Bac Pro — 12 questions) :</strong><br>Cette évaluation bilan porte sur l'ensemble du <strong>Module B2 (Les risques majeurs)</strong>. Chaque énoncé est autonome et contient toutes les données nécessaires. Un seul essai est autorisé, sans indice d'étayage ni accès aux capsules de cours.</div>",
+      "questions": [
+        {
+          "id": "eval_b2_q01",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce": "<p>Quelle définition exacte caractérise un <strong>risque majeur</strong> au sens de la prévention des risques environnementaux et civils ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Aléa naturel ou technologique entraînant des dommages graves sur des enjeux et dépassant les capacités de réaction de la société.",
+          "answers": [
+            { "text": "La possibilité qu'un aléa naturel ou technologique entraîne des dommages graves sur des enjeux, dépassant les capacités de réaction de la société.", "fraction": 100, "feedback": "Exact." },
+            { "text": "Tout phénomène météorologique ou géologique violent survenant exclusivement dans une zone naturelle protégée sans aucune habitation.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Un accident domestique ou routier de fréquence très élevée mais de gravité faible pris en charge par les secours locaux habituels.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Une pollution chimique chronique uniquement liée aux installations industrielles classées sans aucun lien avec les phénomènes climatiques.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Un incident technique mineur résorbé par l'exploitant d'une usine avant toute alerte des autorités préfectorales ou communales.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "eval_b2_q02",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": true,
+          "enonce": "<p>En analysant la <strong>courbe de Farmer</strong>, quels sont les deux paramètres qui permettent de situer un risque majeur dans le Domaine 3 ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Faible fréquence et gravité élevée.",
+          "answers": [
+            { "text": "Une fréquence élevée et une gravité faible.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Une faible fréquence et une gravité élevée.", "fraction": 100, "feedback": "Exact." },
+            { "text": "Une fréquence moyenne et une gravité nulle.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Une fréquence très élevée et une gravité très élevée.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Une fréquence faible et une gravité faible.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "eval_b2_q03",
+          "type": "matching",
+          "title": "",
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": true,
+          "enonce": "<p>Classe chacun des quatre événements suivants dans sa famille exacte de risque majeur (naturel ou technologique).</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Séisme et feu de forêt = naturels ; rupture de barrage et TMD = technologiques.",
+          "subquestions": [
+            { "question": "Séisme de forte magnitude touchant une agglomération", "answer": "Risque majeur d'origine naturelle" },
+            { "question": "Rupture d'un barrage hydroélectrique menaçant une vallée habitée", "answer": "Risque majeur d'origine technologique" },
+            { "question": "Incendie de forêt de grande ampleur menaçant plusieurs communes", "answer": "Risque majeur d'origine naturelle" },
+            { "question": "Accident d'un train transportant des matières chimiques toxiques", "answer": "Risque majeur d'origine technologique" }
+          ]
+        },
+        {
+          "id": "eval_b2_q04",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C1",
+          "est_essentielle": true,
+          "enonce": "<p>Quel document réglementaire élaboré par le maire permet à tout citoyen de connaître les risques majeurs auxquels sa commune est exposée et les consignes de sécurité associées ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Le DICRIM est consultable en mairie.",
+          "answers": [
+            { "text": "Le Document d'Information Communal sur les Risques Majeurs (DICRIM), consultable en mairie.", "fraction": 100, "feedback": "Exact." },
+            { "text": "Le Document Unique d'Évaluation des Risques Professionnels (DUERP), affiché dans les ateliers.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Le Plan Particulier de Mise en Sûreté (PPMS), rédigé par le chef d'établissement scolaire.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Le règlement intérieur de la préfecture publié uniquement en cas de déclenchement du plan ORSEC.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Le carnet individuel de suivi médical délivré par le Service de Prévention et de Santé au Travail.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "eval_b2_q05",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C1",
+          "est_essentielle": true,
+          "enonce": "<p>Comment se caractérise acoustiquement le <strong>signal national de début d'alerte</strong> diffusé par les sirènes du Système d'Alerte et d'Information des Populations (SAIP) ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "3 séquences de 1 min 41 s de son modulé séparées par 5 s de silence.",
+          "answers": [
+            { "text": "Un son continu unique d'une durée de 30 secondes.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Trois séquences de 1 minute 41 secondes d'un son modulé, séparées par des intervalles de silence de 5 secondes.", "fraction": 100, "feedback": "Exact." },
+            { "text": "Cinq coups de sirène brefs de 10 secondes suivis d'une annonce vocale automatique.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Un son grave continu pendant 5 minutes sans aucune interruption.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Deux séquences modulées de 30 secondes diffusées uniquement le premier mercredi du mois.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "eval_b2_q06",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce": "<p>Quel est le rôle précis du dispositif <strong>FR-Alert</strong> intégré au Système d'Alerte et d'Information des Populations (SAIP) ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "FR-Alert envoie des notifications d'alerte sur les téléphones portables en zone de danger.",
+          "answers": [
+            { "text": "Envoyer des notifications d'alerte directement sur les téléphones portables des personnes présentes dans une zone de danger imminent.", "fraction": 100, "feedback": "Exact." },
+            { "text": "Permettre aux citoyens de contacter gratuitement leurs proches par messagerie satellitaire en cas de panne électrique.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Déclencher automatiquement le confinement hermétique des bâtiments publics sans intervention humaine.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Remplacer l'élaboration du DICRIM par les maires des communes exposées aux risques littoraux.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Indiquer par un son continu de 30 secondes que la catastrophe naturelle est totalement terminée.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "eval_b2_q07",
+          "type": "cloze",
+          "title": "",
+          "points": 1,
+          "competence_code": "C4",
+          "est_essentielle": true,
+          "enonce_template": "<p>Complète les quatre consignes générales de survie à appliquer dès l'émission du signal national d'alerte :</p><p>Dès que retentit le signal d'alerte, tout citoyen doit immédiatement se mettre à l'[[CLOZE_STEP_0]] dans le bâtiment le plus proche, [[CLOZE_STEP_1]] les instructions diffusées par les autorités, ne pas aller chercher les enfants à l'[[CLOZE_STEP_2]] et ne pas [[CLOZE_STEP_3]] afin de ne pas saturer les réseaux de secours.</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Abri, écouter, école, téléphoner.",
+          "etapes": [
+            { "index": 0, "mode": "select", "poids": 1, "bonne_reponse": "abri", "options": ["abri", "extérieur", "écart des bâtiments"] },
+            { "index": 1, "mode": "select", "poids": 1, "bonne_reponse": "écouter", "options": ["écouter", "ignorer", "relayer par appel"] },
+            { "index": 2, "mode": "select", "poids": 1, "bonne_reponse": "école", "options": ["école", "mairie", "gare"] },
+            { "index": 3, "mode": "select", "poids": 1, "bonne_reponse": "téléphoner", "options": ["téléphoner", "respirer", "fermer les volets"] }
+          ]
+        },
+        {
+          "id": "eval_b2_q08",
+          "type": "multichoice",
+          "title": "",
+          "single": false,
+          "points": 1,
+          "competence_code": "C4",
+          "est_essentielle": true,
+          "enonce": "<p>En cas d'<strong>inondation</strong> dans une commune, sélectionne les <strong>DEUX conduites à tenir exactes</strong> :</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Couper gaz/électricité, obstruer les entrées, gagner les hauteurs et ne jamais circuler en voiture (< 30 cm d'eau).",
+          "answers": [
+            { "text": "Couper l'électricité et le gaz, obstruer les entrées d'eau et gagner les hauteurs (étages supérieurs).", "fraction": 50, "feedback": "Exact." },
+            { "text": "Descendre rapidement dans le parking souterrain ou la cave pour récupérer ses effets personnels et son véhicule.", "fraction": -50, "feedback": "Faux." },
+            { "text": "Ne jamais s'engager sur une route inondée, car moins de 30 cm d'eau suffisent à emporter un véhicule.", "fraction": 50, "feedback": "Exact." },
+            { "text": "Prendre sa voiture pour quitter le quartier tant que le niveau d'eau ne dépasse pas 50 cm sur la chaussée.", "fraction": -50, "feedback": "Faux." },
+            { "text": "Aller chercher immédiatement ses enfants à l'école afin de rentrer ensemble au domicile.", "fraction": -50, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "eval_b2_q09",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C4",
+          "est_essentielle": true,
+          "enonce": "<p>Lorsqu'un <strong>feu de forêt</strong> se rapproche d'une zone habitée, quelle mesure de protection doit être prise à l'intérieur du bâtiment maçonné après avoir alerté les pompiers et dégagé les voies d'accès ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Fermer le gaz, couper l'électricité et calfeutrer les issues sans s'exposer aux flammes.",
+          "answers": [
+            { "text": "Fermer le gaz, couper l'électricité et calfeutrer les issues sans s'exposer aux flammes.", "fraction": 100, "feedback": "Exact." },
+            { "text": "Ouvrir toutes les fenêtres et laisser fonctionner la ventilation mécanique pour refroidir les pièces.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Quitter immédiatement la maison en dur pour se réfugier sous les arbres du massif forestier voisin.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Garer son véhicule au milieu de la rue pour empêcher la progression des flammes vers le quartier.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Téléphoner simultanément à tous les voisins pour organiser une évacuation individuelle en voiture.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "eval_b2_q10",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": true,
+          "enonce": "<p>Qui déclenche le <strong>Plan Particulier de Mise en Sûreté (PPMS)</strong> au sein d'un lycée professionnel, et quelle est la fréquence réglementaire de son exercice de simulation ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Déclenché par le chef d'établissement et testé annuellement.",
+          "answers": [
+            { "text": "Il est déclenché par le chef d'établissement et l'exercice de simulation est renouvelé annuellement.", "fraction": 100, "feedback": "Exact." },
+            { "text": "Il est déclenché par les délégués de classe et l'exercice est organisé tous les 5 ans.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il est déclenché uniquement par le maire de la commune et ne fait l'objet d'aucun exercice pratique.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il est déclenché par les sapeurs-pompiers à leur arrivée et testé tous les mois le premier mercredi.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Il est déclenché par l'infirmière scolaire et renouvelé uniquement lors d'un changement de direction.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "eval_b2_q11",
+          "type": "ordering",
+          "title": "",
+          "points": 1,
+          "competence_code": "C4",
+          "est_essentielle": true,
+          "enonce": "<p>Un accident industriel chimique libérant un nuage toxique survient à 800 mètres d'un lycée professionnel. Ordonne les 4 étapes chronologiques de mise en sécurité des élèves dans le cadre du PPMS. <strong>Attention : un intrus (posture inadaptée) s'est glissé dans la liste.</strong></p>",
+          "indice_etayage": "",
+          "generalFeedback": "Déclenchement PPMS → Confinement en salle désignée → Arrêt ventilation et calfeutrage → Écoute jusqu'au signal continu de fin d'alerte.",
+          "items": [
+            { "id": 4031, "text": "Déclenchement du PPMS par le chef d'établissement dès réception de l'alerte SAIP / FR-Alert", "ordre": 1, "distracteur": false, "feedback": "Étape 1." },
+            { "id": 4032, "text": "Rejoindre immédiatement les salles de mise à l'abri améliorée (confinement) prévues par le plan", "ordre": 2, "distracteur": false, "feedback": "Étape 2." },
+            { "id": 4033, "text": "Arrêter la ventilation/climatisation et calfeutrer portes et fenêtres contre le nuage toxique", "ordre": 3, "distracteur": false, "feedback": "Étape 3." },
+            { "id": 4034, "text": "Rester à l'écoute des consignes des autorités jusqu'à l'émission du signal continu de fin d'alerte (30 s)", "ordre": 4, "distracteur": false, "feedback": "Étape 4." },
+            { "id": 4035, "text": "Évacuer tous les élèves à pied vers l'extérieur en direction du site industriel pour rejoindre les parents", "ordre": 0, "distracteur": true, "feedback": "Intrus." }
+          ]
+        },
+        {
+          "id": "eval_b2_q12",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C5",
+          "est_essentielle": true,
+          "enonce": "<p>Pourquoi le PPMS d'un établissement scolaire prévoit-il des postures différentes selon la nature de l'événement (par exemple <em>confinement</em> face à un accident chimique, mais <em>évacuation</em> face à une rupture de barrage ou après un séisme) ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "La posture est toujours adaptée à la nature physique du danger (protection contre un nuage toxique vs submersion/effondrement).",
+          "answers": [
+            { "text": "Parce que le bâtiment protège contre un nuage toxique ou une tempête, alors qu'il devient dangereux en cas de submersion ou d'effondrement.", "fraction": 100, "feedback": "Exact !" },
+            { "text": "Parce que l'évacuation extérieure est réservée aux risques naturels et le confinement uniquement aux risques technologiques.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que le chef d'établissement choisit librement une posture différente chaque année lors de l'exercice de simulation.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que le signal sonore de 30 secondes continu impose toujours de quitter définitivement la commune à pied.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que les élèves de Seconde Bac Pro ne sont concernés que par les risques technologiques et non par les risques naturels.", "fraction": 0, "feedback": "Faux." }
+          ]
+        }
+      ],
+      "synthese_flash": "Évaluation finale enregistrée ! Consulte tes corrections détaillées avant d'explorer le grain bonus citoyen."
+    },
+    {
+      "id": "grain_bonus",
+      "titre": "5. 🌟 Pour aller plus loin — Culture du risque, résilience citoyenne et sélection culturelle",
+      "est_bonus": true,
+      "statut_initial": "ouvert",
+      "refaire_autorise": true,
+      "amorce": {
+        "enonce": "Que permet de préparer à l'avance le « kit d'urgence 72 heures » recommandé par la Sécurité civile aux foyers exposés aux risques majeurs ?",
+        "options": [
+          "Remplacer les sirènes du réseau national d'alerte SAIP.",
+          "Assurer l'autonomie du foyer (eau, alimentation, lampe, radio à piles, médicaments, copies de papiers) pendant les 3 premiers jours de crise.",
+          "Autoriser le foyer à rester dans une zone évacuée par ordre du préfet."
+        ],
+        "correct": 1,
+        "explication": "Le kit d'urgence 72 heures permet de subvenir aux besoins vitaux de la famille en attendant le rétablissement des réseaux."
+      },
+      "capsule_html": "<p style=\"line-height:1.65;\">Développer une véritable <strong>culture du risque</strong> permet à chaque citoyen de passer d'une posture passive à celle d'acteur responsable de sa sécurité et de celle de son entourage (préparation d'un kit d'urgence 72 h, consultation régulière de <em>Géorisques</em>, participation aux exercices PPMS).</p><div style=\"background:#f8fafc;border-left:4px solid #0284c7;padding:12px 15px;border-radius:8px;margin-bottom:12px;\"><strong>⚙️ Le kit d'urgence 72 heures : anticiper la coupure des réseaux</strong><p style=\"margin:6px 0 0 0;line-height:1.6;\">Lors d'une catastrophe majeure (inondation, tempête, séisme, incendie), l'électricité, l'eau potable et les réseaux téléphoniques peuvent être coupés pendant plusieurs jours. La Sécurité civile recommande de préparer un sac accessible contenant : <strong>radio à piles</strong> (pour écouter les consignes officielles), <strong>lampe de poche</strong>, <strong>eau potable</strong> (6 L par personne), nourriture non périssable, trousse de premiers secours, médicaments et photocopies des papiers d'identité.</p></div><div style=\"background:#f0fdf4;border-left:4px solid #16a34a;padding:12px 15px;border-radius:8px;margin-bottom:12px;\"><strong>🎬 📚 Sélection culturelle (Filmographie, BDgraphie, Bibliographie)</strong><ul style=\"margin:6px 0 0 18px;line-height:1.65;\"><li><strong>Filmographie :</strong> <em>The Impossible</em> (Juan Antonio Bayona, 2012) — reconstitution réaliste du tsunami de 2004 et de l'organisation des secours ; <em>Only the Brave / Line of Fire</em> (Joseph Kosinski, 2017) — le quotidien et les techniques de prévention des pompiers face aux mégafeux de forêt.</li><li><strong>BDgraphie :</strong> <em>La Bombe</em> (Alcante, Bollée et Rodier, Glénat, 2020) — fresque historique documentée sur les enjeux nucléaires et technologiques ; <em>Saison brune</em> (Philippe Squarzoni, Delcourt) — enquête graphique sur le dérèglement climatique et l'intensification des aléas naturels.</li><li><strong>Bibliographie :</strong> <em>Atlas des risques majeurs en France</em> (Autrement) — cartographie claire des aléas naturels et technologiques sur le territoire français ; <em>La Société du risque</em> (Ulrich Beck, Champs Essais) — réflexion de référence sur la gestion des risques technologiques contemporains.</li></ul></div><div style=\"background:#fef2f2;border-left:4px solid #dc2626;padding:12px 15px;border-radius:8px;\"><strong>🛡️ Enjeu citoyen : acteur de la sécurité civile</strong><p style=\"margin:6px 0 0 0;line-height:1.6;\">Relayer uniquement les informations officielles (préfecture, mairie, Sécurité civile), éviter les déplacements inutiles et connaître les numéros d'urgence (<strong>18</strong> pompiers, <strong>15</strong> SAMU, <strong>17</strong> police/gendarmerie, <strong>112</strong> numéro d'urgence européen, <strong>114</strong> urgence par SMS pour personnes sourdes ou malentendantes) sont des réflexes citoyens indispensables.</p></div>",
+      "questions": [
+        {
+          "id": "bonus_b2_q1",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": false,
+          "enonce": "<p>Pourquoi la Sécurité civile recommande-t-elle d'inclure une <strong>radio à piles</strong> (ou à dynamo) dans le kit d'urgence 72 heures plutôt que de compter uniquement sur Internet ?</p>",
+          "indice_etayage": "Pense aux coupures d'électricité et de réseaux mobiles.",
+          "generalFeedback": "La radio FM à piles reste fonctionnelle lors d'une panne générale d'électricité et de réseaux mobiles.",
+          "answers": [
+            { "text": "Parce qu'en cas de coupure d'électricité et de panne des réseaux mobiles, la radio FM permet de continuer à recevoir les consignes officielles.", "fraction": 100, "feedback": "Exact !" },
+            { "text": "Parce que la radio à piles permet d'émettre directement un signal sonore modulé de 1 min 41 s dans tout le quartier.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que la radio remplace l'obligation pour le maire de rédiger le Document d'Information Communal sur les Risques Majeurs.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que les téléphones portables ne peuvent jamais recevoir les notifications FR-Alert même lorsque le réseau fonctionne.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que la radio permet de téléphoner gratuitement aux services de secours sans utiliser de carte SIM.", "fraction": 0, "feedback": "Faux." }
+          ]
+        },
+        {
+          "id": "bonus_b2_q2",
+          "type": "matching",
+          "title": "",
+          "points": 1,
+          "competence_code": "C1",
+          "est_essentielle": false,
+          "enonce": "<p>Associe chaque numéro d'appel d'urgence au service compétent en France.</p>",
+          "indice_etayage": "",
+          "generalFeedback": "18 = Pompiers, 15 = SAMU, 112 = Numéro européen, 114 = SMS/visio.",
+          "subquestions": [
+            { "question": "18", "answer": "Sapeurs-pompiers (incendies, secours à personnes, accidents)" },
+            { "question": "15", "answer": "SAMU (urgences médicales)" },
+            { "question": "112", "answer": "Numéro d'appel d'urgence unique valable dans toute l'Union européenne" },
+            { "question": "114", "answer": "Numéro d'urgence accessible par SMS ou visio pour les personnes sourdes ou malentendantes" }
+          ]
+        },
+        {
+          "id": "bonus_b2_q3",
+          "type": "cloze",
+          "title": "",
+          "points": 1,
+          "competence_code": "C3",
+          "est_essentielle": false,
+          "enonce_template": "<p>Complète le bilan citoyen sur la prévention des risques majeurs :</p><p>Sur le territoire français, le portail officiel [[CLOZE_STEP_0]] permet à tout citoyen de consulter gratuitement la carte des risques naturels et technologiques de son adresse, en complément du [[CLOZE_STEP_1]] disponible en mairie. Face à l'intensification des aléas climatiques, le respect des consignes de sécurité et la préparation d'un [[CLOZE_STEP_2]] renforcent la résilience collective.</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Géorisques, DICRIM et kit d'urgence 72 h.",
+          "etapes": [
+            { "index": 0, "mode": "select", "poids": 1, "bonne_reponse": "Géorisques", "options": ["Géorisques", "Pronote", "Ameli"] },
+            { "index": 1, "mode": "select", "poids": 1, "bonne_reponse": "DICRIM", "options": ["DICRIM", "DUERP", "CACES"] },
+            { "index": 2, "mode": "select", "poids": 1, "bonne_reponse": "kit d'urgence 72 heures", "options": ["kit d'urgence 72 heures", "avis d'aptitude", "arrêté préfectoral"] }
+          ]
+        },
+        {
+          "id": "bonus_b2_q4",
+          "type": "ordering",
+          "title": "",
+          "points": 1,
+          "competence_code": "C2",
+          "est_essentielle": false,
+          "enonce": "<p>Ordonne les 4 étapes permettant à un citoyen d'acquérir une culture complète du risque dans sa commune. <strong>Attention : un intrus s'est glissé dans la liste.</strong></p>",
+          "indice_etayage": "",
+          "generalFeedback": "S'informer → Préparer son foyer → Reconnaître l'alerte → Appliquer les consignes.",
+          "items": [
+            { "id": 4041, "text": "Consulter le DICRIM en mairie et le portail Géorisques pour identifier les risques locaux", "ordre": 1, "distracteur": false, "feedback": "Étape 1." },
+            { "id": 4042, "text": "Préparer un kit d'urgence 72 heures et repérer les zones refuges du logement", "ordre": 2, "distracteur": false, "feedback": "Étape 2." },
+            { "id": 4043, "text": "Identifier le signal sonore modulé du SAIP (3 × 1 min 41 s) ou la notification FR-Alert", "ordre": 3, "distracteur": false, "feedback": "Étape 3." },
+            { "id": 4044, "text": "Appliquer immédiatement les consignes générales et spécifiques jusqu'au signal continu de fin d'alerte (30 s)", "ordre": 4, "distracteur": false, "feedback": "Étape 4." },
+            { "id": 4045, "text": "Diffuser des rumeurs non vérifiées sur les réseaux sociaux et saturer la ligne du 18", "ordre": 0, "distracteur": true, "feedback": "Intrus." }
+          ]
+        },
+        {
+          "id": "bonus_b2_q5",
+          "type": "multichoice",
+          "title": "",
+          "single": true,
+          "points": 1,
+          "competence_code": "C5",
+          "est_essentielle": false,
+          "enonce": "<p>Lors d'une alerte majeure, pourquoi est-il indispensable de ne relayer que les messages issus des comptes officiels (Préfecture, Ministère de l'Intérieur, Mairie) sur les réseaux sociaux ?</p>",
+          "indice_etayage": "",
+          "generalFeedback": "Éviter la panique et les fausses consignes.",
+          "answers": [
+            { "text": "Parce que les rumeurs ou fausses consignes peuvent provoquer des mouvements de panique et orienter des habitants vers une zone dangereuse.", "fraction": 100, "feedback": "Exact !" },
+            { "text": "Parce que les réseaux sociaux désactivent automatiquement le signal sonore des sirènes fixes de la commune.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que le maire perd le droit de consulter le DICRIM dès qu'un message non officiel est publié.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que seul le chef d'établissement scolaire est autorisé à publier des informations météo sur Internet.", "fraction": 0, "feedback": "Faux." },
+            { "text": "Parce que les secours n'interviennent jamais dans les communes où des messages sont partagés en ligne.", "fraction": 0, "feedback": "Faux." }
+          ]
+        }
+      ],
+      "synthese_flash": "Félicitations ! Tu as achevé l'intégralité du parcours Module B2 — Les risques majeurs."
+    }
+  ]
+}

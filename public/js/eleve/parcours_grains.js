@@ -358,12 +358,14 @@ function demarrerLecteurParcoursGrains(data) {
     if (vSimuProf) vSimuProf.style.display = 'block'; const pTxt = document.getElementById('simuProgressionText'); if (pTxt && pTxt.parentElement) pTxt.parentElement.style.display = 'none'; const bSuivS = document.getElementById('btnQuestionSuivanteSimu'); if (bSuivS) bSuivS.style.display = 'none';
     if (typeof appliquerEtatModeFocusProf === "function") appliquerEtatModeFocusProf();
   } else {
-    const vElDash = document.getElementById('viewEleveDashboard');
-    const vElFin  = document.getElementById('viewEleveFin');
-    const vElQcm  = document.getElementById('viewEleveQcm');
-    if (vElDash) vElDash.style.display = 'none';
-    if (vElFin)  vElFin.style.display = 'none';
-    if (vElQcm)  vElQcm.style.display = 'block';
+    const vElLogin = document.getElementById('viewEleveLogin');
+    const vElDash  = document.getElementById('viewEleveDashboard');
+    const vElFin   = document.getElementById('viewEleveFin');
+    const vElQcm   = document.getElementById('viewEleveQcm');
+    if (vElLogin) vElLogin.style.display = 'none';
+    if (vElDash)  vElDash.style.display = 'none';
+    if (vElFin)   vElFin.style.display = 'none';
+    if (vElQcm)   vElQcm.style.display = 'block';
   }
 
   const titreEl = document.getElementById('quizTitleDisplay');
@@ -378,6 +380,10 @@ function demarrerLecteurParcoursGrains(data) {
 }
 
 function rendreInterfaceParcoursGrains() {
+  if (window.__renduGrainsEnCours) return;
+  window.__renduGrainsEnCours = true;
+  try {
+
   const zoneQuiz = document.getElementById('singleQuestionContainer') || document.getElementById('simuSingleQuestionContainer');
   if (!zoneQuiz || !window.parcoursGrainsActif) return;
 
@@ -392,6 +398,15 @@ function rendreInterfaceParcoursGrains() {
   const p = window.parcoursGrainsActif;
   const bilan = calculerNotesParcoursGrains();
   const estSimuProf = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
+  if (!estSimuProf) {
+    const vLogin = document.getElementById('viewEleveLogin');
+    const vDash  = document.getElementById('viewEleveDashboard');
+    const vQcm   = document.getElementById('viewEleveQcm');
+    if (vLogin) vLogin.style.display = 'none';
+    const vLogin2 = document.getElementById('viewEleveLogin'); if (vLogin2) vLogin2.style.display = 'none';
+    if (vDash)  vDash.style.display = 'none';
+    if (vQcm)   vQcm.style.display = 'block';
+  }
 
   // Barre de navigation libre réservée au mode aperçu professeur
   let barreSimuProfHtml = '';
@@ -829,9 +844,9 @@ function rendreInterfaceParcoursGrains() {
       zoneReponseHtml = `
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
           ${(q.subquestions || []).map((sub, sIdx) => `
-            <div id="grain_match_row_${sIdx}" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:center; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
+            <div id="grain_match_row_${sIdx}" class="grain-match-row" style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:center; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
               <div style="font-size:0.88rem; font-weight:600; color:#1e293b;">${sub.question}</div>
-              <select name="grain_match_sel_${sIdx}" class="input-field" style="margin:0; padding:6px 8px; font-size:0.86rem;">
+              <select name="grain_match_sel_${sIdx}" class="input-field grain-match-select" style="margin:0; padding:7px 9px; font-size:0.86rem; width:100%; min-width:0; max-width:100%; box-sizing:border-box;">
                 <option value="">-- Choisir --</option>
                 ${(q.choices || []).map(ch => `<option value="${String(ch).replace(/"/g, '&quot;')}">${ch}</option>`).join('')}
               </select>
@@ -843,7 +858,7 @@ function rendreInterfaceParcoursGrains() {
       let htmlCloze = q.enonce_template || q.enonce;
       q.etapes.forEach((et, eIdx) => {
         const selectHtml = `
-          <select id="grain_cloze_${eIdx}" class="input-field" style="display:inline-block; width:auto; max-width:100%; margin:2px 4px; padding:4px 8px; font-size:0.88rem; font-weight:700; border-color:#0284c7; background:#f0f9ff;">
+          <select id="grain_cloze_${eIdx}" class="input-field grain-cloze-select" style="display:inline-block; max-width:100%; min-width:0; box-sizing:border-box;" margin:2px 4px; padding:4px 8px; font-size:0.88rem; font-weight:700; border-color:#0284c7; background:#f0f9ff;">
             <option value="">-- Choisir --</option>
             ${(et.options || []).map(o => `<option value="${String(o.text).replace(/"/g, '&quot;')}">${o.text}</option>`).join('')}
           </select>
@@ -914,6 +929,9 @@ function rendreInterfaceParcoursGrains() {
     if (q.type === "ordering") {
       rafraichirZonesOrderingGrain();
     }
+    if (q.type === "matching" && typeof syncMatchCards === "function") {
+      syncMatchCards();
+    }
     return;
   }
 
@@ -941,6 +959,8 @@ function rendreInterfaceParcoursGrains() {
       </div>
     `;
   }
+  } finally { window.__renduGrainsEnCours = false; }
+}
 }
 
 function ouvrirAideCapsuleModal() {
@@ -1694,30 +1714,233 @@ async function rehydraterProgressionGrainsDepuisServeur(data) {
   } catch (e) {}
 }
 
+if (typeof demarrerLecteurParcoursGrains === "function") {
+  window.demarrerLecteurParcoursGrains = demarrerLecteurParcoursGrains;
+}
 
+// Gestionnaire carte heuristique (déplier / replier / plein écran + repli mode étendu)
+(function () {
+  if (window.__carteHeuristiqueBound) return;
+  window.__carteHeuristiqueBound = true;
 
-// Gestionnaire carte heuristique (tout déplier / tout replier / plein écran paysage)
-document.addEventListener("click", function (event) {
-  var btn = event.target.closest("[data-carte-action]");
-  if (!btn) return;
-
-  var carte = btn.closest("[data-carte-heuristique]");
-  if (!carte) return;
-
-  var action = btn.getAttribute("data-carte-action");
-  if (action === "expand-all") {
-    carte.querySelectorAll("details").forEach(function (d) { d.open = true; });
-  } else if (action === "collapse-all") {
-    carte.querySelectorAll("details").forEach(function (d) { d.open = false; });
-  } else if (action === "fullscreen") {
-    if (!document.fullscreenElement) {
-      if (carte.requestFullscreen) {
-        carte.requestFullscreen().catch(function () {});
+  function setExpandedFallback(carte, active) {
+    if (!carte) return;
+    if (active) {
+      carte.setAttribute("data-carte-expanded", "1");
+      if (typeof carte.dataset.prevStyle !== "string") {
+        carte.dataset.prevStyle = carte.getAttribute("style") || "";
       }
+      carte.style.position = "fixed";
+      carte.style.inset = "12px";
+      carte.style.zIndex = "99999";
+      carte.style.maxHeight = "calc(100vh - 24px)";
+      carte.style.overflow = "auto";
+      carte.style.background = "#f8fafc";
     } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(function () {});
+      carte.removeAttribute("data-carte-expanded");
+      if (typeof carte.dataset.prevStyle === "string") {
+        carte.setAttribute("style", carte.dataset.prevStyle);
       }
     }
   }
-});
+
+  document.addEventListener("click", function (event) {
+    var btn = event.target && event.target.closest ? event.target.closest("[data-carte-action]") : null;
+    if (!btn) return;
+
+    var carte = btn.closest ? btn.closest("[data-carte-heuristique]") : null;
+    if (!carte) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    var action = btn.getAttribute("data-carte-action");
+    if (action === "expand-all") {
+      carte.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    } else if (action === "collapse-all") {
+      carte.querySelectorAll("details").forEach(function (d) { d.open = false; });
+    } else if (action === "fullscreen") {
+      var isExpanded = carte.getAttribute("data-carte-expanded") === "1";
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+        setExpandedFallback(carte, false);
+        return;
+      }
+      if (isExpanded) {
+        setExpandedFallback(carte, false);
+        return;
+      }
+      if (carte.requestFullscreen) {
+        carte.requestFullscreen().catch(function () {
+          setExpandedFallback(carte, true);
+        });
+      } else {
+        setExpandedFallback(carte, true);
+      }
+    }
+  }, true);
+})();
+
+// Correctif responsive mobile (matching empilé, cloze et multichoice sans débordement horizontal)
+(function () {
+  if (window.__responsiveGrainsFixV2) return;
+  window.__responsiveGrainsFixV2 = true;
+  var st = document.createElement("style");
+  st.id = "grains-mobile-layout-fix";
+  st.textContent = [
+    "#zoneParcoursGrains, #zoneParcoursGrains * { box-sizing: border-box; min-width: 0; }",
+    "#zoneParcoursGrains label, #zoneParcoursGrains .option-label, #zoneParcoursGrains div { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }",
+    "@media (max-width: 768px) {",
+    "  .grain-match-row { grid-template-columns: 1fr !important; gap: 6px !important; }",
+    "  .grain-match-select { width: 100% !important; max-width: 100% !important; font-size: 0.85rem !important; }",
+    "  .grain-cloze-select { display: block !important; width: 100% !important; max-width: 100% !important; margin: 6px 0 !important; font-size: 0.85rem !important; }",
+    "}"
+  ].join("\n");
+  document.head.appendChild(st);
+})();
+
+// Sélecteur visuel mobile allégé (compact + repli après choix avec bouton Modifier)
+(function () {
+  if (window.__matchingMobileCardsV4) return;
+  window.__matchingMobileCardsV4 = true;
+
+  var st = document.createElement("style");
+  st.id = "matching-mobile-cards-style";
+  st.textContent = [
+    "html, body { max-width: 100%; overflow-x: hidden; }",
+    "#zoneParcoursGrains, #zoneParcoursGrains * { box-sizing: border-box; max-width: 100%; }",
+    ".grain-match-cards { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }",
+    ".grain-match-card-btn { display: block; width: 100%; text-align: left; padding: 6px 9px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 0.80rem; line-height: 1.28; cursor: pointer; }",
+    ".grain-match-card-btn.is-selected { border-color: #0284c7; background: #e0f2fe; color: #0369a1; font-weight: 700; }",
+    ".grain-match-picked-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 6px; border: 1px solid #7dd3fc; background: #f0f9ff; font-size: 0.80rem; color: #0369a1; font-weight: 700; }",
+    ".grain-match-edit-btn { flex-shrink: 0; padding: 3px 8px; border-radius: 5px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; font-size: 0.75rem; font-weight: 600; cursor: pointer; }",
+    "@media (max-width: 768px) {",
+    "  .grain-match-select-native { display: none !important; }",
+    "  .grain-match-cards { display: flex !important; }",
+    "}",
+    "@media (min-width: 769px) {",
+    "  .grain-match-cards { display: none !important; }",
+    "}"
+  ].join("\n");
+  document.head.appendChild(st);
+
+  function buildCards(sel, cardsBox) {
+    cardsBox.innerHTML = "";
+    var cur = sel.value;
+
+    if (cur && !sel.disabled && cardsBox.getAttribute("data-editing") !== "1") {
+      var bar = document.createElement("div");
+      bar.className = "grain-match-picked-bar";
+      var span = document.createElement("span");
+      span.textContent = cur;
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "grain-match-edit-btn";
+      editBtn.textContent = "Modifier";
+      editBtn.addEventListener("click", function () {
+        cardsBox.setAttribute("data-editing", "1");
+        buildCards(sel, cardsBox);
+      });
+      bar.appendChild(span);
+      bar.appendChild(editBtn);
+      cardsBox.appendChild(bar);
+      return;
+    }
+
+    Array.prototype.forEach.call(sel.options, function (opt) {
+      if (!opt.value) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "grain-match-card-btn" + (opt.value === cur ? " is-selected" : "");
+      btn.textContent = opt.textContent;
+      btn.disabled = Boolean(sel.disabled);
+      btn.addEventListener("click", function () {
+        if (sel.disabled) return;
+        sel.value = opt.value;
+        cardsBox.removeAttribute("data-editing");
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        buildCards(sel, cardsBox);
+      });
+      cardsBox.appendChild(btn);
+    });
+  }
+
+  function syncMatchCards() {
+    var selects = document.querySelectorAll("select.grain-match-select");
+    selects.forEach(function (sel) {
+      if (!sel.classList.contains("grain-match-select-native")) {
+        sel.classList.add("grain-match-select-native");
+      }
+      var parent = sel.parentNode;
+      if (!parent) return;
+
+      var cardsBox = parent.querySelector(".grain-match-cards");
+      if (!cardsBox) {
+        cardsBox = document.createElement("div");
+        cardsBox.className = "grain-match-cards";
+        parent.appendChild(cardsBox);
+      }
+      buildCards(sel, cardsBox);
+    });
+  }
+
+  // Observateur global désactivé pour éviter les boucles de rendu au clic sur Continuer
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncMatchCards);
+  } else {
+    syncMatchCards();
+  }
+})();
+
+// Garde-fou propre en fin de grain (affiche la synthèse puis le sommaire sans quitter vers l'espace élève)
+(function () {
+  if (window.__gardeFouFinGrainV2) return;
+  window.__gardeFouFinGrainV2 = true;
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("#btnSuivanteQuestionGrain, button[onclick*='retourSommaireGrains']") : null;
+    if (!btn || btn.disabled) return;
+
+    var onclickAttr = btn.getAttribute("onclick") || "";
+    if (onclickAttr.indexOf("retourSommaireGrains") !== -1) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.grainCourantId = null;
+      window.grainOrderingReserve = null;
+      window.grainOrderingSelected = [];
+      window.grainOrderingQIdx = null;
+      window.etapeGrainCourante = "sommaire";
+      if (typeof rendreInterfaceParcoursGrains === "function") {
+        rendreInterfaceParcoursGrains();
+      }
+      return;
+    }
+
+    if (btn.id === "btnSuivanteQuestionGrain") {
+      var grain = window.parcoursGrainsActif && Array.isArray(window.parcoursGrainsActif.grains)
+        ? window.parcoursGrainsActif.grains.find(function (g) { return g.id === window.grainCourantId; })
+        : null;
+      if (!grain) return;
+      var nbQ = Array.isArray(grain.questions) ? grain.questions.length : 0;
+      var idx = Number(window.indexQuestionDansGrain || 0);
+      if (idx + 1 >= nbQ) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.secondEssaiEnCours = false;
+        if (typeof terminerGrainCourant === "function") {
+          try {
+            terminerGrainCourant();
+          } catch (e) {
+            window.etapeGrainCourante = "synthese";
+            if (typeof rendreInterfaceParcoursGrains === "function") rendreInterfaceParcoursGrains();
+          }
+        } else {
+          window.etapeGrainCourante = "synthese";
+          if (typeof rendreInterfaceParcoursGrains === "function") rendreInterfaceParcoursGrains();
+        }
+      }
+    }
+  }, true);
+})();

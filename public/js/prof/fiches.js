@@ -59,6 +59,7 @@ async function chargerMatieresProf() {
     }
     if (typeof afficherTableauFiches === 'function') {
       afficherTableauFiches();
+    if (typeof alimenterSelectSourceBanquePourFiche === 'function') { alimenterSelectSourceBanquePourFiche(); }
     }
   } catch (e) {}
 }
@@ -193,6 +194,103 @@ async function supprimerMatiere(matiereId, nom) {
   await chargerFichesProf();
 }
 
+
+async function alimenterSelectSourceBanquePourFiche() {
+  const sel = document.getElementById('selectSourceBanquePourFiche');
+  if (!sel) return;
+  let items = (typeof listeBanqueQcmMemoire !== 'undefined' && Array.isArray(listeBanqueQcmMemoire)) ? listeBanqueQcmMemoire : [];
+  if (items.length === 0 && typeof currentProf !== 'undefined' && currentProf && currentProf.id) {
+    try {
+      const r = await fetch(`/api/banque?prof_id=${currentProf.id}&t=${Date.now()}`, { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d)) items = d;
+        else if (Array.isArray(d.items)) items = d.items;
+        else if (Array.isArray(d.banque)) items = d.banque;
+      }
+    } catch (e) {}
+  }
+  window._sourcesBanqueFicheCache = items;
+  const eligibles = items.filter(it => {
+    let parsed = null;
+    try { parsed = typeof it.data_json === 'string' ? JSON.parse(it.data_json) : it.data_json; } catch (e) {}
+    const estParcours = parsed && parsed.type === 'parcours_grains' && Array.isArray(parsed.grains);
+    const aDoc = Boolean(it.document_html && String(it.document_html).trim());
+    return estParcours || aDoc;
+  });
+  sel.innerHTML = '<option value="">-- Choisir un parcours en grains ou un document QCM (' + eligibles.length + ') --</option>' +
+    eligibles.map(it => {
+      let parsed = null;
+      try { parsed = typeof it.data_json === 'string' ? JSON.parse(it.data_json) : it.data_json; } catch (e) {}
+      const tag = (parsed && parsed.type === 'parcours_grains') ? '[🎓 Parcours]' : '[📄 Document QCM]';
+      const titreSafe = String(it.titre || ('Element #' + it.id)).replace(/</g, '&lt;');
+      return `<option value="${it.id}">${tag} ${titreSafe}</option>`;
+    }).join('');
+}
+
+async function importerContenuBanqueDansFiche() {
+  const sel = document.getElementById('selectSourceBanquePourFiche');
+  const textarea = document.getElementById('ficheHtmlInput');
+  const titreInput = document.getElementById('ficheTitreInput');
+  if (!sel || !textarea) return;
+  if (!sel.value) {
+    await alimenterSelectSourceBanquePourFiche();
+    if (!sel.value) {
+      alert("Sélectionnez d'abord un parcours en grains ou un document QCM dans la liste.");
+      return;
+    }
+  }
+  let items = Array.isArray(window._sourcesBanqueFicheCache) ? window._sourcesBanqueFicheCache : [];
+  let item = items.find(x => String(x.id) === String(sel.value));
+  if (!item || (!item.data_json && !item.document_html)) {
+    try {
+      const r = await fetch(`/api/banque?id=${encodeURIComponent(sel.value)}&t=${Date.now()}`, { cache: "no-store" });
+      if (r.ok) {
+        const detail = await r.json();
+        item = detail && detail.item ? detail.item : detail;
+      }
+    } catch (e) {}
+  }
+  if (!item) {
+    alert("Impossible de charger le contenu source.");
+    return;
+  }
+
+  let parsed = null;
+  try { parsed = typeof item.data_json === 'string' ? JSON.parse(item.data_json) : item.data_json; } catch (e) {}
+
+  let htmlGenere = "";
+  if (parsed && parsed.type === 'parcours_grains' && Array.isArray(parsed.grains)) {
+    const blocs = [];
+    if (parsed.introduction && parsed.introduction.texte_intro) {
+      blocs.push(`<section><h3>Introduction</h3><p>${parsed.introduction.texte_intro}</p></section>`);
+    }
+    parsed.grains.forEach((g, idx) => {
+      if (g && (g.capsule_html || g.synthese_flash || g.amorce)) {
+        const titreGrain = g.titre || ('Grain ' + (idx + 1));
+        const capsule = g.capsule_html || '';
+        const synthese = g.synthese_flash ? `<div style="margin-top:8px; padding:8px 12px; background:#f0fdf4; border-left:4px solid #16a34a;"><strong>À retenir :</strong> ${g.synthese_flash}</div>` : '';
+        blocs.push(`<section style="margin-bottom:16px;"><h3>${titreGrain}</h3>${capsule}${synthese}</section>`);
+      }
+    });
+    htmlGenere = blocs.join("\n");
+  } else if (item.document_html) {
+    htmlGenere = String(item.document_html);
+  }
+
+  if (!htmlGenere.trim()) {
+    alert("Aucun cours de parcours en grains ou document HTML trouvé pour cet élément.");
+    return;
+  }
+
+  textarea.value = htmlGenere;
+  if (titreInput && !titreInput.value.trim() && item.titre) {
+    titreInput.value = "Fiche synthèse — " + item.titre;
+  }
+  if (typeof actualiserApercuDirectEditionFiche === 'function') {
+    actualiserApercuDirectEditionFiche();
+  }
+}
 async function chargerFichesProf() {
   if (!currentProf) return;
   try {
@@ -204,6 +302,7 @@ async function chargerFichesProf() {
     alimenterFiltreClassesFiches();
     majCheckboxesClassesCreationFiche();
     afficherTableauFiches();
+    if (typeof alimenterSelectSourceBanquePourFiche === 'function') { alimenterSelectSourceBanquePourFiche(); }
 
     const selDocQcm = document.getElementById('selectFichePourQcm');
     if (selDocQcm) {
@@ -261,6 +360,7 @@ async function basculerAccesClasseFiche(ficheId, classeId, active) {
   f.ciblage_classes = 1;
   f.classe_ids = nouveauxIds;
   afficherTableauFiches();
+    if (typeof alimenterSelectSourceBanquePourFiche === 'function') { alimenterSelectSourceBanquePourFiche(); }
   const menu = document.getElementById('menu-classes-fiche-' + ficheId);
   if (menu) menu.style.display = 'block';
 
@@ -279,6 +379,7 @@ async function basculerAccesClasseFiche(ficheId, classeId, active) {
     if (res.ok && data.success) {
       f.classe_ids = data.classe_ids || nouveauxIds;
       afficherTableauFiches();
+    if (typeof alimenterSelectSourceBanquePourFiche === 'function') { alimenterSelectSourceBanquePourFiche(); }
       const menuApres = document.getElementById('menu-classes-fiche-' + ficheId);
       if (menuApres) menuApres.style.display = 'block';
     } else {
