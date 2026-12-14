@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-  <link rel="stylesheet" href="/css/commun.css?v=20261214_1818">
+  <link rel="stylesheet" href="/css/commun.css?v=20261214_1819">
   <style>
     :root {
       --pronote-blue: #0b5cab;
@@ -911,6 +911,17 @@
   [data-carte-heuristique] span {
     box-sizing: border-box;
     max-width: 100%;
+  }
+  [data-carte-heuristique] ul,
+  [data-carte-heuristique] ol {
+    margin: 6px 0 0 0 !important;
+    padding-left: 16px !important;
+    text-align: left !important;
+    align-self: flex-start !important;
+  }
+  [data-carte-heuristique] li {
+    text-align: left !important;
+    margin-left: 0 !important;
   }
   [data-carte-heuristique] [style*="text-align: right"],
   [data-carte-heuristique] [style*="text-align:right"],
@@ -4892,7 +4903,7 @@
       <strong>Protection des données (RGPD) :</strong> Application à usage strictement pédagogique (évaluations en classe). Aucune donnée n'est cédée ou exploitée à des fins commerciales, et le site n'est pas référencé. Hébergement sécurisé en Union européenne (WEUR). Conservation limitée à l'année scolaire.
     </div>
   
-  <div id="appBuildVersion" style="margin-top:8px; font-size:0.80rem; font-weight:700; color:#0f172a; background:#e2e8f0; display:inline-block; padding:3px 10px; border-radius:999px;">Mise à jour : 14/12/2026 à 18h18</div>
+  <div id="appBuildVersion" style="margin-top:8px; font-size:0.80rem; font-weight:700; color:#0f172a; background:#e2e8f0; display:inline-block; padding:3px 10px; border-radius:999px;">Mise à jour : 14/12/2026 à 18h19</div>
 </footer>
   <div id="regleLectureOverlayEleve" class="regle-lecture-overlay" aria-hidden="true">
     <div id="regleLectureTopEleve" class="regle-lecture-top"></div>
@@ -5206,8 +5217,8 @@
       });
     })();
   </script>
-  <script src="/js/eleve/parcours_grains.js?v=20261214_1818"></script>
-  <script src="/js/eleve/arene_sprint.js?v=20261214_1818"></script>
+  <script src="/js/eleve/parcours_grains.js?v=20261214_1819"></script>
+  <script src="/js/eleve/arene_sprint.js?v=20261214_1819"></script>
 
     (function () {
       function enforceExclusiveEleveViews() {
