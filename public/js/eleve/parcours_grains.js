@@ -1,4 +1,4 @@
-﻿function melangerAvecCle(liste, cle) {
+function melangerAvecCle(liste, cle) {
   const arr = [...liste];
   let h = 2166136261;
   const s = String(cle || "seed");
@@ -47,7 +47,8 @@ function getCleStorageGrains(codeSession, dataObj) {
 
 function chargerProgressionGrainsLocale(codeSession, data) {
   try {
-    const raw = localStorage.getItem(getCleStorageGrains(codeSession));
+    const cle = getCleStorageGrains(codeSession, data);
+    const raw = localStorage.getItem(cle);
     return raw ? JSON.parse(raw) : {};
   } catch (e) {
     return {};
@@ -57,7 +58,9 @@ function chargerProgressionGrainsLocale(codeSession, data) {
 function sauvegarderProgressionGrainsLocale(parcoursArg) {
   if (!window.parcoursGrainsActif) return;
   try {
-    localStorage.setItem(getCleStorageGrains((typeof currentCode !== "undefined" && currentCode) ? currentCode : "simu"), JSON.stringify(window.etatProgressionGrains));
+    const codeSess = (typeof currentCode !== "undefined" && currentCode) ? currentCode : "simu";
+    const srcMod = parcoursArg || window.parcoursGrainsActif || window.parcoursGrainsBrut || null;
+    localStorage.setItem(getCleStorageGrains(codeSess, srcMod), JSON.stringify(window.etatProgressionGrains));
   } catch (e) {}
 }
 
@@ -330,8 +333,12 @@ window.changerVarianteTestProf = function(seedCode) {
 function demarrerLecteurParcoursGrains(data) {
   window.parcoursGrainsBrut = JSON.parse(JSON.stringify(data.parcours));
   window.parcoursGrainsActif = individualiserParcoursPourEleve(window.parcoursGrainsBrut); window.etatAnalyseIntro = {}; window.indexQuestionIntro = 0; window.revoirAnalyseIntro = false;
-  window.etatProgressionGrains = chargerProgressionGrainsLocale(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "", data) || "simu");
+  const codeSessInit = data.code_session || ((typeof currentCode !== "undefined" && currentCode) ? currentCode : "") || "simu";
+  window.etatProgressionGrains = chargerProgressionGrainsLocale(codeSessInit, data);
   window.grainCourantId = null;
+  window.grainOrderingReserve = null;
+  window.grainOrderingSelected = [];
+  window.grainOrderingQIdx = null;
   const estSimuInit = (typeof isModeSimulation !== "undefined" && Boolean(isModeSimulation));
   if (estSimuInit) {
     window.etatProgressionGrains = {};
@@ -845,10 +852,11 @@ function rendreInterfaceParcoursGrains() {
       });
       zoneReponseHtml = `<div style="margin-top:12px; line-height:1.8; font-size:0.93rem;">${htmlCloze}</div>`;
     } else if (q.type === "ordering" && Array.isArray(q.items)) {
-      if (!window.grainOrderingReserve || window.grainOrderingQIdx !== window.indexQuestionDansGrain) {
-        window.grainOrderingQIdx = window.indexQuestionDansGrain;
+      const cleOrderingUnique = getIdentifiantModuleGrain() + "__" + String(grain.id || "") + "__" + String(window.indexQuestionDansGrain);
+      if (!window.grainOrderingReserve || window.grainOrderingQIdx !== cleOrderingUnique) {
+        window.grainOrderingQIdx = cleOrderingUnique;
         window.grainOrderingSelected = [];
-        window.grainOrderingReserve = melangerAvecCle(q.items, getCodeEleveActifGrains() + "_" + grain.id + "_ord_" + window.indexQuestionDansGrain);
+        window.grainOrderingReserve = melangerAvecCle(q.items, getCodeEleveActifGrains() + "_" + cleOrderingUnique);
       }
       zoneReponseHtml = `
         <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
@@ -1043,6 +1051,9 @@ function consulterCapsuleSeule(grainId) {
 
 function retourSommaireGrains() {
   window.grainCourantId = null;
+  window.grainOrderingReserve = null;
+  window.grainOrderingSelected = [];
+  window.grainOrderingQIdx = null;
   window.etapeGrainCourante = "sommaire";
   rendreInterfaceParcoursGrains();
 }
@@ -1606,7 +1617,7 @@ async function rehydraterProgressionGrainsDepuisServeur(data) {
     if (!payload || !payload.found || !payload.suivi) {
       window.etatProgressionGrains = {};
       try {
-        localStorage.removeItem(getCleStorageGrains(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu"));
+        localStorage.removeItem(getCleStorageGrains(data.code_session || (typeof currentCode !== "undefined" ? currentCode : "") || "simu", data));
       } catch (eRm) {}
       if (typeof rendreInterfaceParcoursGrains === "function") {
         rendreInterfaceParcoursGrains();
@@ -1684,3 +1695,29 @@ async function rehydraterProgressionGrainsDepuisServeur(data) {
 }
 
 
+
+// Gestionnaire carte heuristique (tout déplier / tout replier / plein écran paysage)
+document.addEventListener("click", function (event) {
+  var btn = event.target.closest("[data-carte-action]");
+  if (!btn) return;
+
+  var carte = btn.closest("[data-carte-heuristique]");
+  if (!carte) return;
+
+  var action = btn.getAttribute("data-carte-action");
+  if (action === "expand-all") {
+    carte.querySelectorAll("details").forEach(function (d) { d.open = true; });
+  } else if (action === "collapse-all") {
+    carte.querySelectorAll("details").forEach(function (d) { d.open = false; });
+  } else if (action === "fullscreen") {
+    if (!document.fullscreenElement) {
+      if (carte.requestFullscreen) {
+        carte.requestFullscreen().catch(function () {});
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+    }
+  }
+});
