@@ -1800,97 +1800,42 @@ if (typeof demarrerLecteurParcoursGrains === "function") {
   document.head.appendChild(st);
 })();
 
-// Sélecteur visuel mobile allégé (compact + repli après choix avec bouton Modifier)
+// Sélecteur matching compact (évite la surcharge visuelle tout en gardant la lisibilité)
 (function () {
-  if (window.__matchingMobileCardsV4) return;
   window.__matchingMobileCardsV4 = true;
-
+  if (document.getElementById("matching-compact-style")) return;
   var st = document.createElement("style");
-  st.id = "matching-mobile-cards-style";
+  st.id = "matching-compact-style";
   st.textContent = [
-    "html, body { max-width: 100%; overflow-x: hidden; }",
-    "#zoneParcoursGrains, #zoneParcoursGrains * { box-sizing: border-box; max-width: 100%; }",
-    ".grain-match-cards { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }",
-    ".grain-match-card-btn { display: block; width: 100%; text-align: left; padding: 8px 11px; border-radius: 7px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 0.84rem; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }",
-    ".grain-match-card-btn.is-selected { border-color: #0284c7; background: #e0f2fe; color: #0369a1; font-weight: 700; }",
-    ".grain-match-picked-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 7px; border: 1px solid #7dd3fc; background: #f0f9ff; font-size: 0.84rem; line-height: 1.35; color: #0369a1; font-weight: 700; }",
-    ".grain-match-edit-btn { flex-shrink: 0; padding: 3px 8px; border-radius: 5px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; font-size: 0.75rem; font-weight: 600; cursor: pointer; }",
-    "@media (max-width: 768px) {",
-    "  .grain-match-select-native { display: none !important; }",
-    "  .grain-match-cards { display: flex !important; }",
-    "}",
-    "@media (min-width: 769px) {",
-    "  .grain-match-cards { display: none !important; }",
-    "}"
+    ".grain-match-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; align-items: center; }",
+    ".grain-match-select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }",
+    ".grain-match-preview { margin-top: 5px; padding: 6px 9px; border-radius: 6px; background: #f0f9ff; border-left: 3px solid #0284c7; color: #0f172a; font-size: 0.82rem; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }",
+    "@media (max-width: 768px) { .grain-match-row { grid-template-columns: 1fr !important; gap: 6px !important; } }"
   ].join("\n");
   document.head.appendChild(st);
 
-  function buildCards(sel, cardsBox) {
-    cardsBox.innerHTML = "";
-    var cur = sel.value;
-
-    if (cur && !sel.disabled && cardsBox.getAttribute("data-editing") !== "1") {
-      var bar = document.createElement("div");
-      bar.className = "grain-match-picked-bar";
-      var span = document.createElement("span");
-      span.textContent = cur;
-      var editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "grain-match-edit-btn";
-      editBtn.textContent = "Modifier";
-      editBtn.addEventListener("click", function () {
-        cardsBox.setAttribute("data-editing", "1");
-        buildCards(sel, cardsBox);
-      });
-      bar.appendChild(span);
-      bar.appendChild(editBtn);
-      cardsBox.appendChild(bar);
-      return;
-    }
-
-    Array.prototype.forEach.call(sel.options, function (opt) {
-      if (!opt.value) return;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "grain-match-card-btn" + (opt.value === cur ? " is-selected" : "");
-      btn.textContent = opt.textContent;
-      btn.disabled = Boolean(sel.disabled);
-      btn.addEventListener("click", function () {
-        if (sel.disabled) return;
-        sel.value = opt.value;
-        cardsBox.removeAttribute("data-editing");
-        sel.dispatchEvent(new Event("change", { bubbles: true }));
-        buildCards(sel, cardsBox);
-      });
-      cardsBox.appendChild(btn);
-    });
-  }
-
-  function syncMatchCards() {
-    var selects = document.querySelectorAll("select.grain-match-select");
-    selects.forEach(function (sel) {
-      if (!sel.classList.contains("grain-match-select-native")) {
-        sel.classList.add("grain-match-select-native");
-      }
+  window.syncMatchCards = function () {
+    document.querySelectorAll("select.grain-match-select").forEach(function (sel) {
+      sel.classList.remove("grain-match-select-native");
       var parent = sel.parentNode;
       if (!parent) return;
-
-      var cardsBox = parent.querySelector(".grain-match-cards");
-      if (!cardsBox) {
-        cardsBox = document.createElement("div");
-        cardsBox.className = "grain-match-cards";
-        parent.appendChild(cardsBox);
+      var prev = parent.querySelector(".grain-match-preview");
+      if (!sel.value) {
+        if (prev) prev.remove();
+        return;
       }
-      buildCards(sel, cardsBox);
+      if (!prev) {
+        prev = document.createElement("div");
+        prev.className = "grain-match-preview";
+        parent.appendChild(prev);
+      }
+      prev.textContent = sel.value;
+      if (!sel.dataset.previewBound) {
+        sel.dataset.previewBound = "1";
+        sel.addEventListener("change", function () { window.syncMatchCards(); });
+      }
     });
-  }
-
-  // Observateur global désactivé pour éviter les boucles de rendu au clic sur Continuer
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncMatchCards);
-  } else {
-    syncMatchCards();
-  }
+  };
 })();
 
 // Garde-fou propre en fin de grain (affiche la synthèse puis le sommaire sans quitter vers l'espace élève)
