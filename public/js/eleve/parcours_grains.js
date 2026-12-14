@@ -961,7 +961,6 @@ function rendreInterfaceParcoursGrains() {
   }
   } finally { window.__renduGrainsEnCours = false; }
 }
-}
 
 function ouvrirAideCapsuleModal() {
   const m = document.getElementById('modalCapsuleAideRapide');
