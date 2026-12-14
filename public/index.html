@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-  <link rel="stylesheet" href="/css/commun.css?v=20261214_1808">
+  <link rel="stylesheet" href="/css/commun.css?v=20261214_1812">
   <style>
     :root {
       --pronote-blue: #0b5cab;
@@ -898,6 +898,18 @@
   }
 }
 </style>
+
+<style id="carte-heuristique-fit-fix">
+  [data-carte-heuristique] { max-width: 100%; overflow: hidden; box-sizing: border-box; }
+  [data-carte-heuristique] svg,
+  [data-carte-heuristique] canvas,
+  [data-carte-heuristique] > div > div[style*="overflow"] { max-width: 100% !important; box-sizing: border-box; }
+  [data-carte-heuristique] svg { width: 100% !important; height: auto !important; }
+  @media (max-width: 900px) {
+    [data-carte-heuristique] [style*="min-width"] { min-width: 0 !important; max-width: 100% !important; }
+  }
+</style>
+
 </head>
 <body>
 
@@ -4866,7 +4878,7 @@
       <strong>Protection des données (RGPD) :</strong> Application à usage strictement pédagogique (évaluations en classe). Aucune donnée n'est cédée ou exploitée à des fins commerciales, et le site n'est pas référencé. Hébergement sécurisé en Union européenne (WEUR). Conservation limitée à l'année scolaire.
     </div>
   
-  <div id="appBuildVersion" style="margin-top:8px; font-size:0.80rem; font-weight:700; color:#0f172a; background:#e2e8f0; display:inline-block; padding:3px 10px; border-radius:999px;">Mise à jour : 14/12/2026 à 18h08</div>
+  <div id="appBuildVersion" style="margin-top:8px; font-size:0.80rem; font-weight:700; color:#0f172a; background:#e2e8f0; display:inline-block; padding:3px 10px; border-radius:999px;">Mise à jour : 14/12/2026 à 18h12</div>
 </footer>
   <div id="regleLectureOverlayEleve" class="regle-lecture-overlay" aria-hidden="true">
     <div id="regleLectureTopEleve" class="regle-lecture-top"></div>
@@ -5180,8 +5192,8 @@
       });
     })();
   </script>
-  <script src="/js/eleve/parcours_grains.js?v=20261214_1808"></script>
-  <script src="/js/eleve/arene_sprint.js?v=20261214_1808"></script>
+  <script src="/js/eleve/parcours_grains.js?v=20261214_1812"></script>
+  <script src="/js/eleve/arene_sprint.js?v=20261214_1812"></script>
 
     (function () {
       function enforceExclusiveEleveViews() {
