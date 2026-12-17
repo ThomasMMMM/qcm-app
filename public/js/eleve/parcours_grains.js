@@ -860,7 +860,7 @@ function rendreInterfaceParcoursGrains() {
         const selectHtml = `
           <select id="grain_cloze_${eIdx}" class="input-field grain-cloze-select" style="display:inline-block; max-width:100%; min-width:0; box-sizing:border-box;" margin:2px 4px; padding:4px 8px; font-size:0.88rem; font-weight:700; border-color:#0284c7; background:#f0f9ff;">
             <option value="">-- Choisir --</option>
-            ${(et.options || []).map(o => `<option value="${String(o.text).replace(/"/g, '&quot;')}">${o.text}</option>`).join('')}
+            ${(et.options || []).map(o => { const lbl = (typeof o === 'object' && o !== null) ? (o.text !== undefined ? o.text : (o.label !== undefined ? o.label : '')) : o; const safeLbl = String(lbl !== undefined ? lbl : ''); const escAttr = safeLbl.replace(/"/g, '&quot;'); return `<option value="${escAttr}">${safeLbl}</option>`; }).join('')}
           </select>
         `;
         htmlCloze = htmlCloze.replace(`[[CLOZE_STEP_${eIdx}]]`, selectHtml);
