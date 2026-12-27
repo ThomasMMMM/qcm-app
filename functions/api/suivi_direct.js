@@ -344,7 +344,7 @@ export async function onRequestGet(context) {
       },
       questions_meta: extraireQuestionsMetaDepuisDataJson(seance.data_json),
       stats_questions: statsQuestions,
-      eleves: fusionEleves
+      eleves: await enrichirElevesAvecTroisNotes(env.DB, seance_id, fusionEleves)
     }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache" } });
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
@@ -541,4 +541,59 @@ export async function onRequestPost(context) {
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
+}
+function extraireCodeEleveCopie(row) {
+  if (!row) return "";
+  if (row.code_eleve) return String(row.code_eleve).trim().toUpperCase();
+  const m = String(row.prenom || "").match(/\[Code:\s*([A-Z0-9]+)\]/i);
+  return m ? m[1].trim().toUpperCase() : "";
+}
+
+function arrondirNote20(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(0, Math.min(20, Math.round(n * 10) / 10));
+}
+
+async function enrichirElevesAvecTroisNotes(db, seanceId, eleves) {
+  if (!Array.isArray(eleves) || eleves.length === 0) return eleves;
+  let copies = [];
+  try {
+    const res = await db.prepare(
+      "SELECT code_eleve, prenom, nom, note, total, note_proportionnelle, note_eval_finale FROM resultats_qcm WHERE seance_id = ?"
+    ).bind(seanceId).all();
+    copies = Array.isArray(res && res.results) ? res.results : [];
+  } catch (e) {
+    copies = [];
+  }
+
+  const mapCopies = new Map();
+  for (const c of copies) {
+    const code = extraireCodeEleveCopie(c);
+    if (code && !mapCopies.has(code)) mapCopies.set(code, c);
+  }
+
+  return eleves.map((el) => {
+    const code = String(el.code_eleve || "").trim().toUpperCase();
+    const copie = code ? mapCopies.get(code) : null;
+
+    const scoreAct = Number(el.score_actuel);
+    const scoreMax = Number(el.score_max_courant);
+    const ratioCourant20 = (Number.isFinite(scoreAct) && Number.isFinite(scoreMax) && scoreMax > 0)
+      ? arrondirNote20((scoreAct / scoreMax) * 20)
+      : null;
+
+    const noteCopie = copie ? arrondirNote20(copie.note) : null;
+    const noteProp = copie ? arrondirNote20(copie.note_proportionnelle) : null;
+    const noteEvalFinal = copie ? arrondirNote20(copie.note_eval_finale) : null;
+
+    const noteApprentissage = (noteProp !== null) ? noteProp : ((noteCopie !== null) ? noteCopie : ratioCourant20);
+    const noteProvisoire = (noteCopie !== null) ? noteCopie : ratioCourant20;
+
+    return Object.assign({}, el, {
+      note_apprentissage: noteApprentissage,
+      note_provisoire: noteProvisoire,
+      note_qcm_final: noteEvalFinal
+    });
+  });
 }

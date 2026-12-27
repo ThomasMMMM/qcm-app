@@ -1,4 +1,4 @@
-﻿let listeSeancesMemoire = [];
+let listeSeancesMemoire = [];
 let offsetSemaine = 0;
 
 async function creerNouvelleSeance() {
@@ -539,7 +539,7 @@ function rendreSuiviDirect(data) {
         <td style="text-align:center;">${badgeStatut}</td>
         <td>${pastillesHtml}</td>
         <td style="text-align:center;">${badgeSorties}</td>
-                <td style="text-align:center;">${noteTxt}</td>
+          ${(() => { const n3 = calculerTroisNotesLigneDirect(el, data); return `<td style="text-align:center; font-size:0.76rem; font-weight:700; color:#0f172a;">${n3.apprentissage}</td><td style="text-align:center; font-size:0.76rem; font-weight:800; color:#854d0e;">${n3.provisoire}</td><td style="text-align:center; font-size:0.76rem; font-weight:700; color:#1d4ed8;">${n3.final}</td>`; })()}
         <td style="text-align:center;">
           ${(el.statut === 'termine' || el.statut === 'en_cours') ? `
             <button type="button" class="btn" style="background:#0284c7; padding:4px 8px; font-size:0.73rem; margin:0; white-space:nowrap;"
@@ -715,4 +715,86 @@ function afficherListeSeancesProf() {
           </td>
         </tr>
       `).join('');
+}
+
+
+
+function calculerTroisNotesLigneDirect(el, data) {
+  if (!el) return { apprentissage: "—", provisoire: "—", final: "—" };
+  if (el.est_absent || el.absent) return { apprentissage: "ABS", provisoire: "ABS", final: "ABS" };
+
+  const fmt20 = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? `${Math.max(0, Math.min(20, n)).toFixed(1)}/20` : "—";
+  };
+
+  let appObt = 0, appMax = 0;
+  let finalObt = 0, finalMax = 0;
+  let hasGrainApp = false;
+  let hasGrainFinal = false;
+
+  const grains = (data && data.grains_meta && data.grains_meta.est_parcours && Array.isArray(data.grains_meta.grains))
+    ? data.grains_meta.grains
+    : [];
+  const reps = Array.isArray(el.reponses) ? el.reponses : [];
+
+  if (grains.length > 0 && reps.length > 0) {
+    grains.forEach((g) => {
+      const titreL = String(g.titre || g.id || "").toLowerCase();
+      const estBonus = Boolean(g.est_bonus) || titreL.includes("bonus") || titreL.includes("aller plus loin");
+      const estFinal = Boolean(g.est_evaluation_finale) || /évaluation\s+(finale|sommative)|qcm\s+final|test\s+final/.test(titreL);
+      if (estBonus) return;
+
+      let gObt = 0, gMax = 0, nbRep = 0;
+      const start = Number(g.start_index) || 0;
+      const nb = Number(g.nb_questions) || 0;
+      for (let k = 0; k < nb; k++) {
+        const rep = reps[start + k];
+        if (rep && Number(rep.max) > 0) {
+          gObt += Number(rep.score || 0);
+          gMax += Number(rep.max || 0);
+          nbRep++;
+        }
+      }
+      if (nbRep > 0 && gMax > 0) {
+        if (estFinal) {
+          finalObt += gObt;
+          finalMax += gMax;
+          hasGrainFinal = true;
+        } else {
+          appObt += gObt;
+          appMax += gMax;
+          hasGrainApp = true;
+        }
+      }
+    });
+  }
+
+  const noteApp = hasGrainApp
+    ? (appObt / appMax) * 20
+    : (Number.isFinite(Number(el.note_apprentissage)) ? Number(el.note_apprentissage) : null);
+
+  const noteFinal = (el.note_qcm_final !== null && el.note_qcm_final !== undefined && Number.isFinite(Number(el.note_qcm_final)))
+    ? Number(el.note_qcm_final)
+    : ((el.note_eval_finale !== null && el.note_eval_finale !== undefined && Number.isFinite(Number(el.note_eval_finale)))
+      ? Number(el.note_eval_finale)
+      : (hasGrainFinal ? (finalObt / finalMax) * 20 : null));
+
+  const scoreAct = Number(el.score_actuel);
+  const scoreMax = Number(el.score_max_courant);
+  const ratio20 = (Number.isFinite(scoreAct) && Number.isFinite(scoreMax) && scoreMax > 0)
+    ? (scoreAct / scoreMax) * 20
+    : null;
+
+  const noteProv = (el.note_sur_20 !== null && el.note_sur_20 !== undefined && Number.isFinite(Number(el.note_sur_20)))
+    ? Number(el.note_sur_20)
+    : ((el.note_provisoire !== null && el.note_provisoire !== undefined && Number.isFinite(Number(el.note_provisoire)))
+      ? Number(el.note_provisoire)
+      : ratio20);
+
+  return {
+    apprentissage: fmt20(noteApp),
+    provisoire: fmt20(noteProv),
+    final: fmt20(noteFinal)
+  };
 }
