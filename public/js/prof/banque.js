@@ -242,6 +242,7 @@ function afficherTableauBanqueQcm() {
           <td style="text-align:center; white-space:nowrap;">
             <div style="display:inline-flex; gap:5px; justify-content:center; align-items:center; flex-wrap:nowrap;">
               <button type="button" class="btn" style="background:#0284c7; padding:4px 8px; font-size:0.75rem; white-space:nowrap;" onclick="ouvrirModaleEditionQcm(${q.id})" title="Modifier le titre, le support ou les questions">✏️ Modifier</button>
+          <button type="button" class="btn" style="background:#0f766e; padding:4px 8px; font-size:0.75rem; white-space:nowrap;" onclick="ouvrirModalLienModuleProgression(${q.id})" title="Lier à un module de progression">🗺️ Module</button>
               <button type="button" class="btn btn-simu" style="padding:4px 8px; font-size:0.75rem; white-space:nowrap;" onclick="lancerSimulationBanque(${q.id})">🔍 Tester</button>
               <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem; white-space:nowrap;" onclick="supprimerQcmBanque(${q.id})">Suppr</button>
             </div>
@@ -1085,4 +1086,73 @@ async function importerDansBanqueParcours() {
   } else {
     alert("Erreur lors de l'import du parcours.");
   }
+}
+
+
+async function ouvrirModalLienModuleProgression(qcmId) {
+  let modal = document.getElementById("modalLienModuleProgression");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "modalLienModuleProgression";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:12px;max-width:480px;width:100%;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin:0 0 8px 0;">🗺️ Lier à un module de progression</h3>
+        <p style="margin:0 0 12px 0;font-size:0.86rem;color:#475569;">Choisissez la progression puis le module auquel rattacher ce parcours ou QCM.</p>
+        <label style="font-size:0.82rem;font-weight:700;">Progression</label>
+        <select id="selectLienProgId" class="input-field" style="width:100%;margin:4px 0 10px 0;"></select>
+        <label style="font-size:0.82rem;font-weight:700;">Module</label>
+        <select id="selectLienModId" class="input-field" style="width:100%;margin:4px 0 14px 0;"></select>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" id="btnCancelLienMod">Annuler</button>
+          <button type="button" class="btn" style="background:#0f766e;" id="btnSaveLienMod">💾 Enregistrer</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.querySelector("#btnCancelLienMod").onclick = () => { modal.style.display = "none"; };
+  }
+  modal.style.display = "flex";
+
+  const selProg = modal.querySelector("#selectLienProgId");
+  const selMod = modal.querySelector("#selectLienModId");
+  selProg.innerHTML = `<option value="">Chargement…</option>`;
+  selMod.innerHTML = `<option value="">— Aucun module (détacher) —</option>`;
+
+  const profId = (typeof currentProf !== "undefined" && currentProf && currentProf.id) ? currentProf.id : "";
+  const listRes = await fetch(`/api/progressions${profId ? "?prof_id=" + encodeURIComponent(profId) : ""}`).then(r => r.json()).catch(() => ({}));
+  const progs = Array.isArray(listRes.progressions) ? listRes.progressions : [];
+
+  selProg.innerHTML = `<option value="">— Choisir une progression —</option>` + progs.map(p => {
+    const label = `${Number(p.est_modele) === 1 ? "[Modèle] " : (p.classe_nom ? "[" + p.classe_nom + "] " : "")}${p.titre_formation}`;
+    return `<option value="${p.id}">${label}</option>`;
+  }).join("");
+
+  selProg.onchange = async () => {
+    const pid = selProg.value;
+    if (!pid) {
+      selMod.innerHTML = `<option value="">— Aucun module (détacher) —</option>`;
+      return;
+    }
+    const det = await fetch(`/api/progressions?progression_id=${encodeURIComponent(pid)}`).then(r => r.json()).catch(() => ({}));
+    const mods = Array.isArray(det.modules) ? det.modules : [];
+    selMod.innerHTML = `<option value="">— Aucun module (détacher) —</option>` + mods.map(m =>
+      `<option value="${m.id}">[${m.niveau_annee || ""}] ${m.titre}</option>`
+    ).join("");
+  };
+
+  modal.querySelector("#btnSaveLienMod").onclick = async () => {
+    const modId = selMod.value || null;
+    await fetch("/api/progressions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "link_qcm_module",
+        qcm_id: Number(qcmId),
+        progression_module_id: modId ? Number(modId) : null
+      })
+    });
+    modal.style.display = "none";
+    alert(modId ? "Module lié avec succès !" : "Lien avec le module retiré.");
+  };
 }

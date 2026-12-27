@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-  <link rel="stylesheet" href="/css/commun.css?v=20261227_1608">
+  <link rel="stylesheet" href="/css/commun.css?v=20261227_1618">
   <style>
     :root {
       --pronote-blue: #0b5cab;
@@ -1095,6 +1095,11 @@
             <span class="eleve-nav-left"><i class="fa-solid fa-calendar-days" style="color:#0284c7;"></i> <span>Cahier de texte</span></span>
             <span class="eleve-nav-badge" id="navBadgeEleveCahierTexte">0</span>
           </button>
+      <button type="button" class="eleve-nav-item" data-rubrique="rubriqueEleveProgression" onclick="ouvrirRubriqueEleve('rubriqueEleveProgression'); if(window.ProgressionEleve){ const c = (window.currentEleve && window.currentEleve.code_eleve) || (typeof eleveConnecte !== 'undefined' && eleveConnecte && eleveConnecte.code_eleve) || localStorage.getItem('code_eleve') || localStorage.getItem('eleveCode') || ''; window.ProgressionEleve.charger(c, 'progressionEleveContainer'); }">
+        <span class="eleve-nav-left"><i class="fa-solid fa-route" style="color:#0f766e;"></i> <span>Progression</span></span>
+        <span class="eleve-nav-badge" id="navBadgeEleveProgression">MAP</span>
+      </button>
+
         </nav>
 
         <!-- ZONE DE CONTENU PRINCIPALE -->
@@ -4892,7 +4897,7 @@
       <strong>Protection des données (RGPD) :</strong> Application à usage strictement pédagogique (évaluations en classe). Aucune donnée n'est cédée ou exploitée à des fins commerciales, et le site n'est pas référencé. Hébergement sécurisé en Union européenne (WEUR). Conservation limitée à l'année scolaire.
     </div>
   
-  <div id="appBuildVersion" style="margin-top:8px; font-size:0.80rem; font-weight:700; color:#0f172a; background:#e2e8f0; display:inline-block; padding:3px 10px; border-radius:999px;">Mise à jour : 27/12/2026 à 16h08</div>
+  <div id="appBuildVersion" style="margin-top:8px; font-size:0.80rem; font-weight:700; color:#0f172a; background:#e2e8f0; display:inline-block; padding:3px 10px; border-radius:999px;">Mise à jour : 27/12/2026 à 16h18</div>
 </footer>
   <div id="regleLectureOverlayEleve" class="regle-lecture-overlay" aria-hidden="true">
     <div id="regleLectureTopEleve" class="regle-lecture-top"></div>
@@ -5206,12 +5211,8 @@
       });
     })();
   </script>
-  <script src="/js/eleve/parcours_grains.js?v=20261227_1608"></script>
-  <script src="/js/eleve/arene_sprint.js?v=20261227_1608"></script>
-  <section id="sectionProgressionEleve" class="card" style="display:none;margin:16px auto;max-width:980px;">
-    <h3>🗺️ Ma progression</h3>
-    <div id="progressionEleveContainer"></div>
-  </section>
-  <script src="/js/eleve/progression.js?v=20261227_1608"></script>
+  <script src="/js/eleve/parcours_grains.js?v=20261227_1618"></script>
+  <script src="/js/eleve/arene_sprint.js?v=20261227_1618"></script>
+  <script src="/js/eleve/progression.js?v=20261227_1618"></script>
 </body>
 </html>
